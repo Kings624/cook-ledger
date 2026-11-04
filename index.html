@@ -1681,36 +1681,42 @@
 
                       return (
                         <div key={exp.id} className="cute-card p-4 rounded-2xl border-2 border-rose-50 bg-rose-50/20 flex items-center justify-between">
-                          <div>
-                            <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                              {catIds.map(cid => {
-                                const cat = getCategoryObj(cid);
-                                return (
-                                  <span key={cid} className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cat.color}`}>
-                                    {cat.emoji} {cat.name}
-                                  </span>
-                                );
-                              })}
-                              <span className="font-bold text-slate-800 ml-1">{exp.title}</span>
-                              <span className="text-rose-600 font-extrabold text-base ml-1">£{exp.amount.toFixed(2)}</span>
-                            </div>
+                          <div className="flex items-start gap-3">
+                            {exp.receiptPath && supabase && (
+                              <a
+                                href={supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(exp.receiptPath).data.publicUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="點擊查看原圖"
+                                className="flex-shrink-0"
+                              >
+                                <img
+                                  src={supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(exp.receiptPath).data.publicUrl}
+                                  alt="收據縮圖"
+                                  className="w-14 h-14 rounded-xl object-cover border-2 border-rose-200"
+                                />
+                              </a>
+                            )}
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                {catIds.map(cid => {
+                                  const cat = getCategoryObj(cid);
+                                  return (
+                                    <span key={cid} className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cat.color}`}>
+                                      {cat.emoji} {cat.name}
+                                    </span>
+                                  );
+                                })}
+                                <span className="font-bold text-slate-800 ml-1">{exp.title}</span>
+                                <span className="text-rose-600 font-extrabold text-base ml-1">£{exp.amount.toFixed(2)}</span>
+                              </div>
 
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
-                              <span>📅 {exp.date}</span>
-                              <span>💳 {getRoommateObj(exp.payer).emoji} {exp.payer} 先付</span>
-                              <span>👥 分攤：{exp.splitWith.map(id => getRoommateObj(id).emoji).join(' ')}</span>
-                              <span className="text-rose-400 font-medium">📝 登記人：{getRoommateObj(exp.registeredBy).name}</span>
-                              {exp.receiptPath && supabase && (
-                                <a
-                                  href={supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(exp.receiptPath).data.publicUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-sky-500 font-bold flex items-center gap-1"
-                                >
-                                  <i className="fa-solid fa-receipt"></i>
-                                  查看收據
-                                </a>
-                              )}
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
+                                <span>📅 {exp.date}</span>
+                                <span>💳 {getRoommateObj(exp.payer).emoji} {exp.payer} 先付</span>
+                                <span>👥 分攤：{exp.splitWith.map(id => getRoommateObj(id).emoji).join(' ')}</span>
+                                <span className="text-rose-400 font-medium">📝 登記人：{getRoommateObj(exp.registeredBy).name}</span>
+                              </div>
                             </div>
                           </div>
 
