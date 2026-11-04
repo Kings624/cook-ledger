@@ -62,6 +62,11 @@
       { id: 'other', name: '其他採購', emoji: '🛍️', color: 'bg-slate-100 text-slate-800 border-slate-300' }
     ];
 
+    const STORE_OPTIONS = [
+      { group: '英國大型超市', stores: ['Tesco', "Sainsbury's", 'ASDA', 'Morrisons', 'Aldi', 'Lidl', 'Waitrose', 'Co-op', 'M&S', 'Iceland', 'Costco', 'Ocado'] },
+      { group: '中式/亞洲超市', stores: ['Wing Yip 永業', 'SeeWoo 四五', 'Loon Fung 龍鳳', 'Hoo Hing 豪興', 'New Loon Moon 新倫敦'] }
+    ];
+
     const EMOJI_CATEGORIES = [
       { name: '表情角色', emojis: ['👩🏻‍🍳', '👩🏼‍🌾', '👨🏻‍🍳', '🤴🏻', '👸🏻', '🥷🏻', '🧙🏻‍♀️', '🧑‍🍳', '🕵🏻‍♂️', '💃🏻', '🕺🏻'] },
       { name: '可愛動物', emojis: ['🐱', '🐶', '🐰', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🐥', '🦄', '🦦'] },
@@ -665,6 +670,8 @@
       };
 
       const [itemTitle, setItemTitle] = useState('');
+      const [selectedStore, setSelectedStore] = useState('');
+      const [customStoreName, setCustomStoreName] = useState('');
       const [itemAmount, setItemAmount] = useState('');
       const [itemCategories, setItemCategories] = useState(['veg']);
       const [itemDate, setItemDate] = useState(formatLocalDate(currentNowDate));
@@ -740,14 +747,17 @@
           return;
         }
 
-        if (!itemTitle || !itemAmount || parseFloat(itemAmount) <= 0 || itemSplit.length === 0) {
-          alert('請填寫物品名稱、金額，並選擇至少一位分攤成員！');
+        const effectiveStore = selectedStore === '__other__' ? customStoreName.trim() : selectedStore;
+        const combinedTitle = [effectiveStore, itemTitle.trim()].filter(Boolean).join(' ');
+
+        if (!combinedTitle || !itemAmount || parseFloat(itemAmount) <= 0 || itemSplit.length === 0) {
+          alert('請選擇超市或填寫物品名稱、金額，並選擇至少一位分攤成員！');
           return;
         }
 
         const newEntry = {
           id: 'exp_' + Date.now(),
-          title: itemTitle,
+          title: combinedTitle,
           amount: parseFloat(itemAmount),
           categories: itemCategories,
           payer: currentUser,
@@ -763,6 +773,8 @@
         saveData(updated, undefined, undefined, undefined);
 
         setItemTitle('');
+        setSelectedStore('');
+        setCustomStoreName('');
         setItemAmount('');
         setReceiptPreviewUrl(null);
         setReceiptStoragePath(null);
@@ -1487,15 +1499,31 @@
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1">物品 / 超市名稱</label>
-                    <input
-                      type="text"
-                      placeholder="例：Waitrose 牛排 & 鮮奶"
-                      value={itemTitle}
-                      onChange={(e) => setItemTitle(e.target.value)}
+                    <label className="block text-xs font-bold text-slate-600 mb-1">超市 (可選)</label>
+                    <select
+                      value={selectedStore}
+                      onChange={(e) => setSelectedStore(e.target.value)}
                       disabled={!currentUser}
                       className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400 disabled:cursor-not-allowed"
-                    />
+                    >
+                      <option value="">不選 (直接打在物品名稱)</option>
+                      {STORE_OPTIONS.map(g => (
+                        <optgroup key={g.group} label={g.group}>
+                          {g.stores.map(s => <option key={s} value={s}>{s}</option>)}
+                        </optgroup>
+                      ))}
+                      <option value="__other__">其他 (自行輸入)</option>
+                    </select>
+                    {selectedStore === '__other__' && (
+                      <input
+                        type="text"
+                        placeholder="輸入超市名稱"
+                        value={customStoreName}
+                        onChange={(e) => setCustomStoreName(e.target.value)}
+                        disabled={!currentUser}
+                        className="w-full mt-2 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400 disabled:cursor-not-allowed"
+                      />
+                    )}
                   </div>
 
                   <div>
@@ -1510,6 +1538,18 @@
                       className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm font-bold text-rose-600 focus:outline-none focus:border-rose-400 disabled:cursor-not-allowed"
                     />
                   </div>
+                </div>
+
+                <div className="mt-4">
+                  <label className="block text-xs font-bold text-slate-600 mb-1">物品名稱 (補充說明，可留空)</label>
+                  <input
+                    type="text"
+                    placeholder="例：牛排 & 鮮奶"
+                    value={itemTitle}
+                    onChange={(e) => setItemTitle(e.target.value)}
+                    disabled={!currentUser}
+                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-rose-400 disabled:cursor-not-allowed"
+                  />
                 </div>
 
                 <div className="mt-4">
