@@ -372,15 +372,43 @@
             .reduce((sum, p) => sum + p.amount, 0) * 100
         ) / 100;
 
+        const confirmedTotal = Math.round(
+          pairPayments
+            .filter(p => p.receiverConfirmed && p.from === currentFrom && p.to === currentTo)
+            .reduce((sum, p) => sum + p.amount, 0) * 100
+        ) / 100;
+
         return {
           pairKey,
           from: currentFrom,
           to: currentTo,
           remaining: Math.abs(signed),
           pendingTotal,
+          confirmedTotal,
           payments: pairPayments
         };
       }).filter(p => p.remaining > 0.009 || p.pendingTotal > 0.009 || p.payments.length > 0);
+    }
+
+    // 每個人的「已轉帳 / 已收款 / 還差多少」，跟轉帳清單用同一套配對數字，上下才不會對不起來
+    function summarizeSettlement(pairs, payments, roommates) {
+      const summary = {};
+      roommates.forEach(r => { summary[r.id] = { settledOut: 0, settledIn: 0, outstanding: 0 }; });
+      payments.forEach(p => {
+        if (!p.receiverConfirmed) return;
+        if (summary[p.from]) summary[p.from].settledOut += p.amount;
+        if (summary[p.to]) summary[p.to].settledIn += p.amount;
+      });
+      pairs.forEach(pair => {
+        if (summary[pair.to]) summary[pair.to].outstanding += pair.remaining;
+        if (summary[pair.from]) summary[pair.from].outstanding -= pair.remaining;
+      });
+      Object.values(summary).forEach(s => {
+        s.settledOut = Math.round(s.settledOut * 100) / 100;
+        s.settledIn = Math.round(s.settledIn * 100) / 100;
+        s.outstanding = Math.round(s.outstanding * 100) / 100;
+      });
+      return summary;
     }
 
     const MAX_MONTHS_HISTORY = 12; // 最多保留 12 個月的帳單紀錄
@@ -1091,6 +1119,9 @@
       const weekSettlementPairs = useMemo(() => {
         return buildSettlementPairs(currentWeekExpenses, weekPayments, roommates);
       }, [currentWeekExpenses, weekPayments, roommates]);
+      const weekPersonSummary = useMemo(() => {
+        return summarizeSettlement(weekSettlementPairs, weekPayments, roommates);
+      }, [weekSettlementPairs, weekPayments, roommates]);
 
       const handleMarkWeekPayment = (pair) => {
         if (!currentUser) {
@@ -1252,6 +1283,9 @@
       const monthSettlementPairs = useMemo(() => {
         return buildSettlementPairs(currentMonthBills, monthPayments, roommates);
       }, [currentMonthBills, monthPayments, roommates]);
+      const monthPersonSummary = useMemo(() => {
+        return summarizeSettlement(monthSettlementPairs, monthPayments, roommates);
+      }, [monthSettlementPairs, monthPayments, roommates]);
 
       const handleMarkMonthPayment = (pair) => {
         if (!currentUser) {
@@ -1512,18 +1546,6 @@
         }));
       }, [analyticsMonthExpenses, roommates]);
 
-      const analyticsDailyTrend = useMemo(() => {
-        const totals = {};
-        analyticsMonthExpenses.forEach(e => { totals[e.date] = (totals[e.date] || 0) + e.amount; });
-        const daysInMonth = new Date(analyticsMonthObj.year, analyticsMonthObj.month + 1, 0).getDate();
-        const days = [];
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dateStr = `${analyticsMonthObj.year}-${String(analyticsMonthObj.month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          days.push({ day: d, amount: Math.round((totals[dateStr] || 0) * 100) / 100 });
-        }
-        return days;
-      }, [analyticsMonthExpenses, analyticsMonthObj]);
-
       const analyticsStoreBreakdown = useMemo(() => {
         // 從標題取第一個詞粗略當作超市/商店名稱，統計這個月花最多的地方
         const totals = {};
@@ -1753,7 +1775,7 @@
                 activeTab === 'expenses' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-gift"></i>
+              <span className="text-lg leading-none">🎁</span>
               採購明細
             </button>
             <button
@@ -1762,7 +1784,7 @@
                 activeTab === 'dinner' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-drumstick-bite"></i>
+              <span className="text-lg leading-none">🦃</span>
               不回家吃登記
             </button>
             <button
@@ -1771,7 +1793,7 @@
                 activeTab === 'settlement' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-sleigh"></i>
+              <span className="text-lg leading-none">🎅</span>
               本週結算 & 消帳
             </button>
             <button
@@ -1780,7 +1802,7 @@
                 activeTab === 'bills' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-bell"></i>
+              <span className="text-lg leading-none">🔔</span>
               每月帳單
             </button>
             <button
@@ -1789,7 +1811,7 @@
                 activeTab === 'analytics' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-star"></i>
+              <span className="text-lg leading-none">⭐</span>
               數據分析
             </button>
           </div>
@@ -2146,7 +2168,9 @@
                 {roommates.map(r => {
                   const paid = weeklyCalculation.paidMap[r.id] || 0;
                   const owe = weeklyCalculation.oweMap[r.id] || 0;
-                  const net = weeklyCalculation.netMap[r.id] || 0;
+                  const s = weekPersonSummary[r.id] || { settledOut: 0, settledIn: 0, outstanding: 0 };
+                  const net = s.outstanding;
+                  const hasActivity = paid > 0.009 || owe > 0.009;
 
                   return (
                     <div key={r.id} className="bg-white p-4 rounded-3xl shadow-sm border-2 border-red-100 text-center">
@@ -2154,12 +2178,17 @@
                       <div className="font-bold text-slate-800 text-sm">{r.name}</div>
                       <div className="text-[11px] text-slate-400 mt-1">實付 £{paid.toFixed(2)}</div>
                       <div className="text-[11px] text-slate-400">應付 £{owe.toFixed(2)}</div>
+                      {s.settledOut > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已轉帳 £{s.settledOut.toFixed(2)}</div>}
+                      {s.settledIn > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已收款 £{s.settledIn.toFixed(2)}</div>}
                       
                       <div className={`mt-2 pt-2 border-t text-sm font-extrabold ${
-                        net > 0.009 ? 'text-emerald-600' : net < -0.009 ? 'text-red-600' : 'text-slate-400'
+                        net > 0.009 ? 'text-emerald-600' : net < -0.009 ? 'text-red-600' : hasActivity ? 'text-emerald-600' : 'text-slate-400'
                       }`}>
-                        {net > 0.009 ? `+£${net.toFixed(2)}` : net < -0.009 ? `-£${Math.abs(net).toFixed(2)}` : '£0.00'}
+                        {net > 0.009 ? `+£${net.toFixed(2)}` : net < -0.009 ? `-£${Math.abs(net).toFixed(2)}` : hasActivity ? '✓ 已結清' : '£0.00'}
                       </div>
+                      {Math.abs(net) > 0.009 && (
+                        <div className="text-[10px] text-slate-400">{net > 0 ? '尚待收' : '尚需付'}</div>
+                      )}
                     </div>
                   );
                 })}
@@ -2206,6 +2235,9 @@
                               ) : (
                                 <div className="text-right">
                                   <div className="text-red-600 font-extrabold text-sm">剩餘 £{pair.remaining.toFixed(2)}</div>
+                                  {pair.confirmedTotal > 0.009 && (
+                                    <div className="text-[10px] text-emerald-600 font-bold">已付 £{pair.confirmedTotal.toFixed(2)}</div>
+                                  )}
                                   {pair.pendingTotal > 0.009 && (
                                     <div className="text-[10px] text-amber-600">其中 £{pair.pendingTotal.toFixed(2)} 待確認</div>
                                   )}
@@ -2476,7 +2508,9 @@
                 {roommates.map(r => {
                   const paid = monthlyCalculation.paidMap[r.id] || 0;
                   const owe = monthlyCalculation.oweMap[r.id] || 0;
-                  const net = monthlyCalculation.netMap[r.id] || 0;
+                  const s = monthPersonSummary[r.id] || { settledOut: 0, settledIn: 0, outstanding: 0 };
+                  const net = s.outstanding;
+                  const hasActivity = paid > 0.009 || owe > 0.009;
 
                   return (
                     <div key={r.id} className="bg-white p-4 rounded-3xl shadow-sm border-2 border-red-100 text-center">
@@ -2484,12 +2518,17 @@
                       <div className="font-bold text-slate-800 text-sm">{r.name}</div>
                       <div className="text-[11px] text-slate-400 mt-1">實付 £{paid.toFixed(2)}</div>
                       <div className="text-[11px] text-slate-400">應付 £{owe.toFixed(2)}</div>
+                      {s.settledOut > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已轉帳 £{s.settledOut.toFixed(2)}</div>}
+                      {s.settledIn > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已收款 £{s.settledIn.toFixed(2)}</div>}
 
                       <div className={`mt-2 pt-2 border-t text-sm font-extrabold ${
-                        net > 0.009 ? 'text-emerald-600' : net < -0.009 ? 'text-red-600' : 'text-slate-400'
+                        net > 0.009 ? 'text-emerald-600' : net < -0.009 ? 'text-red-600' : hasActivity ? 'text-emerald-600' : 'text-slate-400'
                       }`}>
-                        {net > 0.009 ? `+£${net.toFixed(2)}` : net < -0.009 ? `-£${Math.abs(net).toFixed(2)}` : '£0.00'}
+                        {net > 0.009 ? `+£${net.toFixed(2)}` : net < -0.009 ? `-£${Math.abs(net).toFixed(2)}` : hasActivity ? '✓ 已結清' : '£0.00'}
                       </div>
+                      {Math.abs(net) > 0.009 && (
+                        <div className="text-[10px] text-slate-400">{net > 0 ? '尚待收' : '尚需付'}</div>
+                      )}
                     </div>
                   );
                 })}
@@ -2537,6 +2576,9 @@
                               ) : (
                                 <div className="text-right">
                                   <div className="text-red-600 font-extrabold text-sm">剩餘 £{pair.remaining.toFixed(2)}</div>
+                                  {pair.confirmedTotal > 0.009 && (
+                                    <div className="text-[10px] text-emerald-600 font-bold">已付 £{pair.confirmedTotal.toFixed(2)}</div>
+                                  )}
                                   {pair.pendingTotal > 0.009 && (
                                     <div className="text-[10px] text-amber-600">其中 £{pair.pendingTotal.toFixed(2)} 待確認</div>
                                   )}
@@ -2676,30 +2718,6 @@
                           <div className="text-xs text-slate-500">應付 <span className="font-bold text-slate-700">£{owed.toFixed(2)}</span></div>
                         </div>
                       ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
-                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                      <i className="fa-solid fa-chart-column text-red-500"></i>
-                      每日開支走勢
-                    </h3>
-                    <div className="flex items-end gap-0.5 h-28 overflow-x-auto pb-1">
-                      {analyticsDailyTrend.map(d => {
-                        const maxDailyAmount = Math.max(1, ...analyticsDailyTrend.map(x => x.amount));
-                        const h = d.amount > 0 ? Math.max(4, (d.amount / maxDailyAmount) * 100) : 2;
-                        return (
-                          <div
-                            key={d.day}
-                            className="flex flex-col items-center gap-1 flex-shrink-0"
-                            style={{ width: '18px' }}
-                            title={`${analyticsMonthObj.month + 1}/${d.day}：£${d.amount.toFixed(2)}`}
-                          >
-                            <div className={`w-full rounded-t ${d.amount > 0 ? 'bg-red-400' : 'bg-slate-100'}`} style={{ height: `${h}%` }}></div>
-                            <span className="text-[8px] text-slate-400">{d.day}</span>
-                          </div>
-                        );
-                      })}
                     </div>
                   </div>
 
