@@ -21,9 +21,47 @@
     body { font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
     .cute-card { border-radius: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
     .cute-card:hover { transform: translateY(-2px); }
+
+    /* 🎄 聖誕限定裝飾 (之後想拿掉的話，刪掉這段 + body 裡的兩個 festive- 開頭的 div 就好，不影響任何功能) */
+    .festive-candy-strip {
+      height: 8px;
+      background: repeating-linear-gradient(135deg, #ef4444 0 14px, #ffffff 14px 28px, #16a34a 28px 42px, #ffffff 42px 56px);
+    }
+    .festive-snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 40;
+    }
+    .festive-snow span {
+      position: absolute;
+      top: -8vh;
+      opacity: 0.75;
+      animation: festive-snow-fall linear infinite;
+    }
+    @keyframes festive-snow-fall {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.75; }
+      90% { opacity: 0.75; }
+      100% { transform: translateY(115vh) translateX(var(--drift, 20px)); opacity: 0; }
+    }
   </style>
 </head>
-<body class="bg-rose-50/40 text-slate-800 antialiased min-h-screen">
+<body class="bg-gradient-to-br from-red-50 via-rose-50 to-emerald-50 text-slate-800 antialiased min-h-screen">
+  <div class="festive-candy-strip"></div>
+  <div class="festive-snow" aria-hidden="true">
+    <span style="left:4%; font-size:1.1rem; animation-duration:11s; animation-delay:0s; --drift:30px;">❄️</span>
+    <span style="left:12%; font-size:0.8rem; animation-duration:9s; animation-delay:1.5s; --drift:-20px;">❄️</span>
+    <span style="left:21%; font-size:1.3rem; animation-duration:14s; animation-delay:3s; --drift:15px;">❄️</span>
+    <span style="left:33%; font-size:0.9rem; animation-duration:10s; animation-delay:0.5s; --drift:-25px;">❄️</span>
+    <span style="left:45%; font-size:1.1rem; animation-duration:13s; animation-delay:4s; --drift:20px;">❄️</span>
+    <span style="left:58%; font-size:0.85rem; animation-duration:9.5s; animation-delay:2s; --drift:-15px;">❄️</span>
+    <span style="left:67%; font-size:1.2rem; animation-duration:12s; animation-delay:5s; --drift:25px;">❄️</span>
+    <span style="left:76%; font-size:0.9rem; animation-duration:10.5s; animation-delay:1s; --drift:-20px;">❄️</span>
+    <span style="left:85%; font-size:1.1rem; animation-duration:13.5s; animation-delay:3.5s; --drift:15px;">❄️</span>
+    <span style="left:93%; font-size:0.8rem; animation-duration:11.5s; animation-delay:2.5s; --drift:-10px;">❄️</span>
+  </div>
   <div id="root"></div>
 
   <script type="text/babel">
@@ -1403,8 +1441,15 @@
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-3xl">🏠</span>
+                <span className="text-2xl">🎄</span>
                 <h1 className="text-2xl font-bold text-slate-800 tracking-tight">204室小帳本</h1>
-                
+
+                {/* 🎄 聖誕限定版標籤 (節日過後想拿掉，刪這個 span 就好) */}
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-red-500 to-emerald-600 text-white shadow-sm">
+                  <i className="fa-solid fa-snowflake"></i>
+                  <span>聖誕限定版</span>
+                </span>
+
                 {/* Supabase 實時燈號 */}
                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 transition shadow-sm ${
                   syncStatus === 'syncing' 
