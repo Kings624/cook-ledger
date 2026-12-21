@@ -295,7 +295,38 @@
       { id: 'Kingsley', name: 'Kingsley', emoji: '👨🏻‍🍳', pin: null }
     ];
 
+    // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
+    const WHATS_NEW_VERSION = '2026-12-21';
+    const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
+    const WHATS_NEW_ITEMS = [
+      { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間，設定每週／每月重複，點一下看詳情；不回家吃和轉帳日期會自動顯示。' },
+      { emoji: '🔔', title: '今日提醒', text: '打開網站時提示：還沒登記的固定帳單、今晚誰不回家吃、未來 3 天的行程。' },
+      { emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記，每月登記了沒有一眼看到。' },
+      { emoji: '⏰', title: '漏登記提醒', text: '每月 25 號起提醒還沒登記的固定帳單；某個月沒有這張帳單，負責人按「本月不用」。' },
+      { emoji: '🎅', title: '結算對得上了', text: '每人卡片顯示已轉帳／已收款，跟轉帳清單一致。' },
+      { emoji: '🧾', title: '其他帳單可補登多筆', text: '同一個月可以登記幾筆一樣的帳單，例如追收前幾個月的網絡費。' },
+      { emoji: '📊', title: '本月開支總覽', text: '在「日曆和數據」頁：分類佔比、各人實付／應付、消費最多的商店，即時更新。' },
+      { emoji: '🛒', title: '更多超市和分類', text: '超市新增華南行、龍鳳行、Amazon；分類新增家電電子、家居雜貨、文具辦公、節慶用品、水電暖氣、交通出行。' },
+      { emoji: '🎄', title: '聖誕限定版', text: '聖誕紅背景、會閃的聖誕燈、打開時撒花。' }
+    ];
+    // tab：這一步要切到哪個分頁（null＝不切換）；target：要高亮的 data-tour 元素（null＝置中說明）
+    const TOUR_STEPS = [
+      { tab: 'analytics', target: 'tab-analytics', emoji: '📅', title: '新分頁：日曆和數據', text: '原本的「數據分析」改名了，共用日曆和本月開支總覽都在這一頁。' },
+      { tab: 'analytics', target: 'calendar-grid', emoji: '🗓️', title: '共用日曆', text: '紅色標籤是行程，點一下看詳情。黃點＝有人不回家吃，綠點＝那天有轉帳或消帳，都是自動帶入的。' },
+      { tab: 'analytics', target: 'calendar-add', emoji: '➕', title: '新增行程', text: '先點日期，再按「新增行程」。可以選 emoji、時間、相關室友，也可以設定每週或每月重複。每個室友都可以新增和修改。' },
+      { tab: 'bills', target: 'bills-checklist', emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記。哪張這個月還沒登記，一眼看到；某個月真的沒有，負責人按「本月不用」。' },
+      { tab: null, target: null, emoji: '🔔', title: '今日提醒', text: '每次打開網站會彈出今日提醒：還沒登記的固定帳單（每月 25 號起）、今晚誰不回家吃、未來 3 天的行程。按「今天不再提醒」，當天就不會再彈。' },
+      { tab: 'settlement', target: 'settle-person-cards', emoji: '🎅', title: '結算卡片', text: '每人卡片會顯示已轉帳／已收款，最下面是還要收或要付多少，跟下面的轉帳清單對得上。' },
+      { tab: 'expenses', target: 'expense-categories', emoji: '🛒', title: '更多分類和超市', text: '分類新增家電電子、家居雜貨、文具辦公、節慶用品、水電暖氣、交通出行；上面的超市選單也多了華南行、龍鳳行、Amazon。' },
+      { tab: null, target: null, emoji: '🎄', title: '導覽完成！', text: '想再看一次，按頂部的「新功能」按鈕。祝大家聖誕快樂！' }
+    ];
+
     const CHANGELOG = [
+      {
+        date: WHATS_NEW_VERSION,
+        title: '聖誕大更新',
+        items: WHATS_NEW_ITEMS.map(i => `${i.emoji} ${i.title}：${i.text}`)
+      },
       {
         date: '2026-09-25',
         title: '修復資料同步互相蓋掉的 bug',
@@ -504,6 +535,22 @@
       { id: 'monthly', name: '每月' }
     ];
     const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
+    const EVENT_EMOJI_OPTIONS = ['🎄', '🎁', '🎂', '🎉', '🍽️', '🍲', '🍻', '🛒', '🧹', '🗑️', '🧺', '✈️', '🏠', '🚗', '💡', '🔧', '📦', '💊', '📚', '💼', '🎬', '⚽', '❤️', '⭐'];
+    // 只留第一個 emoji / 字（手機鍵盤輸入的組合 emoji 也算一個）
+    function firstGrapheme(str) {
+      const text = (str || '').trim();
+      if (!text) return '';
+      try {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+          const first = new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(text)[Symbol.iterator]().next();
+          return first.done ? '' : first.value.segment;
+        }
+      } catch (e) {}
+      return Array.from(text)[0] || '';
+    }
+    function eventLabel(ev) {
+      return ev && ev.emoji ? `${ev.emoji} ${ev.title}` : (ev ? ev.title : '');
+    }
 
     // 'YYYY-MM-DD' 轉成整數天數；用 UTC 算，夏令時間切換那天才不會差一天
     function dateToDayNum(str) {
@@ -669,6 +716,12 @@
       const [showBackupModal, setShowBackupModal] = useState(false);
       const [backupJsonInput, setBackupJsonInput] = useState('');
       const [showChangelogModal, setShowChangelogModal] = useState(false);
+      const [showWhatsNew, setShowWhatsNew] = useState(() => {
+        try { return localStorage.getItem(WHATS_NEW_SEEN_KEY) !== WHATS_NEW_VERSION; } catch (e) { return false; }
+      });
+      const [tourStep, setTourStep] = useState(null); // null＝沒在導覽；數字＝TOUR_STEPS 第幾步
+      const [tourRect, setTourRect] = useState(null);
+      const tourReturnTabRef = React.useRef(null);
       const [showCalculatorModal, setShowCalculatorModal] = useState(false);
 
       const [bindTarget, setBindTarget] = useState('Janice');
@@ -1884,7 +1937,7 @@
 
       const openNewEventForm = () => {
         if (!currentUser) { alert('🔒 請先登入身份！'); return; }
-        setEventForm({ id: null, title: '', startDate: calendarSelectedDate, endDate: calendarSelectedDate, time: '', people: [currentUser], repeat: 'none', repeatUntil: '' });
+        setEventForm({ id: null, title: '', emoji: '', startDate: calendarSelectedDate, endDate: calendarSelectedDate, time: '', people: [currentUser], repeat: 'none', repeatUntil: '' });
       };
 
       const openEditEventForm = (ev) => {
@@ -1892,6 +1945,7 @@
         setEventForm({
           id: ev.id,
           title: ev.title || '',
+          emoji: ev.emoji || '',
           startDate: ev.startDate,
           endDate: ev.endDate || ev.startDate,
           time: ev.time || '',
@@ -1916,6 +1970,7 @@
 
         const fields = {
           title,
+          emoji: firstGrapheme(eventForm.emoji),
           startDate: eventForm.startDate,
           endDate: eventForm.endDate,
           time: eventForm.time || '',
@@ -2005,17 +2060,77 @@
 
       // 等第一次從雲端載完資料才判斷，避免拿舊的本機快取跳出過期的提醒
       useEffect(() => {
-        if (!initialLoadDone || entryNoticeCheckedRef.current) return;
+        // 新功能公告或導覽還開著時先不跳，等關掉後再跳
+        if (!initialLoadDone || entryNoticeCheckedRef.current || showWhatsNew || tourStep !== null) return;
         entryNoticeCheckedRef.current = true;
         let dismissedToday = false;
         try { dismissedToday = localStorage.getItem(ENTRY_NOTICE_DISMISS_KEY) === formatLocalDate(); } catch (e) {}
         if (entryNoticeHasContent && !dismissedToday) setShowEntryNotice(true);
-      }, [initialLoadDone]);
+      }, [initialLoadDone, showWhatsNew, tourStep]);
 
       const dismissEntryNoticeForToday = () => {
         try { localStorage.setItem(ENTRY_NOTICE_DISMISS_KEY, formatLocalDate()); } catch (e) {}
         setShowEntryNotice(false);
       };
+
+      // ===== 新功能公告 & 導覽 =====
+      const markWhatsNewSeen = () => {
+        try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (e) {}
+        setShowWhatsNew(false);
+      };
+
+      const startTour = () => {
+        markWhatsNewSeen();
+        setShowChangelogModal(false);
+        setShowEntryNotice(false);
+        setEventDetail(null);
+        tourReturnTabRef.current = activeTab;
+        setTourStep(0);
+      };
+
+      const endTour = () => {
+        setTourStep(null);
+        setTourRect(null);
+        if (tourReturnTabRef.current) setActiveTab(tourReturnTabRef.current);
+        tourReturnTabRef.current = null;
+        window.scrollTo(0, 0);
+      };
+
+      const currentTourStep = tourStep !== null ? TOUR_STEPS[tourStep] : null;
+
+      // 每一步：切到對應分頁 → 把要介紹的區塊捲到畫面上方 → 量位置畫出高亮框
+      useEffect(() => {
+        if (tourStep === null) return;
+        const step = TOUR_STEPS[tourStep];
+        if (step.tab) setActiveTab(step.tab);
+        setTourRect(null);
+        if (!step.target) return;
+        let raf = 0;
+        const findTarget = () => document.querySelector(`[data-tour="${step.target}"]`);
+        const measure = () => {
+          const el = findTarget();
+          if (!el) { setTourRect(null); return; }
+          const r = el.getBoundingClientRect();
+          setTourRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+        };
+        const onViewportChange = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
+        const timer = setTimeout(() => {
+          const el = findTarget();
+          if (el) {
+            const r = el.getBoundingClientRect();
+            window.scrollTo(0, Math.max(0, window.scrollY + r.top - 96));
+          }
+          measure();
+        }, 120);
+        window.addEventListener('scroll', onViewportChange, { passive: true });
+        window.addEventListener('resize', onViewportChange);
+        return () => {
+          clearTimeout(timer);
+          cancelAnimationFrame(raf);
+          window.removeEventListener('scroll', onViewportChange);
+          window.removeEventListener('resize', onViewportChange);
+        };
+      }, [tourStep]);
 
       const formatShortDayLabel = (dateStr) => {
         const [y, m, d] = dateStr.split('-').map(Number);
@@ -2079,11 +2194,12 @@
                 </button>
 
                 <button
-                  onClick={() => setShowChangelogModal(true)}
+                  onClick={() => setShowWhatsNew(true)}
                   className="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
-                  title="更新日誌"
+                  title="新功能 & 更新日誌"
                 >
-                  <i className="fa-solid fa-clipboard-list"></i>
+                  <i className="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>新功能</span>
                 </button>
 
                 {currentUser ? (
@@ -2270,6 +2386,7 @@
               每月帳單
             </button>
             <button
+              data-tour="tab-analytics"
               onClick={() => setActiveTab('analytics')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
                 activeTab === 'analytics' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
@@ -2383,7 +2500,7 @@
                   />
                 </div>
 
-                <div className="mt-4">
+                <div data-tour="expense-categories" className="mt-4">
                   <label className="block text-xs font-bold text-slate-600 mb-2">物品分類標籤 (可多選)：</label>
                   <div className="flex flex-wrap gap-2">
                     {CATEGORIES.map(c => {
@@ -2628,7 +2745,7 @@
           {/* TAB 3: 本週結算與消帳 */}
           {activeTab === 'settlement' && (
             <div className="space-y-5">
-              <div className="grid grid-cols-3 gap-3">
+              <div data-tour="settle-person-cards" className="grid grid-cols-3 gap-3">
                 {roommates.map(r => {
                   const paid = weeklyCalculation.paidMap[r.id] || 0;
                   const owe = weeklyCalculation.oweMap[r.id] || 0;
@@ -2783,7 +2900,7 @@
           {activeTab === 'bills' && (
             <div className="space-y-5">
               {/* 本月固定帳單登記狀況 */}
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div data-tour="bills-checklist" className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
                 <h3 className="font-bold text-slate-800 mb-1 flex items-center gap-2">
                   <span className="text-xl">📋</span>
                   {currentMonthObj.label} 固定帳單
@@ -3193,7 +3310,7 @@
                 <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
                   {WEEKDAY_LABELS.map(w => <div key={w}>{w}</div>)}
                 </div>
-                <div className="grid grid-cols-7 gap-1">
+                <div data-tour="calendar-grid" className="grid grid-cols-7 gap-1">
                   {calendarCells.map((dateStr, i) => {
                     if (!dateStr) return <div key={`blank_${i}`}></div>;
                     const info = calendarItemsByDate[dateStr];
@@ -3218,13 +3335,13 @@
                           <button
                             key={ev.id}
                             type="button"
-                            title={ev.title}
+                            title={eventLabel(ev)}
                             onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
                             className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left transition ${
                               isSelected ? 'bg-white text-red-600' : 'bg-red-500 text-white hover:bg-red-600'
                             }`}
                           >
-                            {ev.title}
+                            {ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}
                           </button>
                         ))}
                         {moreEvents > 0 && (
@@ -3248,7 +3365,7 @@
                 </div>
 
                 <div className="mt-4 pt-4 border-t-2 border-dashed border-red-100">
-                  <div className="flex items-center justify-between mb-3 gap-2">
+                  <div data-tour="calendar-add" className="flex items-center justify-between mb-3 gap-2">
                     <h3 className="font-bold text-slate-800 text-sm">{formatCalendarDayLabel(calendarSelectedDate)}</h3>
                     {!eventForm && (
                       <button
@@ -3277,6 +3394,37 @@
                         maxLength={60}
                         className="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-red-400"
                       />
+                      <div>
+                        <div className="text-[11px] font-bold text-slate-500 mb-1">圖示（可選）</div>
+                        <div className="flex flex-wrap gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setEventForm(f => ({ ...f, emoji: '' }))}
+                            className={`h-8 px-2 rounded-lg text-[11px] font-bold border-2 transition ${!eventForm.emoji ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-red-300'}`}
+                          >
+                            不用
+                          </button>
+                          {EVENT_EMOJI_OPTIONS.map(em => (
+                            <button
+                              key={em}
+                              type="button"
+                              aria-label={`選擇 ${em}`}
+                              onClick={() => setEventForm(f => ({ ...f, emoji: em }))}
+                              className={`w-8 h-8 rounded-lg text-base leading-none border-2 transition ${eventForm.emoji === em ? 'bg-red-50 border-red-500 scale-110' : 'bg-white border-slate-200 hover:border-red-300'}`}
+                            >
+                              {em}
+                            </button>
+                          ))}
+                          <input
+                            type="text"
+                            value={eventForm.emoji && !EVENT_EMOJI_OPTIONS.includes(eventForm.emoji) ? eventForm.emoji : ''}
+                            onChange={(e) => { const v = firstGrapheme(e.target.value); setEventForm(f => ({ ...f, emoji: v })); }}
+                            placeholder="自己輸入"
+                            aria-label="自己輸入 emoji"
+                            className="h-8 w-20 bg-white border-2 border-slate-200 rounded-lg px-2 text-sm text-center focus:outline-none focus:border-red-400"
+                          />
+                        </div>
+                      </div>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="text-[11px] font-bold text-slate-500">開始日期
                           <input type="date" value={eventForm.startDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, startDate: v, endDate: f.endDate < v ? v : f.endDate })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
@@ -3339,7 +3487,7 @@
                             <button type="button" onClick={() => setEventDetail({ id: ev.id, dateStr: calendarSelectedDate })} className="min-w-0 flex-1 text-left">
                               <span className="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600">{ev.time || '全天'}</span>
-                                <span className="break-words">{ev.title}</span>
+                                <span className="break-words">{eventLabel(ev)}</span>
                               </span>
                               <span className="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
                                 <span>{people.length ? people.map(p => `${p.emoji} ${p.name}`).join('、') : '🏠 全屋'}</span>
@@ -3545,7 +3693,7 @@
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600 shrink-0">
                               {offset === 0 ? '今天' : offset === 1 ? '明天' : formatShortDayLabel(dateStr)}
                             </span>
-                            <span className="text-sm font-bold text-slate-800 truncate flex-1">{ev.time ? `${ev.time} ` : ''}{ev.title}</span>
+                            <span className="text-sm font-bold text-slate-800 truncate flex-1">{ev.time ? `${ev.time} ` : ''}{eventLabel(ev)}</span>
                             <i className="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
                           </button>
                         ))}
@@ -3578,7 +3726,10 @@
                 <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
                   <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white">
                     <div className="text-xs font-bold opacity-90">{ev.time ? `🕒 ${ev.time}` : '☀️ 全天'}</div>
-                    <h3 className="text-lg font-bold mt-1 break-words">{ev.title}</h3>
+                    <h3 className="text-lg font-bold mt-1 break-words flex items-start gap-2">
+                      {ev.emoji && <span className="text-3xl leading-none shrink-0">{ev.emoji}</span>}
+                      <span>{ev.title}</span>
+                    </h3>
                   </div>
                   <div className="p-5 space-y-3 text-sm text-slate-700">
                     <div className="flex gap-3"><span className="w-5 text-center shrink-0">🗓️</span><span>{dateText}</span></div>
@@ -3968,6 +4119,95 @@
             </div>
           )}
 
+          {/* Modal: 新功能公告 */}
+          {showWhatsNew && initialLoadDone && tourStep === null && (
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88vh]">
+                <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white shrink-0">
+                  <div className="text-xs font-bold opacity-90">✨ {WHATS_NEW_VERSION.slice(5).replace('-', '月')}日更新</div>
+                  <h3 className="text-lg font-bold mt-0.5">🎄 小帳本有新功能！</h3>
+                </div>
+                <div className="p-5 space-y-2.5 overflow-y-auto">
+                  {WHATS_NEW_ITEMS.map(item => (
+                    <div key={item.title} className="flex gap-3 p-3 rounded-2xl bg-red-50/50 border border-red-100">
+                      <span className="text-xl leading-none shrink-0 mt-0.5">{item.emoji}</span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-800">{item.title}</div>
+                        <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">{item.text}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="p-5 pt-3 shrink-0 border-t border-slate-100 space-y-2">
+                  <div className="flex gap-2">
+                    <button type="button" onClick={markWhatsNewSeen} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition">知道了</button>
+                    <button type="button" onClick={startTour} className="flex-[2] bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">🧭 帶我看看（約 1 分鐘）</button>
+                  </div>
+                  <button type="button" onClick={() => { markWhatsNewSeen(); setShowChangelogModal(true); }} className="w-full text-[11px] text-slate-400 hover:text-red-600 font-bold transition">
+                    看完整更新日誌 ›
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 導覽：高亮目前介紹的區塊，說明卡片放在不擋住它的那一邊 */}
+          {currentTourStep && (() => {
+            const total = TOUR_STEPS.length;
+            const isLast = tourStep === total - 1;
+            const pad = 6;
+            const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+            const dockTop = tourRect && (tourRect.top + tourRect.height / 2) > vh * 0.55;
+            const cardPos = !tourRect ? 'top-1/2 -translate-y-1/2' : dockTop ? 'top-4' : 'bottom-4';
+            // 很長的區塊（手機上的帳單清單）高亮框只畫到說明卡片上方，不要被卡片蓋住
+            const hlHeight = tourRect
+              ? (dockTop ? tourRect.height + pad * 2 : Math.min(tourRect.height + pad * 2, Math.max(48, vh - 270 - (tourRect.top - pad))))
+              : 0;
+            return (
+              <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="新功能導覽">
+                {tourRect ? (
+                  <div
+                    data-tour-highlight
+                    className="absolute rounded-2xl pointer-events-none transition-all duration-300"
+                    style={{ top: tourRect.top - pad, left: tourRect.left - pad, width: tourRect.width + pad * 2, height: hlHeight, boxShadow: '0 0 0 4px #fcd34d, 0 0 0 9999px rgba(15, 23, 42, 0.62)' }}
+                  ></div>
+                ) : (
+                  <div className="absolute inset-0 bg-slate-900/60"></div>
+                )}
+                <div className={`absolute left-0 right-0 px-4 flex justify-center ${cardPos}`}>
+                  <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-red-100 p-5">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">🧭 導覽 {tourStep + 1} / {total}</span>
+                      {!isLast && <button type="button" onClick={endTour} className="text-xs text-slate-400 hover:text-slate-600 font-bold">跳過</button>}
+                    </div>
+                    <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                      <span className="text-xl leading-none">{currentTourStep.emoji}</span>
+                      {currentTourStep.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{currentTourStep.text}</p>
+                    <div className="flex items-center gap-2 mt-4">
+                      <div className="flex gap-1 mr-auto">
+                        {TOUR_STEPS.map((_, i) => (
+                          <span key={i} className={`h-1.5 rounded-full transition-all ${i === tourStep ? 'w-4 bg-red-500' : 'w-1.5 bg-slate-200'}`}></span>
+                        ))}
+                      </div>
+                      {tourStep > 0 && (
+                        <button type="button" onClick={() => setTourStep(tourStep - 1)} className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">上一步</button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => (isLast ? endTour() : setTourStep(tourStep + 1))}
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md transition"
+                      >
+                        {isLast ? '完成 🎉' : '下一步'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Modal: 更新日誌 */}
           {showChangelogModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -3981,6 +4221,14 @@
                     <i className="fa-solid fa-xmark text-lg"></i>
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={startTour}
+                  className="w-full bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2"
+                >
+                  🧭 看新功能導覽
+                </button>
 
                 <div className="space-y-4">
                   {CHANGELOG.map((entry, idx) => (
