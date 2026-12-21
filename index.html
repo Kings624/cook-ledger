@@ -1484,6 +1484,29 @@
         return summarizeSettlement(monthSettlementPairs, monthPayments, roommates);
       }, [monthSettlementPairs, monthPayments, roommates]);
 
+      // 一次性修正：2026年10–12月那幾筆 £23「其他帳單」其實是網絡費，改成「網絡費」類型。
+      // 只在成功從資料庫讀到最新資料後跑一次；只改 12/22 之前建立的舊紀錄，之後新增的不受影響。
+      const legacyInternetFixRef = React.useRef(false);
+      useEffect(() => {
+        if (!supabase || !initialLoadDone || syncStatus !== 'online' || legacyInternetFixRef.current) return;
+        legacyInternetFixRef.current = true;
+        const isLegacyInternetBill = (b) => b && b.type === 'other'
+          && Math.abs(Number(b.amount) - 23) < 0.001
+          && typeof b.month === 'string' && b.month >= '2026-10' && b.month <= '2026-12'
+          && (!b.createdAt || b.createdAt < '2026-12-22');
+        const targets = bills.filter(isLegacyInternetBill);
+        if (targets.length === 0) return;
+        const patch = { type: 'internet', title: '網絡費' };
+        const updated = bills.map(b => isLegacyInternetBill(b) ? { ...b, ...patch } : b);
+        setBills(updated);
+        persistLocalSnapshot({ bills: updated });
+        (async () => {
+          for (const b of targets) {
+            await updateLedgerItem(['bills'], b.id, patch);
+          }
+        })();
+      }, [initialLoadDone, syncStatus, bills]);
+
       const monthFixedBillStatus = useMemo(() => {
         return BILL_TYPES.filter(t => FIXED_BILL_PAYERS[t.id]).map(t => {
           const entries = currentMonthBills.filter(b => b.type === t.id);
