@@ -299,7 +299,7 @@
     const WHATS_NEW_VERSION = '2026-12-21';
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     const WHATS_NEW_ITEMS = [
-      { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間，設定每週／每月重複，點一下看詳情；不回家吃和轉帳日期會自動顯示。' },
+      { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間、備註，設定每週／每月重複，點一下看詳情；不回家吃和轉帳日期會自動顯示。' },
       { emoji: '🔔', title: '今日提醒', text: '打開網站時提示：還沒登記的固定帳單、今晚誰不回家吃、未來 3 天的行程。' },
       { emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記，每月登記了沒有一眼看到。' },
       { emoji: '⏰', title: '漏登記提醒', text: '每月 25 號起提醒還沒登記的固定帳單；某個月沒有這張帳單，負責人按「本月不用」。' },
@@ -313,7 +313,7 @@
     const TOUR_STEPS = [
       { tab: 'analytics', target: 'tab-analytics', emoji: '📅', title: '新分頁：日曆和數據', text: '原本的「數據分析」改名了，共用日曆和本月開支總覽都在這一頁。' },
       { tab: 'analytics', target: 'calendar-grid', emoji: '🗓️', title: '共用日曆', text: '紅色標籤是行程，點一下看詳情。黃點＝有人不回家吃，綠點＝那天有轉帳或消帳，都是自動帶入的。' },
-      { tab: 'analytics', target: 'calendar-add', emoji: '➕', title: '新增行程', text: '先點日期，再按「新增行程」。可以選 emoji、時間、相關室友，也可以設定每週或每月重複。每個室友都可以新增和修改。' },
+      { tab: 'analytics', target: 'calendar-add', emoji: '➕', title: '新增行程', text: '先點日期，再按「新增行程」。可以選 emoji、時間、相關室友、寫備註，也可以設定每週或每月重複。每個室友都可以新增和修改。' },
       { tab: 'bills', target: 'bills-checklist', emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記。哪張這個月還沒登記，一眼看到；某個月真的沒有，負責人按「本月不用」。' },
       { tab: null, target: null, emoji: '🔔', title: '今日提醒', text: '每次打開網站會彈出今日提醒：還沒登記的固定帳單（每月 25 號起）、今晚誰不回家吃、未來 3 天的行程。按「今天不再提醒」，當天就不會再彈。' },
       { tab: 'settlement', target: 'settle-person-cards', emoji: '🎅', title: '結算卡片', text: '每人卡片會顯示已轉帳／已收款，最下面是還要收或要付多少，跟下面的轉帳清單對得上。' },
@@ -1937,7 +1937,7 @@
 
       const openNewEventForm = () => {
         if (!currentUser) { alert('🔒 請先登入身份！'); return; }
-        setEventForm({ id: null, title: '', emoji: '', startDate: calendarSelectedDate, endDate: calendarSelectedDate, time: '', people: [currentUser], repeat: 'none', repeatUntil: '' });
+        setEventForm({ id: null, title: '', emoji: '', note: '', startDate: calendarSelectedDate, endDate: calendarSelectedDate, time: '', people: [currentUser], repeat: 'none', repeatUntil: '' });
       };
 
       const openEditEventForm = (ev) => {
@@ -1946,6 +1946,7 @@
           id: ev.id,
           title: ev.title || '',
           emoji: ev.emoji || '',
+          note: ev.note || '',
           startDate: ev.startDate,
           endDate: ev.endDate || ev.startDate,
           time: ev.time || '',
@@ -1971,6 +1972,7 @@
         const fields = {
           title,
           emoji: firstGrapheme(eventForm.emoji),
+          note: (eventForm.note || '').trim(),
           startDate: eventForm.startDate,
           endDate: eventForm.endDate,
           time: eventForm.time || '',
@@ -3464,6 +3466,16 @@
                           })}
                         </div>
                       </div>
+                      <label className="block text-[11px] font-bold text-slate-500">備註（可選）
+                        <textarea
+                          rows={2}
+                          value={eventForm.note}
+                          onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, note: v })); }}
+                          placeholder="例：航班 CX251 早上 7 點到、記得買蛋糕、要帶甚麼"
+                          maxLength={300}
+                          className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 font-normal resize-y focus:outline-none focus:border-red-400"
+                        ></textarea>
+                      </label>
                       <div className="flex gap-2 justify-end">
                         <button type="button" onClick={() => setEventForm(null)} className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">取消</button>
                         <button type="submit" className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
@@ -3495,6 +3507,7 @@
                                 {repeatName && <span>🔁 {repeatName}{ev.repeatUntil ? `，到 ${ev.repeatUntil}` : ''}</span>}
                                 <span className="text-red-500 font-bold">詳情 ›</span>
                               </span>
+                              {ev.note && <span className="block text-[11px] text-slate-500 mt-1 truncate">📝 {ev.note}</span>}
                             </button>
                             {currentUser && (
                               <div className="flex gap-1 shrink-0">
@@ -3746,6 +3759,12 @@
                       <span className="w-5 text-center shrink-0">👥</span>
                       <span>{people.length ? people.map(p => `${p.emoji} ${p.name}`).join('、') : '🏠 全屋'}</span>
                     </div>
+                    {ev.note && (
+                      <div className="flex gap-3">
+                        <span className="w-5 text-center shrink-0">📝</span>
+                        <span className="whitespace-pre-wrap break-words min-w-0">{ev.note}</span>
+                      </div>
+                    )}
                     <div className="text-xs text-slate-400 pt-2 border-t border-slate-100">
                       由 {ev.createdBy} 新增{ev.updatedBy ? `，${ev.updatedBy} 最後修改` : ''}
                     </div>
