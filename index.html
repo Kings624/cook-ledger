@@ -510,7 +510,7 @@
     // 每個人的「已轉帳 / 已收款 / 還差多少」，跟轉帳清單用同一套配對數字，上下才不會對不起來
     function summarizeSettlement(pairs, payments, roommates) {
       const summary = {};
-      roommates.forEach(r => { summary[r.id] = { settledOut: 0, settledIn: 0, outstanding: 0 }; });
+      roommates.forEach(r => { summary[r.id] = { settledOut: 0, settledIn: 0, outstanding: 0, pendingOut: 0, pendingIn: 0 }; });
       payments.forEach(p => {
         if (!p.receiverConfirmed) return;
         if (summary[p.from]) summary[p.from].settledOut += p.amount;
@@ -519,11 +519,19 @@
       pairs.forEach(pair => {
         if (summary[pair.to]) summary[pair.to].outstanding += pair.remaining;
         if (summary[pair.from]) summary[pair.from].outstanding -= pair.remaining;
+        // 已標記付款、但收款方還沒確認的金額（最多算到剩餘欠款為止）
+        const pending = Math.min(pair.pendingTotal || 0, pair.remaining);
+        if (pending > 0.009) {
+          if (summary[pair.from]) summary[pair.from].pendingOut += pending;
+          if (summary[pair.to]) summary[pair.to].pendingIn += pending;
+        }
       });
       Object.values(summary).forEach(s => {
         s.settledOut = Math.round(s.settledOut * 100) / 100;
         s.settledIn = Math.round(s.settledIn * 100) / 100;
         s.outstanding = Math.round(s.outstanding * 100) / 100;
+        s.pendingOut = Math.round(s.pendingOut * 100) / 100;
+        s.pendingIn = Math.round(s.pendingIn * 100) / 100;
       });
       return summary;
     }
@@ -675,6 +683,50 @@
       }
 
       return months;
+    }
+
+    // 每人結算卡片（每週結算和每月帳單共用）
+    // 底部：還沒付的才算「尚需付／尚待收」；已付但對方還沒確認的另外顯示「已付待收／待確認收款」
+    function PersonSettleCard({ person, paid, owe, summary }) {
+      const s = summary || { settledOut: 0, settledIn: 0, outstanding: 0, pendingOut: 0, pendingIn: 0 };
+      const net = s.outstanding;
+      const pendingOut = s.pendingOut || 0;
+      const pendingIn = s.pendingIn || 0;
+      const hasActivity = paid > 0.009 || owe > 0.009;
+      const toPay = net < -0.009 ? Math.round((-net - pendingOut) * 100) / 100 : 0;
+      const toReceive = net > 0.009 ? Math.round((net - pendingIn) * 100) / 100 : 0;
+
+      let main;
+      if (net < -0.009 && toPay > 0.009) {
+        main = { text: `-£${toPay.toFixed(2)}`, label: '尚需付', color: 'text-red-600' };
+      } else if (net < -0.009) {
+        main = { text: `⏳ £${pendingOut.toFixed(2)}`, label: '已付待收（等對方確認）', color: 'text-amber-600' };
+      } else if (net > 0.009 && toReceive > 0.009) {
+        main = { text: `+£${toReceive.toFixed(2)}`, label: '尚待收', color: 'text-emerald-600' };
+      } else if (net > 0.009) {
+        main = { text: `⏳ £${pendingIn.toFixed(2)}`, label: '對方已付，待確認收款', color: 'text-amber-600' };
+      } else {
+        main = { text: hasActivity ? '✓ 已結清' : '£0.00', label: null, color: hasActivity ? 'text-emerald-600' : 'text-slate-400' };
+      }
+      // 底部已經整筆顯示待確認時，上面就不用再重複列一次
+      const showPendingOutLine = pendingOut > 0.009 && toPay > 0.009;
+      const showPendingInLine = pendingIn > 0.009 && toReceive > 0.009;
+
+      return (
+        <div className="bg-white p-4 rounded-3xl shadow-sm border-2 border-red-100 text-center">
+          <div className="text-3xl mb-1">{person.emoji}</div>
+          <div className="font-bold text-slate-800 text-sm">{person.name}</div>
+          <div className="text-[11px] text-slate-400 mt-1">實付 £{paid.toFixed(2)}</div>
+          <div className="text-[11px] text-slate-400">應付 £{owe.toFixed(2)}</div>
+          {s.settledOut > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已轉帳 £{s.settledOut.toFixed(2)}</div>}
+          {s.settledIn > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已收款 £{s.settledIn.toFixed(2)}</div>}
+          {showPendingOutLine && <div className="text-[11px] text-amber-600 font-bold">⏳ 已付待收 £{pendingOut.toFixed(2)}</div>}
+          {showPendingInLine && <div className="text-[11px] text-amber-600 font-bold">⏳ 待確認收款 £{pendingIn.toFixed(2)}</div>}
+
+          <div className={`mt-2 pt-2 border-t text-sm font-extrabold ${main.color}`}>{main.text}</div>
+          {main.label && <div className="text-[10px] text-slate-400">{main.label}</div>}
+        </div>
+      );
     }
 
     function App() {
@@ -2748,33 +2800,15 @@
           {activeTab === 'settlement' && (
             <div className="space-y-5">
               <div data-tour="settle-person-cards" className="grid grid-cols-3 gap-3">
-                {roommates.map(r => {
-                  const paid = weeklyCalculation.paidMap[r.id] || 0;
-                  const owe = weeklyCalculation.oweMap[r.id] || 0;
-                  const s = weekPersonSummary[r.id] || { settledOut: 0, settledIn: 0, outstanding: 0 };
-                  const net = s.outstanding;
-                  const hasActivity = paid > 0.009 || owe > 0.009;
-
-                  return (
-                    <div key={r.id} className="bg-white p-4 rounded-3xl shadow-sm border-2 border-red-100 text-center">
-                      <div className="text-3xl mb-1">{r.emoji}</div>
-                      <div className="font-bold text-slate-800 text-sm">{r.name}</div>
-                      <div className="text-[11px] text-slate-400 mt-1">實付 £{paid.toFixed(2)}</div>
-                      <div className="text-[11px] text-slate-400">應付 £{owe.toFixed(2)}</div>
-                      {s.settledOut > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已轉帳 £{s.settledOut.toFixed(2)}</div>}
-                      {s.settledIn > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已收款 £{s.settledIn.toFixed(2)}</div>}
-                      
-                      <div className={`mt-2 pt-2 border-t text-sm font-extrabold ${
-                        net > 0.009 ? 'text-emerald-600' : net < -0.009 ? 'text-red-600' : hasActivity ? 'text-emerald-600' : 'text-slate-400'
-                      }`}>
-                        {net > 0.009 ? `+£${net.toFixed(2)}` : net < -0.009 ? `-£${Math.abs(net).toFixed(2)}` : hasActivity ? '✓ 已結清' : '£0.00'}
-                      </div>
-                      {Math.abs(net) > 0.009 && (
-                        <div className="text-[10px] text-slate-400">{net > 0 ? '尚待收' : '尚需付'}</div>
-                      )}
-                    </div>
-                  );
-                })}
+                {roommates.map(r => (
+                  <PersonSettleCard
+                    key={r.id}
+                    person={r}
+                    paid={weeklyCalculation.paidMap[r.id] || 0}
+                    owe={weeklyCalculation.oweMap[r.id] || 0}
+                    summary={weekPersonSummary[r.id]}
+                  />
+                ))}
               </div>
 
               <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
@@ -2822,7 +2856,7 @@
                                     <div className="text-[10px] text-emerald-600 font-bold">已付 £{pair.confirmedTotal.toFixed(2)}</div>
                                   )}
                                   {pair.pendingTotal > 0.009 && (
-                                    <div className="text-[10px] text-amber-600">其中 £{pair.pendingTotal.toFixed(2)} 待確認</div>
+                                    <div className="text-[10px] text-amber-600">其中 £{pair.pendingTotal.toFixed(2)} 已付待收</div>
                                   )}
                                 </div>
                               )}
@@ -3134,33 +3168,15 @@
 
               {/* 本月結算摘要 */}
               <div className="grid grid-cols-3 gap-3">
-                {roommates.map(r => {
-                  const paid = monthlyCalculation.paidMap[r.id] || 0;
-                  const owe = monthlyCalculation.oweMap[r.id] || 0;
-                  const s = monthPersonSummary[r.id] || { settledOut: 0, settledIn: 0, outstanding: 0 };
-                  const net = s.outstanding;
-                  const hasActivity = paid > 0.009 || owe > 0.009;
-
-                  return (
-                    <div key={r.id} className="bg-white p-4 rounded-3xl shadow-sm border-2 border-red-100 text-center">
-                      <div className="text-3xl mb-1">{r.emoji}</div>
-                      <div className="font-bold text-slate-800 text-sm">{r.name}</div>
-                      <div className="text-[11px] text-slate-400 mt-1">實付 £{paid.toFixed(2)}</div>
-                      <div className="text-[11px] text-slate-400">應付 £{owe.toFixed(2)}</div>
-                      {s.settledOut > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已轉帳 £{s.settledOut.toFixed(2)}</div>}
-                      {s.settledIn > 0.009 && <div className="text-[11px] text-emerald-600 font-bold">已收款 £{s.settledIn.toFixed(2)}</div>}
-
-                      <div className={`mt-2 pt-2 border-t text-sm font-extrabold ${
-                        net > 0.009 ? 'text-emerald-600' : net < -0.009 ? 'text-red-600' : hasActivity ? 'text-emerald-600' : 'text-slate-400'
-                      }`}>
-                        {net > 0.009 ? `+£${net.toFixed(2)}` : net < -0.009 ? `-£${Math.abs(net).toFixed(2)}` : hasActivity ? '✓ 已結清' : '£0.00'}
-                      </div>
-                      {Math.abs(net) > 0.009 && (
-                        <div className="text-[10px] text-slate-400">{net > 0 ? '尚待收' : '尚需付'}</div>
-                      )}
-                    </div>
-                  );
-                })}
+                {roommates.map(r => (
+                  <PersonSettleCard
+                    key={r.id}
+                    person={r}
+                    paid={monthlyCalculation.paidMap[r.id] || 0}
+                    owe={monthlyCalculation.oweMap[r.id] || 0}
+                    summary={monthPersonSummary[r.id]}
+                  />
+                ))}
               </div>
 
               {/* 本月轉帳清單與消帳 */}
@@ -3209,7 +3225,7 @@
                                     <div className="text-[10px] text-emerald-600 font-bold">已付 £{pair.confirmedTotal.toFixed(2)}</div>
                                   )}
                                   {pair.pendingTotal > 0.009 && (
-                                    <div className="text-[10px] text-amber-600">其中 £{pair.pendingTotal.toFixed(2)} 待確認</div>
+                                    <div className="text-[10px] text-amber-600">其中 £{pair.pendingTotal.toFixed(2)} 已付待收</div>
                                   )}
                                 </div>
                               )}
