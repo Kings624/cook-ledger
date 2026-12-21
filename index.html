@@ -411,6 +411,52 @@
       return summary;
     }
 
+    // ===== 共用日曆 =====
+    const EVENT_REPEAT_OPTIONS = [
+      { id: 'none', name: '不重複' },
+      { id: 'weekly', name: '每週' },
+      { id: 'monthly', name: '每月' }
+    ];
+    const WEEKDAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
+
+    // 'YYYY-MM-DD' 轉成整數天數；用 UTC 算，夏令時間切換那天才不會差一天
+    function dateToDayNum(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+    }
+
+    function formatCalendarDayLabel(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dow = (new Date(y, m - 1, d).getDay() + 6) % 7;
+      return `${m}月${d}日（週${WEEKDAY_LABELS[dow]}）`;
+    }
+
+    function eventCoversDay(ev, dayStr) {
+      if (!ev || !ev.startDate) return false;
+      const day = dateToDayNum(dayStr);
+      const start = dateToDayNum(ev.startDate);
+      const duration = Math.max(0, dateToDayNum(ev.endDate || ev.startDate) - start);
+      if (day < start) return false;
+      const repeat = ev.repeat || 'none';
+      if (repeat !== 'none' && ev.repeatUntil && day > dateToDayNum(ev.repeatUntil)) return false;
+
+      if (repeat === 'weekly') return (day - start) % 7 <= duration;
+
+      if (repeat === 'monthly') {
+        const [y, m] = dayStr.split('-').map(Number);
+        const startDayOfMonth = Number(ev.startDate.split('-')[2]);
+        // 跨月的多天行程，上個月開始的那一次也可能蓋到這天；31 號這種日子遇到小月就改用月底
+        const candidates = [[y, m], m === 1 ? [y - 1, 12] : [y, m - 1]];
+        return candidates.some(([yy, mm]) => {
+          const lastDay = new Date(yy, mm, 0).getDate();
+          const occStart = dateToDayNum(`${yy}-${String(mm).padStart(2, '0')}-${String(Math.min(startDayOfMonth, lastDay)).padStart(2, '0')}`);
+          return occStart >= start && day >= occStart && day <= occStart + duration;
+        });
+      }
+
+      return day <= start + duration;
+    }
+
     const MAX_MONTHS_HISTORY = 12; // 最多保留 12 個月的帳單紀錄
 
     const BILL_TYPES = [
@@ -509,6 +555,13 @@
       const [expenses, setExpenses] = useState([]);
       const [dinnerAbsent, setDinnerAbsent] = useState({});
       const [settlements, setSettlements] = useState({});
+      const [events, setEvents] = useState([]);
+      const [calendarMonth, setCalendarMonth] = useState(() => {
+        const n = new Date();
+        return { year: n.getFullYear(), month: n.getMonth() };
+      });
+      const [calendarSelectedDate, setCalendarSelectedDate] = useState(() => formatLocalDate());
+      const [eventForm, setEventForm] = useState(null);
 
       const applyIncomingData = (data) => {
         if (!data) return;
@@ -518,6 +571,7 @@
         if (data.roommates) setRoommates(data.roommates);
         if (data.bills) setBills(data.bills);
         if (data.billSettlements) setBillSettlements(data.billSettlements);
+        if (data.events) setEvents(data.events);
         setLastSyncTime(new Date().toLocaleTimeString());
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(data));
       };
@@ -552,7 +606,7 @@
               setSyncStatus('online');
             } else if (error && error.code === 'PGRST116') {
               // 代表該 row 尚未建立，建立預設 row
-              const initPayload = { expenses: [], dinnerAbsent: {}, settlements: {}, roommates: INITIAL_ROOMMATES, bills: [], billSettlements: {} };
+              const initPayload = { expenses: [], dinnerAbsent: {}, settlements: {}, roommates: INITIAL_ROOMMATES, bills: [], billSettlements: {}, events: [] };
               await supabase.from('cook_ledger').insert([{ id: DB_ROW_ID, data: initPayload }]);
               setSyncStatus('online');
             }
@@ -590,19 +644,20 @@
       // 推送寫入 Supabase
       // 只把「真的有改動」的欄位送出去合併，不會把其他人剛存好、但這台裝置記憶體裡還沒同步到的欄位蓋掉
       // 本機快取還是存完整快照，方便離線/開啟瞬間先顯示上次看到的資料
-      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet } = {}) => {
+      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents } = {}) => {
         const localSnapshot = {
           expenses: newExp !== undefined ? newExp : expenses,
           dinnerAbsent: newDin !== undefined ? newDin : dinnerAbsent,
           settlements: newSet !== undefined ? newSet : settlements,
           roommates: newRm !== undefined ? newRm : roommates,
           bills: newBills !== undefined ? newBills : bills,
-          billSettlements: newBillSet !== undefined ? newBillSet : billSettlements
+          billSettlements: newBillSet !== undefined ? newBillSet : billSettlements,
+          events: newEvents !== undefined ? newEvents : events
         };
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(localSnapshot));
       };
 
-      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet) => {
+      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents) => {
         const patch = {};
         if (newExp !== undefined) patch.expenses = newExp;
         if (newDin !== undefined) patch.dinnerAbsent = newDin;
@@ -610,8 +665,9 @@
         if (newRm !== undefined) patch.roommates = newRm;
         if (newBills !== undefined) patch.bills = newBills;
         if (newBillSet !== undefined) patch.billSettlements = newBillSet;
+        if (newEvents !== undefined) patch.events = newEvents;
 
-        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet });
+        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents });
 
         if (!supabase || Object.keys(patch).length === 0) return;
         setSyncStatus('syncing');
@@ -837,7 +893,7 @@
       };
 
       const handleExportBackup = () => {
-        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements };
+        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events };
         const jsonStr = JSON.stringify(payload, null, 2);
         navigator.clipboard.writeText(jsonStr);
         alert('📋 數據已成功複製到剪貼簿！');
@@ -853,8 +909,9 @@
           if (parsed.roommates) setRoommates(parsed.roommates);
           if (parsed.bills) setBills(parsed.bills);
           if (parsed.billSettlements) setBillSettlements(parsed.billSettlements);
+          if (parsed.events) setEvents(parsed.events);
 
-          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements);
+          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events);
           setShowBackupModal(false);
           setBackupJsonInput('');
           alert('✅ 數據已成功匯入並同步至 Supabase 雲端！');
@@ -1558,6 +1615,132 @@
           .sort((a, b) => b.amount - a.amount)
           .slice(0, 6);
       }, [analyticsMonthExpenses]);
+
+      // ===== 共用日曆 =====
+      const todayStr = formatLocalDate();
+
+      const calendarCells = useMemo(() => {
+        const { year, month } = calendarMonth;
+        const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const cells = [];
+        for (let i = 0; i < lead; i++) cells.push(null);
+        for (let d = 1; d <= daysInMonth; d++) {
+          cells.push(`${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+        }
+        while (cells.length % 7 !== 0) cells.push(null);
+        return cells;
+      }, [calendarMonth]);
+
+      const paymentCalendarItems = useMemo(() => {
+        const items = [];
+        const collect = (store, source) => {
+          Object.values(store || {}).forEach(period => {
+            ((period && period.payments) || []).forEach(p => {
+              if (p.createdAt) items.push({ id: `${p.id}_paid`, date: formatLocalDate(new Date(p.createdAt)), kind: 'paid', source, p });
+              if (p.receiverConfirmed && p.confirmedAt) items.push({ id: `${p.id}_ok`, date: formatLocalDate(new Date(p.confirmedAt)), kind: 'confirmed', source, p });
+            });
+          });
+        };
+        collect(settlements, '週採購');
+        collect(billSettlements, '每月帳單');
+        return items;
+      }, [settlements, billSettlements]);
+
+      const calendarItemsByDate = useMemo(() => {
+        const map = {};
+        calendarCells.filter(Boolean).forEach(dateStr => {
+          map[dateStr] = {
+            events: events
+              .filter(ev => eventCoversDay(ev, dateStr))
+              .sort((a, b) => (a.time || '').localeCompare(b.time || '')),
+            dinner: dinnerAbsent[dateStr] || [],
+            payments: paymentCalendarItems.filter(item => item.date === dateStr)
+          };
+        });
+        return map;
+      }, [calendarCells, events, dinnerAbsent, paymentCalendarItems]);
+
+      const selectedDayInfo = calendarItemsByDate[calendarSelectedDate] || { events: [], dinner: [], payments: [] };
+      const selectedDayIsEmpty = selectedDayInfo.events.length === 0 && selectedDayInfo.dinner.length === 0 && selectedDayInfo.payments.length === 0;
+
+      const showCalendarMonth = (year, month) => {
+        const first = new Date(year, month, 1);
+        const next = { year: first.getFullYear(), month: first.getMonth() };
+        setCalendarMonth(next);
+        const prefix = `${next.year}-${String(next.month + 1).padStart(2, '0')}`;
+        setCalendarSelectedDate(todayStr.startsWith(prefix) ? todayStr : formatLocalDate(first));
+        setEventForm(null);
+      };
+
+      const openNewEventForm = () => {
+        if (!currentUser) { alert('🔒 請先登入身份！'); return; }
+        setEventForm({ id: null, title: '', startDate: calendarSelectedDate, endDate: calendarSelectedDate, time: '', people: [currentUser], repeat: 'none', repeatUntil: '' });
+      };
+
+      const openEditEventForm = (ev) => {
+        if (!currentUser) { alert('🔒 請先登入身份！'); return; }
+        setEventForm({
+          id: ev.id,
+          title: ev.title || '',
+          startDate: ev.startDate,
+          endDate: ev.endDate || ev.startDate,
+          time: ev.time || '',
+          people: ev.people || [],
+          repeat: ev.repeat || 'none',
+          repeatUntil: ev.repeatUntil || ''
+        });
+      };
+
+      const handleSaveEvent = (e) => {
+        e.preventDefault();
+        if (!currentUser) { alert('🔒 請先登入身份！'); return; }
+        if (!eventForm) return;
+        const title = eventForm.title.trim();
+        if (!title) { alert('請輸入行程名稱！'); return; }
+        if (!eventForm.startDate || !eventForm.endDate) { alert('請選擇日期！'); return; }
+        const duration = dateToDayNum(eventForm.endDate) - dateToDayNum(eventForm.startDate);
+        if (duration < 0) { alert('結束日期不能早於開始日期！'); return; }
+        if (eventForm.repeat === 'weekly' && duration >= 7) { alert('每週重複的行程，每次最多 7 天！'); return; }
+        if (eventForm.repeat === 'monthly' && duration >= 28) { alert('每月重複的行程，每次最多 28 天！'); return; }
+        if (eventForm.repeat !== 'none' && eventForm.repeatUntil && eventForm.repeatUntil < eventForm.startDate) { alert('「重複到」不能早於開始日期！'); return; }
+
+        const fields = {
+          title,
+          startDate: eventForm.startDate,
+          endDate: eventForm.endDate,
+          time: eventForm.time || '',
+          people: eventForm.people,
+          repeat: eventForm.repeat,
+          repeatUntil: eventForm.repeat !== 'none' && eventForm.repeatUntil ? eventForm.repeatUntil : null
+        };
+
+        if (eventForm.id) {
+          const patch = { ...fields, updatedBy: currentUser, updatedAt: new Date().toISOString() };
+          const updated = events.map(ev => ev.id === eventForm.id ? { ...ev, ...patch } : ev);
+          setEvents(updated);
+          persistLocalSnapshot({ events: updated });
+          updateLedgerItem(['events'], eventForm.id, patch);
+        } else {
+          const newEvent = { id: genId('evt'), ...fields, createdBy: currentUser, createdAt: new Date().toISOString() };
+          const updated = [...events, newEvent];
+          setEvents(updated);
+          persistLocalSnapshot({ events: updated });
+          appendLedgerItem(['events'], newEvent);
+        }
+        setEventForm(null);
+      };
+
+      const handleDeleteEvent = (ev) => {
+        if (!currentUser) { alert('🔒 請先登入身份！'); return; }
+        const isRepeating = ev.repeat && ev.repeat !== 'none';
+        if (!confirm(isRepeating ? `確定刪除重複行程「${ev.title}」嗎？每一次的這個行程都會一起刪除。` : `確定刪除行程「${ev.title}」嗎？`)) return;
+        const updated = events.filter(x => x.id !== ev.id);
+        setEvents(updated);
+        persistLocalSnapshot({ events: updated });
+        removeLedgerItem(['events'], ev.id);
+        if (eventForm && eventForm.id === ev.id) setEventForm(null);
+      };
 
       return (
         <div className="max-w-3xl mx-auto p-4 pb-24">
@@ -2659,6 +2842,209 @@
           {/* TAB 5: 數據分析 */}
           {activeTab === 'analytics' && (
             <div className="space-y-5">
+              {/* 共用日曆 */}
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                  <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span className="text-xl">📅</span>
+                    共用日曆
+                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={() => showCalendarMonth(calendarMonth.year, calendarMonth.month - 1)} aria-label="上個月" className="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition">
+                      <i className="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <span className="font-bold text-slate-800 text-sm w-24 text-center">{calendarMonth.year}年{calendarMonth.month + 1}月</span>
+                    <button type="button" onClick={() => showCalendarMonth(calendarMonth.year, calendarMonth.month + 1)} aria-label="下個月" className="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition">
+                      <i className="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                    <button type="button" onClick={() => { const n = new Date(); showCalendarMonth(n.getFullYear(), n.getMonth()); }} className="ml-1 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                      今天
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
+                  {WEEKDAY_LABELS.map(w => <div key={w}>{w}</div>)}
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {calendarCells.map((dateStr, i) => {
+                    if (!dateStr) return <div key={`blank_${i}`}></div>;
+                    const info = calendarItemsByDate[dateStr];
+                    const isSelected = dateStr === calendarSelectedDate;
+                    const isToday = dateStr === todayStr;
+                    return (
+                      <button
+                        key={dateStr}
+                        type="button"
+                        onClick={() => { setCalendarSelectedDate(dateStr); setEventForm(null); }}
+                        className={`h-12 rounded-xl flex flex-col items-center justify-center gap-1 text-sm font-bold transition ${
+                          isSelected ? 'bg-red-600 text-white shadow-md' : isToday ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400' : 'text-slate-700 hover:bg-red-50'
+                        }`}
+                      >
+                        <span>{Number(dateStr.slice(8))}</span>
+                        <span className="flex gap-0.5 h-1.5">
+                          {info.events.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-red-500'}`}></span>}
+                          {info.dinner.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-400'}`}></span>}
+                          {info.payments.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}`}></span>}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
+                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>行程</span>
+                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>不回家吃</span>
+                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
+                </div>
+
+                <div className="mt-4 pt-4 border-t-2 border-dashed border-red-100">
+                  <div className="flex items-center justify-between mb-3 gap-2">
+                    <h3 className="font-bold text-slate-800 text-sm">{formatCalendarDayLabel(calendarSelectedDate)}</h3>
+                    {!eventForm && (
+                      <button
+                        type="button"
+                        onClick={openNewEventForm}
+                        disabled={!currentUser}
+                        className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-full text-xs flex items-center gap-1.5 shadow-md transition disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed"
+                      >
+                        <i className="fa-solid fa-plus"></i>
+                        {currentUser ? '新增行程' : '🔒 登入後新增'}
+                      </button>
+                    )}
+                  </div>
+
+                  {eventForm && (
+                    <form onSubmit={handleSaveEvent} className="mb-4 p-4 rounded-2xl bg-red-50/50 border-2 border-dashed border-red-200 space-y-3">
+                      <div className="text-xs font-bold text-red-600">
+                        {eventForm.id ? '✏️ 編輯行程' : '🎄 新增行程'}
+                        {eventForm.id && eventForm.repeat !== 'none' ? '（會修改每一次的這個重複行程）' : ''}
+                      </div>
+                      <input
+                        type="text"
+                        value={eventForm.title}
+                        onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, title: v })); }}
+                        placeholder="例：Janice 回香港、大掃除、朋友來吃飯"
+                        maxLength={60}
+                        className="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-red-400"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="text-[11px] font-bold text-slate-500">開始日期
+                          <input type="date" value={eventForm.startDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, startDate: v, endDate: f.endDate < v ? v : f.endDate })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                        </label>
+                        <label className="text-[11px] font-bold text-slate-500">結束日期
+                          <input type="date" min={eventForm.startDate} value={eventForm.endDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, endDate: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                        </label>
+                        <label className="text-[11px] font-bold text-slate-500">時間（留空＝全天）
+                          <input type="time" value={eventForm.time} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, time: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                        </label>
+                        <label className="text-[11px] font-bold text-slate-500">重複
+                          <select value={eventForm.repeat} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, repeat: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400">
+                            {EVENT_REPEAT_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+                          </select>
+                        </label>
+                        {eventForm.repeat !== 'none' && (
+                          <label className="col-span-2 text-[11px] font-bold text-slate-500">重複到（留空＝一直重複）
+                            <input type="date" min={eventForm.startDate} value={eventForm.repeatUntil} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, repeatUntil: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                          </label>
+                        )}
+                      </div>
+                      <div>
+                        <div className="text-[11px] font-bold text-slate-500 mb-1">相關室友（都不選＝全屋）</div>
+                        <div className="flex flex-wrap gap-2">
+                          {roommates.map(r => {
+                            const on = eventForm.people.includes(r.id);
+                            return (
+                              <button
+                                key={r.id}
+                                type="button"
+                                onClick={() => setEventForm(f => ({ ...f, people: on ? f.people.filter(x => x !== r.id) : [...f.people, r.id] }))}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${on ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-red-300'}`}
+                              >
+                                {r.emoji} {r.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 justify-end">
+                        <button type="button" onClick={() => setEventForm(null)} className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">取消</button>
+                        <button type="submit" className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
+                          <i className="fa-solid fa-check"></i>
+                          儲存
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {selectedDayIsEmpty ? (
+                    !eventForm && <p className="text-xs text-slate-400 text-center py-3">這天還沒有任何行程 🎄</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {selectedDayInfo.events.map(ev => {
+                        const people = (ev.people || []).map(getRoommateObj);
+                        const isMultiDay = ev.endDate && ev.endDate !== ev.startDate;
+                        const repeatName = ev.repeat === 'weekly' ? '每週' : ev.repeat === 'monthly' ? '每月' : null;
+                        return (
+                          <div key={ev.id} className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-red-50/60 border border-red-100">
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600">{ev.time || '全天'}</span>
+                                <span className="break-words">{ev.title}</span>
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                                <span>{people.length ? people.map(p => `${p.emoji} ${p.name}`).join('、') : '🏠 全屋'}</span>
+                                {isMultiDay && <span>🗓️ {ev.startDate.slice(5)} – {ev.endDate.slice(5)}</span>}
+                                {repeatName && <span>🔁 {repeatName}{ev.repeatUntil ? `，到 ${ev.repeatUntil}` : ''}</span>}
+                                <span className="text-slate-400">由 {ev.createdBy} 新增{ev.updatedBy ? `，${ev.updatedBy} 修改過` : ''}</span>
+                              </div>
+                            </div>
+                            {currentUser && (
+                              <div className="flex gap-1 shrink-0">
+                                <button type="button" onClick={() => openEditEventForm(ev)} aria-label="編輯行程" className="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-red-600 border border-slate-200 transition">
+                                  <i className="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button type="button" onClick={() => handleDeleteEvent(ev)} aria-label="刪除行程" className="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-red-600 border border-slate-200 transition">
+                                  <i className="fa-solid fa-trash text-xs"></i>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+
+                      {selectedDayInfo.dinner.map(pid => {
+                        const p = getRoommateObj(pid);
+                        return (
+                          <div key={`din_${pid}`} className="flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                            <span>🍽️</span>
+                            <span>{p.emoji} {p.name} 不回家吃晚餐</span>
+                            <span className="ml-auto text-[10px] font-normal text-amber-600 shrink-0">自動帶入</span>
+                          </div>
+                        );
+                      })}
+
+                      {selectedDayInfo.payments.map(item => {
+                        const from = getRoommateObj(item.p.from);
+                        const to = getRoommateObj(item.p.to);
+                        const amt = Number(item.p.amount || 0).toFixed(2);
+                        return (
+                          <div key={item.id} className="flex items-center gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                            <span>{item.kind === 'paid' ? '💸' : '✅'}</span>
+                            <span>
+                              {item.kind === 'paid'
+                                ? `${from.emoji} ${from.name} 付了 £${amt} 給 ${to.emoji} ${to.name}`
+                                : `${to.emoji} ${to.name} 確認收到 ${from.emoji} ${from.name} 的 £${amt}`}
+                            </span>
+                            <span className="ml-auto text-[10px] font-normal text-emerald-600 shrink-0">{item.source}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
                 <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
                   <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
