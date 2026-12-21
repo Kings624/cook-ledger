@@ -22,7 +22,33 @@
     .cute-card { border-radius: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
     .cute-card:hover { transform: translateY(-2px); }
 
-    /* 🎄 聖誕限定裝飾 (之後想拿掉的話，刪掉這段 + body 裡的兩個 festive- 開頭的 div 就好，不影響任何功能) */
+    /* 🎄 聖誕限定裝飾 (之後想拿掉：刪掉這段 CSS、body 的 festive-bg class、body 裡 festive- 開頭的 div 和撒花 script 就好，不影響任何功能) */
+    .festive-bg {
+      background-color: #b91c1c;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.6px),
+        linear-gradient(160deg, #c81e1e 0%, #a61b1b 55%, #7f1d1d 100%);
+      background-size: 22px 22px, 100% 100%;
+      background-attachment: fixed;
+    }
+    .festive-confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 60;
+    }
+    .festive-confetti span {
+      position: absolute;
+      top: -24px;
+      display: block;
+      animation: festive-confetti-fall cubic-bezier(.25, .6, .45, 1) forwards;
+    }
+    @keyframes festive-confetti-fall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate(var(--dx, 0px), 105vh) rotate(var(--rot, 360deg)); opacity: 0; }
+    }
     .festive-candy-strip {
       height: 12px;
       background: repeating-linear-gradient(135deg, #dc2626 0 16px, #ffffff 16px 32px, #15803d 32px 48px, #ffffff 48px 64px);
@@ -53,8 +79,55 @@
     }
   </style>
 </head>
-<body class="bg-gradient-to-br from-red-50 via-amber-50 to-emerald-50 text-slate-800 antialiased min-h-screen">
+<body class="festive-bg text-slate-800 antialiased min-h-screen">
   <div class="festive-candy-strip"></div>
+  <script>
+    (function () {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      function launch() {
+        var box = document.createElement('div');
+        box.className = 'festive-confetti';
+        box.setAttribute('aria-hidden', 'true');
+        var colors = ['#dc2626', '#16a34a', '#facc15', '#ffffff', '#ef4444', '#15803d'];
+        var emojis = ['🎁', '⭐', '❄️', '🎄', '🔔'];
+        for (var i = 0; i < 90; i++) {
+          var p = document.createElement('span');
+          if (i % 6 === 0) {
+            p.textContent = emojis[(i / 6) % emojis.length];
+            p.style.fontSize = (16 + Math.random() * 12) + 'px';
+          } else {
+            p.style.background = colors[i % colors.length];
+            p.style.width = (7 + Math.random() * 6) + 'px';
+            p.style.height = (11 + Math.random() * 8) + 'px';
+            if (Math.random() < 0.3) p.style.borderRadius = '50%';
+          }
+          p.style.left = (Math.random() * 100) + 'vw';
+          p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+          p.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+          p.style.animationDuration = (2.6 + Math.random() * 1.8) + 's';
+          p.style.animationDelay = (Math.random() * 0.8) + 's';
+          box.appendChild(p);
+        }
+        document.body.appendChild(box);
+        setTimeout(function () { box.remove(); }, 5600);
+      }
+
+      // 等 React 畫面真的出現才撒花，否則會在編譯 JSX 的空白頁上就播完
+      function waitForApp() {
+        var root = document.getElementById('root');
+        if (!root) return;
+        if (root.firstChild) { launch(); return; }
+        var obs = new MutationObserver(function () {
+          if (root.firstChild) { obs.disconnect(); setTimeout(launch, 150); }
+        });
+        obs.observe(root, { childList: true });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', waitForApp);
+      else waitForApp();
+    })();
+  </script>
   <div class="festive-snow" aria-hidden="true">
     <span style="left:4%; font-size:1.1rem; animation-duration:11s; animation-delay:0s; --drift:30px;">❄️</span>
     <span style="left:12%; font-size:0.8rem; animation-duration:9s; animation-delay:1.5s; --drift:-20px;">🎁</span>
@@ -1561,7 +1634,7 @@
           </header>
 
           {!currentUser && (
-            <div className="bg-amber-100/80 border-2 border-amber-300 rounded-3xl p-4 mb-5 flex items-center justify-between text-xs font-bold text-amber-900 shadow-sm">
+            <div className="bg-amber-100 border-2 border-amber-300 rounded-3xl p-4 mb-5 flex items-center justify-between text-xs font-bold text-amber-900 shadow-sm">
               <div className="flex items-center gap-2">
                 <span className="text-xl">🔒</span>
                 <span>目前為**唯讀觀看模式**。請點擊右上方登入身份後，方可新增採購、登記晚餐或進行消帳！</span>
@@ -1581,7 +1654,7 @@
               <span className="text-base">🎨</span>
               <span>自訂個人 Emoji 頭像：</span>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {roommates.map(r => (
                 <div key={r.id} className="relative">
                   <button
@@ -1673,58 +1746,58 @@
           )}
 
           {/* TAB 頁籤 */}
-          <div className="flex flex-wrap bg-red-100/60 p-1.5 rounded-3xl mb-5 text-xs sm:text-sm font-bold gap-1">
+          <div className="flex flex-wrap bg-white/15 backdrop-blur-sm ring-1 ring-white/30 p-1.5 rounded-3xl mb-5 text-xs sm:text-sm font-bold gap-1">
             <button
               onClick={() => setActiveTab('expenses')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'expenses' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-slate-500 hover:text-slate-800 border-transparent'
+                activeTab === 'expenses' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-basket-shopping"></i>
-              🎁 採購明細
+              <i className="fa-solid fa-gift"></i>
+              採購明細
             </button>
             <button
               onClick={() => setActiveTab('dinner')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'dinner' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-slate-500 hover:text-slate-800 border-transparent'
+                activeTab === 'dinner' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-utensils"></i>
-              🦌 不回家吃登記
+              <i className="fa-solid fa-drumstick-bite"></i>
+              不回家吃登記
             </button>
             <button
               onClick={() => setActiveTab('settlement')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'settlement' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-slate-500 hover:text-slate-800 border-transparent'
+                activeTab === 'settlement' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-calculator"></i>
-              🔔 本週結算 & 消帳
+              <i className="fa-solid fa-sleigh"></i>
+              本週結算 & 消帳
             </button>
             <button
               onClick={() => setActiveTab('bills')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'bills' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-slate-500 hover:text-slate-800 border-transparent'
+                activeTab === 'bills' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-file-invoice-dollar"></i>
-              🧦 每月帳單
+              <i className="fa-solid fa-bell"></i>
+              每月帳單
             </button>
             <button
               onClick={() => setActiveTab('analytics')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'analytics' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-slate-500 hover:text-slate-800 border-transparent'
+                activeTab === 'analytics' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <i className="fa-solid fa-chart-pie"></i>
-              ⭐ 數據分析
+              <i className="fa-solid fa-star"></i>
+              數據分析
             </button>
           </div>
 
           {/* TAB 1: 採購明細 */}
           {activeTab === 'expenses' && (
             <div className="space-y-5">
-              <form onSubmit={handleAddExpense} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? 'opacity-60' : ''}`}>
+              <form onSubmit={handleAddExpense} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
                 <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
                   <span className="text-xl">🎁</span>
                   新增採購紀錄 {!currentUser && <span className="text-xs text-red-500 font-bold">(🔒 需登入)</span>}
@@ -1922,7 +1995,7 @@
                     disabled={!currentUser}
                     className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm disabled:bg-slate-300 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300"
                   >
-                    <i className="fa-solid fa-heart"></i>
+                    <i className="fa-solid fa-candy-cane"></i>
                     確認加入
                   </button>
                 </div>
@@ -2214,7 +2287,7 @@
           {activeTab === 'bills' && (
             <div className="space-y-5">
               {/* 新增電費/水費/Council Tax/其他帳單 */}
-              <form onSubmit={handleAddBill} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? 'opacity-60' : ''}`}>
+              <form onSubmit={handleAddBill} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
                 <h2 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
                   <span className="text-xl">🧦</span>
                   新增帳單 (電費 / 水費 / Council Tax) {!currentUser && <span className="text-xs text-red-500 font-bold">(🔒 需登入)</span>}
@@ -2332,7 +2405,7 @@
                     disabled={!currentUser}
                     className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm disabled:bg-slate-300 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300"
                   >
-                    <i className="fa-solid fa-file-invoice-dollar"></i>
+                    <i className="fa-solid fa-bell"></i>
                     確認加入
                   </button>
                 </div>
