@@ -49,6 +49,62 @@
       80% { opacity: 1; }
       100% { transform: translate(var(--dx, 0px), 105vh) rotate(var(--rot, 360deg)); opacity: 0; }
     }
+    .festive-garland {
+      display: flex;
+      height: 30px;
+      padding: 0 4px;
+      overflow: hidden;
+    }
+    .festive-garland span {
+      position: relative;
+      flex: 1;
+    }
+    .festive-garland span::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -12px;
+      height: 20px;
+      border-bottom: 2px solid #0f3d22;
+      border-radius: 0 0 50% 50%;
+    }
+    .festive-garland span::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 9px;
+      height: 14px;
+      margin-left: -4.5px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      background: var(--bulb);
+      box-shadow: 0 0 10px 3px var(--bulb);
+      animation: festive-twinkle var(--dur, 1.4s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    @media (max-width: 640px) {
+      .festive-garland span:nth-child(n+13) { display: none; }
+    }
+    /* z-index -1 讓燈光畫在 body 背景之上、所有內容之下 */
+    .festive-bokeh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .festive-bokeh span {
+      position: absolute;
+      border-radius: 50%;
+      animation: festive-twinkle ease-in-out infinite alternate;
+    }
+    @keyframes festive-twinkle {
+      from { opacity: 1; }
+      to { opacity: 0.2; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .festive-garland span::after, .festive-bokeh span { animation: none; }
+    }
     .festive-candy-strip {
       height: 12px;
       background: repeating-linear-gradient(135deg, #dc2626 0 16px, #ffffff 16px 32px, #15803d 32px 48px, #ffffff 48px 64px);
@@ -81,6 +137,36 @@
 </head>
 <body class="festive-bg text-slate-800 antialiased min-h-screen">
   <div class="festive-candy-strip"></div>
+  <div class="festive-garland" id="festive-garland" aria-hidden="true"></div>
+  <div class="festive-bokeh" id="festive-bokeh" aria-hidden="true"></div>
+  <script>
+    (function () {
+      var colors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8'];
+      var garland = document.getElementById('festive-garland');
+      for (var i = 0; i < 32; i++) {
+        var bulb = document.createElement('span');
+        bulb.style.setProperty('--bulb', colors[i % colors.length]);
+        bulb.style.setProperty('--dur', (1.1 + Math.random() * 0.8).toFixed(2) + 's');
+        bulb.style.setProperty('--delay', ((i % 2) * 0.7 + Math.random() * 0.3).toFixed(2) + 's');
+        garland.appendChild(bulb);
+      }
+      var bokeh = document.getElementById('festive-bokeh');
+      for (var j = 0; j < 26; j++) {
+        var light = document.createElement('span');
+        var size = 6 + Math.random() * 10;
+        var color = colors[j % colors.length];
+        light.style.width = size + 'px';
+        light.style.height = size + 'px';
+        light.style.left = (Math.random() * 100) + '%';
+        light.style.top = (Math.random() * 100) + '%';
+        light.style.background = color;
+        light.style.boxShadow = '0 0 ' + Math.round(size * 1.8) + 'px ' + Math.round(size * 0.6) + 'px ' + color;
+        light.style.animationDuration = (1.4 + Math.random() * 2).toFixed(2) + 's';
+        light.style.animationDelay = (Math.random() * 2).toFixed(2) + 's';
+        bokeh.appendChild(light);
+      }
+    })();
+  </script>
   <script>
     (function () {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -463,15 +549,56 @@
       { id: 'electricity', name: '電費', emoji: '⚡', color: 'bg-amber-100 text-amber-800 border-amber-300' },
       { id: 'water', name: '水費', emoji: '💧', color: 'bg-sky-100 text-sky-800 border-sky-300' },
       { id: 'council_tax', name: 'Council Tax', emoji: '🏛️', color: 'bg-red-100 text-red-800 border-red-300' },
+      { id: 'internet', name: '網絡費', emoji: '🌐', color: 'bg-violet-100 text-violet-800 border-violet-300' },
+      { id: 'rent', name: '房租', emoji: '🏠', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+      { id: 'heating', name: 'Heating', emoji: '🔥', color: 'bg-orange-100 text-orange-800 border-orange-300' },
       { id: 'other', name: '其他帳單', emoji: '🧾', color: 'bg-slate-100 text-slate-800 border-slate-300' }
     ];
 
-    // 固定由誰先付：電/水/Council Tax 固定 Janice；「其他帳單」沒有固定人選，由登記人自己先付
+    // 每種固定帳單由誰負責登記和先付；「其他帳單」沒有固定人選，誰登記誰先付（要維持在 BILL_TYPES 最後一個）
     const FIXED_BILL_PAYERS = {
       electricity: 'Janice',
       water: 'Janice',
-      council_tax: 'Janice'
+      council_tax: 'Janice',
+      internet: 'Janice',
+      rent: 'Kingsley',
+      heating: 'Kingsley'
     };
+
+    const BILL_PERMISSION_TEXT = Object.entries(
+      BILL_TYPES.reduce((acc, t) => {
+        const who = FIXED_BILL_PAYERS[t.id];
+        if (who) (acc[who] = acc[who] || []).push(t.name);
+        return acc;
+      }, {})
+    ).map(([who, names]) => `${names.join(' / ')} 只有 ${who} 可以登記`).join('；');
+
+    // 固定帳單漏登記提醒：之前的月份本來就在 App 外處理，從這個月開始才算
+    const BILL_REMINDER_START_MONTH = '2026-12';
+    // 這個月到了幾號還沒登記就開始提醒；上個月整個月都沒登記的則一律提醒
+    const BILL_REMINDER_DAY = 25;
+
+    function monthKeyOf(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getBillReminders(bills, billSkips, now = new Date()) {
+      const months = [{ key: monthKeyOf(new Date(now.getFullYear(), now.getMonth() - 1, 1)), overdue: true }];
+      if (now.getDate() >= BILL_REMINDER_DAY) months.push({ key: monthKeyOf(now), overdue: false });
+
+      const reminders = [];
+      months.forEach(({ key, overdue }) => {
+        if (key < BILL_REMINDER_START_MONTH) return;
+        BILL_TYPES.forEach(t => {
+          const payer = FIXED_BILL_PAYERS[t.id];
+          if (!payer) return;
+          if (bills.some(b => b.month === key && b.type === t.id)) return;
+          if (billSkips.some(s => s.month === key && s.type === t.id)) return;
+          reminders.push({ key: `${key}_${t.id}`, monthKey: key, overdue, type: t, payer });
+        });
+      });
+      return reminders;
+    }
 
     function getRecentMonths(baseDate = new Date()) {
       const months = [];
@@ -556,12 +683,17 @@
       const [dinnerAbsent, setDinnerAbsent] = useState({});
       const [settlements, setSettlements] = useState({});
       const [events, setEvents] = useState([]);
+      const [billSkips, setBillSkips] = useState([]);
       const [calendarMonth, setCalendarMonth] = useState(() => {
         const n = new Date();
         return { year: n.getFullYear(), month: n.getMonth() };
       });
       const [calendarSelectedDate, setCalendarSelectedDate] = useState(() => formatLocalDate());
       const [eventForm, setEventForm] = useState(null);
+      const [eventDetail, setEventDetail] = useState(null);
+      const [initialLoadDone, setInitialLoadDone] = useState(false);
+      const [showEntryNotice, setShowEntryNotice] = useState(false);
+      const entryNoticeCheckedRef = React.useRef(false);
 
       const applyIncomingData = (data) => {
         if (!data) return;
@@ -572,6 +704,7 @@
         if (data.bills) setBills(data.bills);
         if (data.billSettlements) setBillSettlements(data.billSettlements);
         if (data.events) setEvents(data.events);
+        if (data.billSkips) setBillSkips(data.billSkips);
         setLastSyncTime(new Date().toLocaleTimeString());
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(data));
       };
@@ -588,6 +721,7 @@
 
         if (!supabase) {
           setSyncStatus('error');
+          setInitialLoadDone(true);
           return;
         }
 
@@ -606,12 +740,14 @@
               setSyncStatus('online');
             } else if (error && error.code === 'PGRST116') {
               // 代表該 row 尚未建立，建立預設 row
-              const initPayload = { expenses: [], dinnerAbsent: {}, settlements: {}, roommates: INITIAL_ROOMMATES, bills: [], billSettlements: {}, events: [] };
+              const initPayload = { expenses: [], dinnerAbsent: {}, settlements: {}, roommates: INITIAL_ROOMMATES, bills: [], billSettlements: {}, events: [], billSkips: [] };
               await supabase.from('cook_ledger').insert([{ id: DB_ROW_ID, data: initPayload }]);
               setSyncStatus('online');
             }
           } catch (e) {
             setSyncStatus('error');
+          } finally {
+            setInitialLoadDone(true);
           }
         };
 
@@ -644,7 +780,7 @@
       // 推送寫入 Supabase
       // 只把「真的有改動」的欄位送出去合併，不會把其他人剛存好、但這台裝置記憶體裡還沒同步到的欄位蓋掉
       // 本機快取還是存完整快照，方便離線/開啟瞬間先顯示上次看到的資料
-      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents } = {}) => {
+      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips } = {}) => {
         const localSnapshot = {
           expenses: newExp !== undefined ? newExp : expenses,
           dinnerAbsent: newDin !== undefined ? newDin : dinnerAbsent,
@@ -652,12 +788,13 @@
           roommates: newRm !== undefined ? newRm : roommates,
           bills: newBills !== undefined ? newBills : bills,
           billSettlements: newBillSet !== undefined ? newBillSet : billSettlements,
-          events: newEvents !== undefined ? newEvents : events
+          events: newEvents !== undefined ? newEvents : events,
+          billSkips: newBillSkips !== undefined ? newBillSkips : billSkips
         };
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(localSnapshot));
       };
 
-      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents) => {
+      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents, newBillSkips) => {
         const patch = {};
         if (newExp !== undefined) patch.expenses = newExp;
         if (newDin !== undefined) patch.dinnerAbsent = newDin;
@@ -666,8 +803,9 @@
         if (newBills !== undefined) patch.bills = newBills;
         if (newBillSet !== undefined) patch.billSettlements = newBillSet;
         if (newEvents !== undefined) patch.events = newEvents;
+        if (newBillSkips !== undefined) patch.billSkips = newBillSkips;
 
-        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents });
+        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips });
 
         if (!supabase || Object.keys(patch).length === 0) return;
         setSyncStatus('syncing');
@@ -893,7 +1031,7 @@
       };
 
       const handleExportBackup = () => {
-        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events };
+        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events, billSkips };
         const jsonStr = JSON.stringify(payload, null, 2);
         navigator.clipboard.writeText(jsonStr);
         alert('📋 數據已成功複製到剪貼簿！');
@@ -910,8 +1048,9 @@
           if (parsed.bills) setBills(parsed.bills);
           if (parsed.billSettlements) setBillSettlements(parsed.billSettlements);
           if (parsed.events) setEvents(parsed.events);
+          if (parsed.billSkips) setBillSkips(parsed.billSkips);
 
-          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events);
+          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events, parsed.billSkips);
           setShowBackupModal(false);
           setBackupJsonInput('');
           alert('✅ 數據已成功匯入並同步至 Supabase 雲端！');
@@ -1251,16 +1390,17 @@
         updateLedgerItem(['settlements', selectedWeekKey, 'payments'], record.id, { receiverConfirmed: true, confirmedAt });
       };
 
-      // ===== 每月帳單 (電費 / 水費 / Council Tax) =====
+      // ===== 每月帳單 =====
 
       useEffect(() => {
         setBillSplit(roommates.map(r => r.id));
       }, [roommates]);
 
-      // 登入的人若不是該帳單類型的固定登記人，自動切換到「其他帳單」
+      // 登入的人不能登記目前選的類型時，自動切到他負責的第一種帳單（沒有就用「其他帳單」）
       useEffect(() => {
         if (currentUser && FIXED_BILL_PAYERS[billType] && FIXED_BILL_PAYERS[billType] !== currentUser) {
-          setBillType('other');
+          const mine = BILL_TYPES.find(t => FIXED_BILL_PAYERS[t.id] === currentUser);
+          setBillType(mine ? mine.id : 'other');
         }
       }, [currentUser]);
 
@@ -1343,6 +1483,52 @@
       const monthPersonSummary = useMemo(() => {
         return summarizeSettlement(monthSettlementPairs, monthPayments, roommates);
       }, [monthSettlementPairs, monthPayments, roommates]);
+
+      const monthFixedBillStatus = useMemo(() => {
+        return BILL_TYPES.filter(t => FIXED_BILL_PAYERS[t.id]).map(t => {
+          const entries = currentMonthBills.filter(b => b.type === t.id);
+          return {
+            type: t,
+            payer: FIXED_BILL_PAYERS[t.id],
+            count: entries.length,
+            total: Math.round(entries.reduce((sum, b) => sum + b.amount, 0) * 100) / 100,
+            skip: billSkips.find(s => s.month === currentMonthObj.key && s.type === t.id)
+          };
+        });
+      }, [currentMonthBills, billSkips, currentMonthObj]);
+
+      const handleSkipBillMonth = (typeId) => {
+        if (currentUser !== FIXED_BILL_PAYERS[typeId]) {
+          alert(`🔒 只有 ${FIXED_BILL_PAYERS[typeId]} 可以設定這筆帳單！`);
+          return;
+        }
+        const record = { id: genId('skip'), month: currentMonthObj.key, type: typeId, by: currentUser, createdAt: new Date().toISOString() };
+        const updated = [...billSkips, record];
+        setBillSkips(updated);
+        persistLocalSnapshot({ billSkips: updated });
+        appendLedgerItem(['billSkips'], record);
+      };
+
+      const handleUndoBillSkip = (skip) => {
+        if (currentUser !== FIXED_BILL_PAYERS[skip.type]) {
+          alert(`🔒 只有 ${FIXED_BILL_PAYERS[skip.type]} 可以設定這筆帳單！`);
+          return;
+        }
+        const updated = billSkips.filter(s => s.id !== skip.id);
+        setBillSkips(updated);
+        persistLocalSnapshot({ billSkips: updated });
+        removeLedgerItem(['billSkips'], skip.id);
+      };
+
+      const startRegisteringBill = (typeId, monthKey) => {
+        setActiveTab('bills');
+        if (monthKey) setSelectedMonthKey(monthKey);
+        setBillType(typeId);
+        setTimeout(() => {
+          const form = document.getElementById('bill-form');
+          if (form) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      };
 
       const handleMarkMonthPayment = (pair) => {
         if (!currentUser) {
@@ -1742,6 +1928,78 @@
         if (eventForm && eventForm.id === ev.id) setEventForm(null);
       };
 
+      const detailEvent = eventDetail ? events.find(ev => ev.id === eventDetail.id) : null;
+
+      const focusCalendarDate = (dateStr) => {
+        const [y, m] = dateStr.split('-').map(Number);
+        setCalendarMonth({ year: y, month: m - 1 });
+        setCalendarSelectedDate(dateStr);
+      };
+
+      const editEventFromDetail = () => {
+        if (!detailEvent) return;
+        const ev = detailEvent;
+        focusCalendarDate(eventDetail.dateStr);
+        setEventDetail(null);
+        setActiveTab('analytics');
+        openEditEventForm(ev);
+        setTimeout(() => {
+          const form = document.getElementById('event-form');
+          if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      };
+
+      // ===== 一打開就跳的提醒：近期行程、今晚誰不回家吃、漏登記的固定帳單 =====
+      const ENTRY_NOTICE_DISMISS_KEY = 'ROOM204_ENTRY_NOTICE_DISMISSED';
+
+      const entryNoticeData = useMemo(() => {
+        const days = [0, 1, 2, 3].map(offset => {
+          const d = new Date();
+          d.setDate(d.getDate() + offset);
+          return formatLocalDate(d);
+        });
+        const seen = new Set();
+        const upcoming = [];
+        days.forEach((dateStr, offset) => {
+          events
+            .filter(ev => eventCoversDay(ev, dateStr))
+            .sort((a, b) => (a.time || '').localeCompare(b.time || ''))
+            .forEach(ev => {
+              if (seen.has(ev.id)) return;
+              seen.add(ev.id);
+              upcoming.push({ ev, dateStr, offset });
+            });
+        });
+        return {
+          today: days[0],
+          upcoming,
+          dinnerToday: dinnerAbsent[days[0]] || [],
+          billReminders: getBillReminders(bills, billSkips)
+        };
+      }, [events, dinnerAbsent, bills, billSkips]);
+
+      const entryNoticeHasContent = entryNoticeData.upcoming.length > 0 || entryNoticeData.dinnerToday.length > 0 || entryNoticeData.billReminders.length > 0;
+
+      // 等第一次從雲端載完資料才判斷，避免拿舊的本機快取跳出過期的提醒
+      useEffect(() => {
+        if (!initialLoadDone || entryNoticeCheckedRef.current) return;
+        entryNoticeCheckedRef.current = true;
+        let dismissedToday = false;
+        try { dismissedToday = localStorage.getItem(ENTRY_NOTICE_DISMISS_KEY) === formatLocalDate(); } catch (e) {}
+        if (entryNoticeHasContent && !dismissedToday) setShowEntryNotice(true);
+      }, [initialLoadDone]);
+
+      const dismissEntryNoticeForToday = () => {
+        try { localStorage.setItem(ENTRY_NOTICE_DISMISS_KEY, formatLocalDate()); } catch (e) {}
+        setShowEntryNotice(false);
+      };
+
+      const formatShortDayLabel = (dateStr) => {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dow = (new Date(y, m - 1, d).getDay() + 6) % 7;
+        return `${m}/${d} 週${WEEKDAY_LABELS[dow]}`;
+      };
+
       return (
         <div className="max-w-3xl mx-auto p-4 pb-24">
           {/* Header */}
@@ -1994,8 +2252,8 @@
                 activeTab === 'analytics' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
               }`}
             >
-              <span className="text-lg leading-none">⭐</span>
-              數據分析
+              <span className="text-lg leading-none">📅</span>
+              日曆和數據
             </button>
           </div>
 
@@ -2498,16 +2756,62 @@
             </div>
           )}
 
-          {/* TAB 4: 每月帳單 (電費 / 水費 / Council Tax) */}
+          {/* TAB 4: 每月帳單 */}
           {activeTab === 'bills' && (
             <div className="space-y-5">
+              {/* 本月固定帳單登記狀況 */}
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+                <h3 className="font-bold text-slate-800 mb-1 flex items-center gap-2">
+                  <span className="text-xl">📋</span>
+                  {currentMonthObj.label} 固定帳單
+                </h3>
+                <p className="text-xs text-slate-400 mb-3">每個月要登記的固定帳單。如果某個月真的沒有這筆（例如 Council Tax 2、3 月不用繳），負責的人按「本月不用」就不會再提醒。</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {monthFixedBillStatus.map(({ type, payer, count, total, skip }) => {
+                    const payerObj = getRoommateObj(payer);
+                    const isMine = currentUser === payer;
+                    return (
+                      <div key={type.id} className={`flex items-center justify-between gap-2 p-3 rounded-2xl border-2 ${
+                        count > 0 ? 'bg-emerald-50/60 border-emerald-200' : skip ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-200'
+                      }`}>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-slate-800">{type.emoji} {type.name}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {payerObj.emoji} {payer} 負責 ·{' '}
+                            {count > 0 ? (
+                              <span className="text-emerald-700 font-bold">✓ 已登記 £{total.toFixed(2)}{count > 1 ? `（${count} 筆）` : ''}</span>
+                            ) : skip ? (
+                              <span className="text-slate-500 font-bold">本月不用</span>
+                            ) : (
+                              <span className="text-amber-700 font-bold">⏳ 還沒登記</span>
+                            )}
+                          </div>
+                        </div>
+                        {isMine && count === 0 && (
+                          <div className="flex gap-1 shrink-0">
+                            {skip ? (
+                              <button type="button" onClick={() => handleUndoBillSkip(skip)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-red-600 transition">復原</button>
+                            ) : (
+                              <>
+                                <button type="button" onClick={() => startRegisteringBill(type.id)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 shadow-sm transition">登記</button>
+                                <button type="button" onClick={() => handleSkipBillMonth(type.id)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-slate-800 transition">本月不用</button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* 新增電費/水費/Council Tax/其他帳單 */}
-              <form onSubmit={handleAddBill} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
+              <form id="bill-form" onSubmit={handleAddBill} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
                 <h2 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
                   <span className="text-xl">🧦</span>
-                  新增帳單 (電費 / 水費 / Council Tax) {!currentUser && <span className="text-xs text-red-500 font-bold">(🔒 需登入)</span>}
+                  新增帳單 {!currentUser && <span className="text-xs text-red-500 font-bold">(🔒 需登入)</span>}
                 </h2>
-                <p className="text-xs text-slate-400 mb-3">🔒 電費 / 水費 / Council Tax 只有 {FIXED_BILL_PAYERS.electricity} 可以登記，其他室友只負責分攤與確認消帳。</p>
+                <p className="text-xs text-slate-400 mb-3">🔒 {BILL_PERMISSION_TEXT}，其他室友只負責分攤與確認消帳；「其他帳單」誰都可以登記。</p>
 
                 <div className="mb-4">
                   <label className="block text-xs font-bold text-slate-600 mb-2">帳單類型：</label>
@@ -2839,7 +3143,7 @@
             </div>
           )}
 
-          {/* TAB 5: 數據分析 */}
+          {/* TAB 5: 日曆和數據 */}
           {activeTab === 'analytics' && (
             <div className="space-y-5">
               {/* 共用日曆 */}
@@ -2872,28 +3176,50 @@
                     const info = calendarItemsByDate[dateStr];
                     const isSelected = dateStr === calendarSelectedDate;
                     const isToday = dateStr === todayStr;
+                    const shownEvents = info.events.slice(0, 2);
+                    const moreEvents = info.events.length - shownEvents.length;
+                    const selectDay = () => { setCalendarSelectedDate(dateStr); setEventForm(null); };
                     return (
-                      <button
+                      <div
                         key={dateStr}
-                        type="button"
-                        onClick={() => { setCalendarSelectedDate(dateStr); setEventForm(null); }}
-                        className={`h-12 rounded-xl flex flex-col items-center justify-center gap-1 text-sm font-bold transition ${
+                        role="button"
+                        tabIndex={0}
+                        onClick={selectDay}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDay(); } }}
+                        className={`min-h-[4.25rem] rounded-xl p-1 flex flex-col gap-0.5 cursor-pointer transition ${
                           isSelected ? 'bg-red-600 text-white shadow-md' : isToday ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400' : 'text-slate-700 hover:bg-red-50'
                         }`}
                       >
-                        <span>{Number(dateStr.slice(8))}</span>
-                        <span className="flex gap-0.5 h-1.5">
-                          {info.events.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-red-500'}`}></span>}
-                          {info.dinner.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-400'}`}></span>}
-                          {info.payments.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}`}></span>}
-                        </span>
-                      </button>
+                        <span className="text-sm font-bold text-center leading-5">{Number(dateStr.slice(8))}</span>
+                        {shownEvents.map(ev => (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            title={ev.title}
+                            onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
+                            className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left transition ${
+                              isSelected ? 'bg-white text-red-600' : 'bg-red-500 text-white hover:bg-red-600'
+                            }`}
+                          >
+                            {ev.title}
+                          </button>
+                        ))}
+                        {moreEvents > 0 && (
+                          <span className={`text-[9px] font-bold text-center leading-3 ${isSelected ? 'text-white' : 'text-red-500'}`}>+{moreEvents}</span>
+                        )}
+                        {(info.dinner.length > 0 || info.payments.length > 0) && (
+                          <span className="flex gap-0.5 justify-center mt-auto pt-0.5">
+                            {info.dinner.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-400'}`}></span>}
+                            {info.payments.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}`}></span>}
+                          </span>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
 
                 <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
-                  <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>行程</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-red-500"></span>行程（點一下看詳情）</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>不回家吃</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
                 </div>
@@ -2915,7 +3241,7 @@
                   </div>
 
                   {eventForm && (
-                    <form onSubmit={handleSaveEvent} className="mb-4 p-4 rounded-2xl bg-red-50/50 border-2 border-dashed border-red-200 space-y-3">
+                    <form id="event-form" onSubmit={handleSaveEvent} className="mb-4 p-4 rounded-2xl bg-red-50/50 border-2 border-dashed border-red-200 space-y-3">
                       <div className="text-xs font-bold text-red-600">
                         {eventForm.id ? '✏️ 編輯行程' : '🎄 新增行程'}
                         {eventForm.id && eventForm.repeat !== 'none' ? '（會修改每一次的這個重複行程）' : ''}
@@ -2987,18 +3313,18 @@
                         const repeatName = ev.repeat === 'weekly' ? '每週' : ev.repeat === 'monthly' ? '每月' : null;
                         return (
                           <div key={ev.id} className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-red-50/60 border border-red-100">
-                            <div className="min-w-0">
-                              <div className="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
+                            <button type="button" onClick={() => setEventDetail({ id: ev.id, dateStr: calendarSelectedDate })} className="min-w-0 flex-1 text-left">
+                              <span className="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600">{ev.time || '全天'}</span>
                                 <span className="break-words">{ev.title}</span>
-                              </div>
-                              <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                              </span>
+                              <span className="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
                                 <span>{people.length ? people.map(p => `${p.emoji} ${p.name}`).join('、') : '🏠 全屋'}</span>
                                 {isMultiDay && <span>🗓️ {ev.startDate.slice(5)} – {ev.endDate.slice(5)}</span>}
                                 {repeatName && <span>🔁 {repeatName}{ev.repeatUntil ? `，到 ${ev.repeatUntil}` : ''}</span>}
-                                <span className="text-slate-400">由 {ev.createdBy} 新增{ev.updatedBy ? `，${ev.updatedBy} 修改過` : ''}</span>
-                              </div>
-                            </div>
+                                <span className="text-red-500 font-bold">詳情 ›</span>
+                              </span>
+                            </button>
                             {currentUser && (
                               <div className="flex gap-1 shrink-0">
                                 <button type="button" onClick={() => openEditEventForm(ev)} aria-label="編輯行程" className="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-red-600 border border-slate-200 transition">
@@ -3133,6 +3459,144 @@
               )}
             </div>
           )}
+
+          {/* Modal: 一打開的提醒 */}
+          {showEntryNotice && entryNoticeHasContent && (
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
+                <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white">
+                  <div className="text-xs font-bold opacity-90">{formatCalendarDayLabel(entryNoticeData.today)}</div>
+                  <h3 className="text-lg font-bold mt-0.5">🔔 今日提醒</h3>
+                </div>
+                <div className="p-5 space-y-4 overflow-y-auto">
+                  {entryNoticeData.billReminders.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-500 mb-2">🧾 固定帳單還沒登記</div>
+                      <div className="space-y-2">
+                        {entryNoticeData.billReminders.map(r => {
+                          const payerObj = getRoommateObj(r.payer);
+                          return (
+                            <div key={r.key} className={`flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold ${
+                              r.overdue ? 'bg-red-50 border-red-200 text-red-700' : 'bg-amber-50 border-amber-200 text-amber-800'
+                            }`}>
+                              <span>{r.type.emoji}</span>
+                              <span className="flex-1">
+                                {Number(r.monthKey.slice(5))}月 {r.type.name}（{payerObj.emoji} {r.payer}）{r.overdue ? '整個月都沒有登記' : '快到月底了還沒登記'}
+                              </span>
+                              {currentUser === r.payer && (
+                                <button
+                                  type="button"
+                                  onClick={() => { setShowEntryNotice(false); startRegisteringBill(r.type.id, r.monthKey); }}
+                                  className="shrink-0 px-3 py-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold hover:bg-red-700 transition"
+                                >
+                                  去登記
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {entryNoticeData.dinnerToday.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-500 mb-2">🍽️ 今晚不回家吃</div>
+                      <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                        {entryNoticeData.dinnerToday.map(id => { const p = getRoommateObj(id); return `${p.emoji} ${p.name}`; }).join('、')}
+                      </div>
+                    </div>
+                  )}
+
+                  {entryNoticeData.upcoming.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-500 mb-2">📅 今天和接下來 3 天的行程</div>
+                      <div className="space-y-2">
+                        {entryNoticeData.upcoming.map(({ ev, dateStr, offset }) => (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            onClick={() => { setShowEntryNotice(false); setActiveTab('analytics'); focusCalendarDate(dateStr); setEventDetail({ id: ev.id, dateStr }); }}
+                            className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-red-50/60 border border-red-100 hover:bg-red-50 transition"
+                          >
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600 shrink-0">
+                              {offset === 0 ? '今天' : offset === 1 ? '明天' : formatShortDayLabel(dateStr)}
+                            </span>
+                            <span className="text-sm font-bold text-slate-800 truncate flex-1">{ev.time ? `${ev.time} ` : ''}{ev.title}</span>
+                            <i className="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="p-5 pt-0 flex gap-2">
+                  <button type="button" onClick={dismissEntryNoticeForToday} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition">今天不再提醒</button>
+                  <button type="button" onClick={() => setShowEntryNotice(false)} className="flex-1 bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">知道了</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Modal: 行程詳情 */}
+          {detailEvent && (() => {
+            const ev = detailEvent;
+            const people = (ev.people || []).map(getRoommateObj);
+            const endDate = ev.endDate || ev.startDate;
+            const days = dateToDayNum(endDate) - dateToDayNum(ev.startDate) + 1;
+            const isRepeating = ev.repeat === 'weekly' || ev.repeat === 'monthly';
+            const dateText = isRepeating
+              ? formatCalendarDayLabel(eventDetail.dateStr)
+              : days > 1
+                ? `${formatCalendarDayLabel(ev.startDate)} – ${formatCalendarDayLabel(endDate)}（共 ${days} 天）`
+                : formatCalendarDayLabel(ev.startDate);
+            return (
+              <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setEventDetail(null)}>
+                <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                  <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white">
+                    <div className="text-xs font-bold opacity-90">{ev.time ? `🕒 ${ev.time}` : '☀️ 全天'}</div>
+                    <h3 className="text-lg font-bold mt-1 break-words">{ev.title}</h3>
+                  </div>
+                  <div className="p-5 space-y-3 text-sm text-slate-700">
+                    <div className="flex gap-3"><span className="w-5 text-center shrink-0">🗓️</span><span>{dateText}</span></div>
+                    {isRepeating && (
+                      <div className="flex gap-3">
+                        <span className="w-5 text-center shrink-0">🔁</span>
+                        <span>
+                          {ev.repeat === 'weekly' ? '每週' : '每月'}重複{days > 1 ? `，每次 ${days} 天` : ''}，從 {formatCalendarDayLabel(ev.startDate)} 開始
+                          {ev.repeatUntil ? `，到 ${formatCalendarDayLabel(ev.repeatUntil)}` : '，沒有結束日'}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex gap-3">
+                      <span className="w-5 text-center shrink-0">👥</span>
+                      <span>{people.length ? people.map(p => `${p.emoji} ${p.name}`).join('、') : '🏠 全屋'}</span>
+                    </div>
+                    <div className="text-xs text-slate-400 pt-2 border-t border-slate-100">
+                      由 {ev.createdBy} 新增{ev.updatedBy ? `，${ev.updatedBy} 最後修改` : ''}
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 flex gap-2">
+                    {currentUser && (
+                      <button type="button" onClick={() => handleDeleteEvent(ev)} className="flex-1 bg-white border-2 border-slate-200 hover:border-red-300 hover:text-red-600 text-slate-500 font-bold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+                        <i className="fa-solid fa-trash"></i>
+                        刪除
+                      </button>
+                    )}
+                    {currentUser && (
+                      <button type="button" onClick={editEventFromDetail} className="flex-1 bg-white border-2 border-slate-200 hover:border-red-300 hover:text-red-600 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+                        <i className="fa-solid fa-pen"></i>
+                        編輯
+                      </button>
+                    )}
+                    <button type="button" onClick={() => setEventDetail(null)} className="flex-1 bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">
+                      關閉
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Modal: 身份登入 */}
           {showLoginModal && (() => {
