@@ -2634,7 +2634,7 @@
                       return (
                         <label
                           key={r.id}
-                          className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-2xl cursor-pointer border-2 transition text-xs font-bold ${
+                          className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 p-2 sm:p-2.5 rounded-2xl cursor-pointer border-2 transition text-xs font-bold ${
                             isChecked 
                               ? 'bg-red-50 border-red-400 text-red-700' 
                               : 'bg-slate-50 border-slate-200 text-slate-400'
@@ -2654,8 +2654,8 @@
                             }}
                             className="hidden"
                           />
-                          <span className="text-base">{r.emoji}</span>
-                          <span>{r.name}</span>
+                          <span className="text-base shrink-0">{r.emoji}</span>
+                          <span className="truncate">{r.name}</span>
                         </label>
                       );
                     })}
@@ -2784,7 +2784,8 @@
                     <div key={dateStr} className="p-3.5 bg-red-50/30 rounded-2xl border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span className="font-bold text-xs text-slate-700">{dateStr} ({dayNames[dateObj.getDay()]})</span>
 
-                      <div className="flex gap-2">
+                      {/* 手機：三人平均分三欄、名字和狀態分兩行，不會超出畫面；大螢幕：排成一行 */}
+                      <div className="grid grid-cols-3 gap-2 sm:flex">
                         {roommates.map(r => {
                           const isAbsent = absentList.includes(r.id);
                           const isSelf = currentUser === r.id;
@@ -2793,17 +2794,18 @@
                             <button
                               key={r.id}
                               onClick={() => toggleDinnerAbsent(dateStr, r.id)}
-                              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${
+                              className={`min-w-0 px-1 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 border ${
                                 isAbsent 
                                   ? 'bg-red-100 text-red-700 border-red-300' 
                                   : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               } ${!isSelf ? 'opacity-60 cursor-not-allowed' : ''}`}
                               title={isSelf ? '點擊切換' : `🔒 僅限 ${r.name} 操作`}
                             >
-                              <span>{r.emoji}</span>
-                              <span>{r.name}</span>
-                              <span>{isAbsent ? '❌ 不回家吃' : '🍽️ 在家吃'}</span>
-                              {!isSelf && <i className="fa-solid fa-lock text-[9px] text-slate-400"></i>}
+                              <span className="text-base sm:text-xs leading-none">{r.emoji}</span>
+                              <span className="truncate max-w-full">{r.name}</span>
+                              <span className="whitespace-nowrap">{isAbsent ? '❌ 不回家吃' : '🍽️ 在家吃'}</span>
+                              {/* 鎖頭只在大螢幕顯示（FontAwesome 會蓋掉 hidden，所以包一層 span） */}
+                              {!isSelf && <span className="hidden sm:inline"><i className="fa-solid fa-lock text-[9px] text-slate-400"></i></span>}
                             </button>
                           );
                         })}
@@ -2892,7 +2894,7 @@
                                 value={weekPayAmountInputs[pair.pairKey] ?? ''}
                                 onChange={(e) => setWeekPayAmountInputs({ ...weekPayAmountInputs, [pair.pairKey]: e.target.value })}
                                 disabled={!canIPay}
-                                className="flex-1 bg-white border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="flex-1 min-w-0 w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                               <button
                                 onClick={() => handleMarkWeekPayment(pair)}
@@ -3082,7 +3084,7 @@
                       return (
                         <label
                           key={r.id}
-                          className={`flex-1 flex items-center justify-center gap-2 p-2.5 rounded-2xl cursor-pointer border-2 transition text-xs font-bold ${
+                          className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 p-2 sm:p-2.5 rounded-2xl cursor-pointer border-2 transition text-xs font-bold ${
                             isChecked
                               ? 'bg-red-50 border-red-400 text-red-700'
                               : 'bg-slate-50 border-slate-200 text-slate-400'
@@ -3102,8 +3104,8 @@
                             }}
                             className="hidden"
                           />
-                          <span className="text-base">{r.emoji}</span>
-                          <span>{r.name}</span>
+                          <span className="text-base shrink-0">{r.emoji}</span>
+                          <span className="truncate">{r.name}</span>
                         </label>
                       );
                     })}
@@ -3261,7 +3263,7 @@
                                 value={monthPayAmountInputs[pair.pairKey] ?? ''}
                                 onChange={(e) => setMonthPayAmountInputs({ ...monthPayAmountInputs, [pair.pairKey]: e.target.value })}
                                 disabled={!canIPay}
-                                className="flex-1 bg-white border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="flex-1 min-w-0 w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-1.5 text-xs disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                               <button
                                 onClick={() => handleMarkMonthPayment(pair)}
