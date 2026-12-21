@@ -86,6 +86,12 @@
       return `${year}-${month}-${day}`;
     }
 
+    // 時間戳記 + 隨機字串，避免兩人在同一毫秒各自新增一筆紀錄時 id 撞在一起
+    // (id 現在也被拿來當原子更新/刪除 RPC 的鍵，撞號會害兩筆紀錄被一起改到)
+    function genId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
     const CATEGORIES = [
       { id: 'veg', name: '蔬菜水果', emoji: '🥦', color: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
       { id: 'meat', name: '肉類海鮮', emoji: '🥩', color: 'bg-rose-100 text-rose-800 border-rose-300' },
@@ -580,7 +586,8 @@
             r.id === target.id ? { ...r, pin: pinInput } : r
           );
           setRoommates(updatedRoommates);
-          saveData(undefined, undefined, undefined, updatedRoommates);
+          persistLocalSnapshot({ roommates: updatedRoommates });
+          updateLedgerItem(['roommates'], target.id, { pin: pinInput });
         }
 
         setCurrentUser(target.id);
@@ -596,7 +603,8 @@
 
         const updatedRoommates = roommates.map(r => r.id === roommateId ? { ...r, pin: null } : r);
         setRoommates(updatedRoommates);
-        saveData(undefined, undefined, undefined, updatedRoommates);
+        persistLocalSnapshot({ roommates: updatedRoommates });
+        updateLedgerItem(['roommates'], roommateId, { pin: null });
         setPinInput('');
       };
 
@@ -625,7 +633,8 @@
 
         const updatedRoommates = roommates.map(r => r.id === me.id ? { ...r, pin: newPinInput } : r);
         setRoommates(updatedRoommates);
-        saveData(undefined, undefined, undefined, updatedRoommates);
+        persistLocalSnapshot({ roommates: updatedRoommates });
+        updateLedgerItem(['roommates'], me.id, { pin: newPinInput });
 
         setShowChangePinModal(false);
         setOldPinInput('');
@@ -750,7 +759,8 @@
         if (!newEmoji) return;
         const updated = roommates.map(r => r.id === personId ? { ...r, emoji: newEmoji } : r);
         setRoommates(updated);
-        saveData(undefined, undefined, undefined, updated);
+        persistLocalSnapshot({ roommates: updated });
+        updateLedgerItem(['roommates'], personId, { emoji: newEmoji });
         setShowEmojiPickerFor(null);
         setCustomEmojiInput('');
       };
@@ -771,6 +781,7 @@
       const [cameraError, setCameraError] = useState(null);
       const cameraVideoRef = React.useRef(null);
       const cameraStreamRef = React.useRef(null);
+      const cameraCancelledRef = React.useRef(false);
 
       const toggleCategoryTag = (catId) => {
         if (itemCategories.includes(catId)) {
@@ -837,6 +848,7 @@
         }
         setCameraError(null);
         setShowCameraModal(true);
+        cameraCancelledRef.current = false;
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           setCameraError('這個瀏覽器不支援直接拍照，請用「上傳照片」改選相片。');
@@ -845,17 +857,26 @@
 
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+          // 使用者可能在相機初始化的這段等待期間就按了取消，這時候拿到的串流要直接關掉，
+          // 不然鏡頭的使用中指示燈會一直亮著，直到整頁重新整理。
+          if (cameraCancelledRef.current) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
           cameraStreamRef.current = stream;
           if (cameraVideoRef.current) {
             cameraVideoRef.current.srcObject = stream;
             cameraVideoRef.current.play();
           }
         } catch (err) {
-          setCameraError('無法開啟相機，請確認已允許瀏覽器使用相機權限，或改用「上傳照片」。');
+          if (!cameraCancelledRef.current) {
+            setCameraError('無法開啟相機，請確認已允許瀏覽器使用相機權限，或改用「上傳照片」。');
+          }
         }
       };
 
       const closeCameraModal = () => {
+        cameraCancelledRef.current = true;
         if (cameraStreamRef.current) {
           cameraStreamRef.current.getTracks().forEach(track => track.stop());
           cameraStreamRef.current = null;
@@ -899,7 +920,7 @@
         }
 
         const newEntry = {
-          id: 'exp_' + Date.now(),
+          id: genId('exp'),
           title: combinedTitle,
           amount: parseFloat(itemAmount),
           categories: itemCategories,
@@ -1015,7 +1036,7 @@
         }
 
         const newRecord = {
-          id: 'pay_' + Date.now(),
+          id: genId('pay'),
           pairKey: pair.pairKey,
           from: pair.from,
           to: pair.to,
@@ -1108,7 +1129,7 @@
 
         const typeObj = BILL_TYPES.find(t => t.id === billType) || BILL_TYPES[BILL_TYPES.length - 1];
         const newEntry = {
-          id: 'bill_' + Date.now(),
+          id: genId('bill'),
           type: billType,
           title: typeObj.name,
           amount: parseFloat(billAmount),
@@ -1176,7 +1197,7 @@
         }
 
         const newRecord = {
-          id: 'pay_' + Date.now(),
+          id: genId('pay'),
           pairKey: pair.pairKey,
           from: pair.from,
           to: pair.to,
@@ -1360,7 +1381,9 @@
             toDelete.some(d => d.id === exp.id) ? { ...exp, receiptPath: null } : exp
           );
           setExpenses(updatedExpenses);
-          saveData(updatedExpenses, undefined, undefined, undefined);
+          persistLocalSnapshot({ expenses: updatedExpenses });
+          // 逐筆用原子操作清掉 receiptPath，不整包覆寫 expenses，避免跟同時間別人新增的採購互相蓋掉
+          toDelete.forEach(exp => updateLedgerItem(['expenses'], exp.id, { receiptPath: null }));
         })();
       }, [syncStatus, expenses, settlements, roommates, weeksList]);
 
@@ -1918,7 +1941,7 @@
                 ) : (
                   <div className="space-y-3">
                     {currentWeekExpenses.map(exp => {
-                      const catIds = exp.categories || [exp.category];
+                      const catIds = exp.categories || (exp.category ? [exp.category] : ['other']);
                       const isMyRecord = currentUser && exp.registeredBy === currentUser;
 
                       return (
