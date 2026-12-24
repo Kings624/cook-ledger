@@ -303,7 +303,7 @@
     const WHATS_NEW_ITEMS = [
       { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選早更／中更／晚更／全日／休息，再點日期就填好；可以上傳公司更表截圖對著點。大家都看得到 Carrie 哪天上班。' },
       { emoji: '🧮', title: '浮動計算機', text: '計算機不再擋住畫面：可以拖到旁邊、縮成小圓鈕，邊看明細邊算；算好按「填入金額」直接帶進採購或帳單。' },
-      { emoji: '➕', title: '金額自動加總', text: '填採購或帳單金額時可以直接打 12.5+3.2+8，或按旁邊的 ＋ 鍵，下面會即時顯示總數，存檔時用總數。' },
+      { emoji: '➕', title: '金額自動加總', text: '填採購或帳單金額時，多筆金額用空格隔開（例如 65 63 57），或按旁邊的紅色 ＋ 鍵，下面會即時顯示總數，存檔時用總數。' },
       { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間、備註，設定每週／每月重複，點一下看詳情；不回家吃、轉帳日期和英國 bank holidays 會自動顯示。' },
       { emoji: '🔔', title: '今日提醒', text: '打開網站時提示：還沒登記的固定帳單、今晚誰不回家吃、未來 3 天的行程。' },
       { emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記，每月登記了沒有一眼看到。' },
@@ -318,7 +318,7 @@
     // 導覽只介紹這次的新功能
     const TOUR_STEPS = [
       { tab: 'analytics', target: 'shift-bar', emoji: '💼', title: 'Carrie 上班更表', text: 'Carrie 按「排班」：在畫面底部選班別，再點日期就填上，再點一次取消；時間可以改。可以上傳公司的更表截圖對著點。其他人只能看。' },
-      { tab: 'expenses', target: 'expense-amount', emoji: '➕', title: '金額自動加總', text: '金額欄可以直接打 12.5+3.2+8，或按旁邊的 ＋ 鍵，下面即時顯示總數，存檔時用總數。' },
+      { tab: 'expenses', target: 'expense-amount', emoji: '➕', title: '金額自動加總', text: '手機鍵盤沒有 +，多筆金額用空格隔開就好（例如 65 63 57），或按旁邊的紅色 ＋ 鍵，下面即時顯示總數，存檔時用總數。' },
       { tab: null, target: null, emoji: '🧮', title: '浮動計算機', text: '頂部的計算機現在是浮窗：按住標題列可以拖動，按「—」縮成小圓鈕，算好按「填入金額」直接帶進採購或帳單。想再看一次，按頂部的「新功能」。' }
     ];
 
@@ -565,10 +565,14 @@
     const UK_HOLIDAY_BY_DATE = Object.fromEntries(UK_BANK_HOLIDAYS.map(h => [h.date, h]));
 
     // ===== 金額欄可以直接打算式，例如 12.5+3.2+8 或 3×2.5 =====
+    // 手機數字鍵盤（例如 Samsung）沒有 +，所以數字之間的空格也當成 +：「65 63 57」＝ 65+63+57
     function normalizeAmountExpr(raw) {
       return String(raw || '')
-        .replace(/[×xX＊]/g, '*').replace(/[÷／]/g, '/').replace(/＋/g, '+').replace(/[－—–]/g, '-')
-        .replace(/[£,\s]/g, '');
+        .replace(/[×xX＊]/g, '*').replace(/[÷／]/g, '/').replace(/＋/g, '+').replace(/[－—–−]/g, '-')
+        .replace(/[£,]/g, '')
+        .trim()
+        .replace(/([0-9.])\s+(?=[0-9.])/g, '$1+')
+        .replace(/\s+/g, '');
     }
     function amountExprHasOperator(raw) {
       return /[0-9.][+\-*/]/.test(normalizeAmountExpr(raw).replace(/[+\-*/]+$/, ''));
@@ -615,7 +619,7 @@
       const hasOp = amountExprHasOperator(value);
       const total = hasOp ? evalAmountExpr(value) : NaN;
       const appendPlus = () => {
-        const v = String(value || '');
+        const v = String(value || '').replace(/\s+$/, '');
         if (!v || /[+\-*/×÷]$/.test(v)) { if (inputRef.current) inputRef.current.focus(); return; }
         onChange(v + '+');
         setTimeout(() => { if (inputRef.current) inputRef.current.focus(); }, 0);
@@ -628,7 +632,7 @@
               type="text"
               inputMode="decimal"
               autoComplete="off"
-              placeholder="0.00（可打 12.5+3.2）"
+              placeholder="0.00（多筆用空格隔開：12.5 3.2）"
               value={value}
               onChange={(e) => onChange(e.target.value)}
               disabled={disabled}
@@ -636,10 +640,10 @@
             />
             <button
               type="button"
+              onPointerDown={(e) => e.preventDefault()}
               onClick={appendPlus}
               disabled={disabled}
               aria-label="加一筆金額"
-              title="加一筆（自動加總）"
               className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-red-500 text-white font-extrabold text-base leading-none hover:bg-red-600 transition disabled:bg-slate-300"
             >
               +
@@ -649,6 +653,9 @@
             <div className={`text-[11px] font-bold mt-1 ${isNaN(total) ? 'text-amber-600' : 'text-emerald-600'}`}>
               {isNaN(total) ? '⚠️ 算式看不懂，請檢查' : `＝ £${total.toFixed(2)}（會以這個金額儲存）`}
             </div>
+          )}
+          {!hasOp && (
+            <div className="text-[10px] text-slate-400 mt-1">多筆金額用<b>空格</b>隔開或按 <b className="text-red-500">＋</b>，會自動加總</div>
           )}
         </div>
       );
