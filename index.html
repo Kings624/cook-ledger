@@ -672,6 +672,31 @@
       { id: 'off', name: '休息', short: '休', emoji: '😴', start: '', end: '', chip: 'bg-slate-200 text-slate-600', soft: 'bg-slate-50 border-slate-200 text-slate-600' }
     ];
     const SHIFT_TIME_PREFS_KEY = 'ROOM204_SHIFT_TIMES';
+
+    // 更表截圖自動辨識（Supabase Edge Function：supabase/functions/parse-rota）
+    const ROTA_AI_URL = `${SUPABASE_URL}/functions/v1/parse-rota`;
+    const ROTA_NAME_KEY = 'ROOM204_ROTA_NAME';
+    // 轉成 JPEG 再傳：縮到 AI 看得清楚的最大尺寸，也順便去掉照片裡的位置等資料
+    function rotaImageToJpegBase64(file, maxEdge = 2576) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('這個檔案打不開，請用截圖或 JPG／PNG 圖片')); };
+        img.src = url;
+      });
+    }
     function getShiftType(id) {
       return SHIFT_TYPES.find(t => t.id === id) || SHIFT_TYPES[0];
     }
@@ -2281,6 +2306,134 @@
         }
       };
 
+      // ===== 上傳更表截圖自動填班：AI 讀圖 → Carrie 核對 → 按確認才寫進日曆 =====
+      const [rotaAiReady, setRotaAiReady] = useState(false); // Supabase 那邊設定好才顯示按鈕
+      const [rotaName, setRotaName] = useState(() => {
+        try { return localStorage.getItem(ROTA_NAME_KEY) || SHIFT_PERSON; } catch (e) { return SHIFT_PERSON; }
+      });
+      const [rotaImport, setRotaImport] = useState(null); // { status: 'reading' | 'review', previewUrl, note, rows }
+      const rotaAbortRef = React.useRef(null);
+
+      useEffect(() => {
+        if (!shiftMode || !canEditShifts || rotaAiReady) return;
+        let cancelled = false;
+        fetch(ROTA_AI_URL, { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(d => { if (!cancelled && d && d.ready === true) setRotaAiReady(true); })
+          .catch(() => {});
+        return () => { cancelled = true; };
+      }, [shiftMode, canEditShifts, rotaAiReady]);
+
+      const updateRotaName = (value) => {
+        setRotaName(value);
+        try { localStorage.setItem(ROTA_NAME_KEY, value); } catch (e) {}
+      };
+
+      const closeRotaImport = () => {
+        if (rotaAbortRef.current) { rotaAbortRef.current.abort(); rotaAbortRef.current = null; }
+        if (rotaImport && rotaImport.previewUrl) URL.revokeObjectURL(rotaImport.previewUrl);
+        setRotaImport(null);
+      };
+
+      const handleRotaAiFile = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file || !canEditShifts) return;
+        const name = rotaName.trim();
+        if (!name) { alert('請先填更表上的名字，AI 才知道要讀哪一行。'); return; }
+        const previewUrl = URL.createObjectURL(file);
+        const controller = new AbortController();
+        rotaAbortRef.current = controller;
+        setRotaImport({ status: 'reading', previewUrl, note: '', rows: [] });
+        const timer = setTimeout(() => controller.abort('timeout'), 150000);
+        try {
+          const imageBase64 = await rotaImageToJpegBase64(file);
+          const res = await fetch(ROTA_AI_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+            body: JSON.stringify({ imageBase64, mediaType: 'image/jpeg', name, month: calendarMonthKey }),
+            signal: controller.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          if (rotaAbortRef.current !== controller) return;
+          if (!res.ok) throw new Error(data.error || '辨識服務沒有回應，請再試一次');
+          if (!data.found || !Array.isArray(data.days) || data.days.length === 0) {
+            throw new Error(data.note || `圖上找不到 ${name} 的班`);
+          }
+          const rows = data.days.map(d => {
+            const fallback = d.type === 'off' ? { start: '', end: '' } : getBrushTimes(d.type);
+            return {
+              date: d.date,
+              type: d.type,
+              start: d.start || fallback.start,
+              end: d.end || fallback.end,
+              raw: d.raw || '',
+              unsure: !!d.unsure,
+              guessedTime: d.type !== 'off' && (!d.start || !d.end),
+              include: !d.unsure // 看不清楚的預設不勾，要 Carrie 核對過才填
+            };
+          });
+          setRotaImport({ status: 'review', previewUrl, note: data.note || '', rows });
+        } catch (err) {
+          if (rotaAbortRef.current !== controller) return; // Carrie 自己按了取消
+          URL.revokeObjectURL(previewUrl);
+          setRotaImport(null);
+          const reason = controller.signal.aborted ? '等太久沒有回應，請再試一次' : (err instanceof TypeError ? '連不上辨識服務，請檢查網絡' : (err.message || err));
+          alert(`⚠️ 讀不到更表：${reason}\n\n日曆沒有改動，也可以自己點日期填班。`);
+        } finally {
+          clearTimeout(timer);
+          if (rotaAbortRef.current === controller) rotaAbortRef.current = null;
+        }
+      };
+
+      const updateRotaRow = (date, patch) => {
+        setRotaImport(cur => cur ? {
+          ...cur,
+          rows: cur.rows.map(r => {
+            if (r.date !== date) return r;
+            const next = { ...r, ...patch };
+            if (patch.type && patch.type !== r.type) {
+              const times = patch.type === 'off' ? { start: '', end: '' } : getBrushTimes(patch.type);
+              next.start = times.start;
+              next.end = times.end;
+              next.guessedTime = false;
+            }
+            if (patch.start !== undefined || patch.end !== undefined) next.guessedTime = false;
+            if (patch.include === undefined) next.include = true; // 改過就是核對過了
+            return next;
+          })
+        } : cur);
+      };
+
+      const applyRotaImport = () => {
+        if (!canEditShifts || !rotaImport) return;
+        const picked = rotaImport.rows.filter(r => r.include);
+        if (picked.length === 0) return;
+        const now = new Date().toISOString();
+        let updated = [...shifts];
+        const ops = [];
+        picked.forEach(r => {
+          const existing = shiftByDate[r.date];
+          if (existing && existing.type === r.type && (existing.start || '') === r.start && (existing.end || '') === r.end) return;
+          if (existing) {
+            const patch = { type: r.type, start: r.start, end: r.end, updatedBy: currentUser, updatedAt: now };
+            updated = updated.map(sh => sh.id === existing.id ? { ...sh, ...patch } : sh);
+            ops.push(() => updateLedgerItem(['shifts'], existing.id, patch));
+          } else {
+            const record = { id: genId('shift'), person: SHIFT_PERSON, date: r.date, type: r.type, start: r.start, end: r.end, createdBy: currentUser, createdAt: now };
+            updated.push(record);
+            ops.push(() => appendLedgerItem(['shifts'], record));
+          }
+        });
+        setShifts(updated);
+        persistLocalSnapshot({ shifts: updated });
+        ops.forEach(run => run());
+        const [y, m] = picked[0].date.split('-').map(Number);
+        if (!picked.some(r => r.date.startsWith(calendarMonthKey))) showCalendarMonth(y, m - 1);
+        closeRotaImport();
+        alert(`✅ 已填好 ${picked.length} 天的班！`);
+      };
+
       const handleShiftScreenChange = async (e) => {
         const file = e.target.files && e.target.files[0];
         e.target.value = '';
@@ -3691,8 +3844,22 @@
                   {shiftMode && (
                     <div className="mt-3 space-y-2.5">
                       <p className="text-[11px] text-sky-800 leading-relaxed">
-                        ① 在畫面底部選班別 → ② 點日曆上的日期就會填上。再點一次同一個班別＝取消。可以先上傳公司的更表截圖，對著截圖點會比較快。
+                        ① 在畫面底部選班別 → ② 點日曆上的日期就會填上。再點一次同一個班別＝取消。{rotaAiReady ? '或者上傳更表截圖，讓 AI 幫你填。' : '可以先上傳公司的更表截圖，對著截圖點會比較快。'}
                       </p>
+                      {rotaAiReady && (
+                        <div className="rounded-2xl bg-white border-2 border-sky-200 p-3 space-y-2">
+                          <label className="block text-[11px] font-bold text-sky-900">
+                            更表上的名字
+                            <input type="text" value={rotaName} maxLength={40} onChange={(e) => updateRotaName(e.target.value)} placeholder="例：Carrie" className="mt-1 w-full bg-slate-50 border-2 border-slate-200 rounded-xl px-3 py-1.5 text-sm font-normal text-slate-800 focus:outline-none focus:border-sky-400" />
+                          </label>
+                          <label className="flex items-center justify-center gap-2 w-full text-sm font-bold px-4 py-2.5 rounded-xl bg-sky-600 text-white cursor-pointer hover:bg-sky-700 shadow transition">
+                            <i className="fa-solid fa-wand-magic-sparkles"></i>
+                            上傳更表截圖，自動填班
+                            <input type="file" accept="image/*" onChange={handleRotaAiFile} className="hidden" />
+                          </label>
+                          <p className="text-[11px] text-slate-500 leading-relaxed">填之前會先給你核對。截圖會傳給 Anthropic 的 AI 讀取，小帳本不會留底。</p>
+                        </div>
+                      )}
                       {shiftBrush !== 'erase' && shiftBrush !== 'off' && (
                         <div className="flex items-center gap-2 text-[11px] font-bold text-sky-900 flex-wrap">
                           <span>{getShiftType(shiftBrush).name}時間</span>
@@ -3704,7 +3871,7 @@
                       )}
                       <label className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border-2 border-dashed border-sky-300 text-sky-700 bg-white cursor-pointer hover:bg-sky-50 transition ${shiftScreenUploading ? 'opacity-60 pointer-events-none' : ''}`}>
                         <i className="fa-solid fa-image"></i>
-                        {shiftScreenUploading ? '上傳中…' : `上傳 ${calendarMonth.month + 1} 月更表截圖`}
+                        {shiftScreenUploading ? '上傳中…' : rotaAiReady ? '只放對照圖（大家看得到）' : `上傳 ${calendarMonth.month + 1} 月更表截圖`}
                         <input type="file" accept="image/*" onChange={handleShiftScreenChange} className="hidden" />
                       </label>
                     </div>
@@ -4539,6 +4706,69 @@
                 >
                   知道了
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* Modal: 更表截圖自動填班（讀取中／核對） */}
+          {rotaImport && (
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] flex items-center justify-center p-3" role="dialog" aria-label="核對更表">
+              <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[92vh]">
+                <div className="p-4 pb-3 border-b border-slate-100 shrink-0">
+                  <h3 className="font-bold text-slate-800">{rotaImport.status === 'reading' ? '正在讀更表…' : `核對 ${SHIFT_PERSON} 的班`}</h3>
+                  <p className="text-xs text-slate-500 mt-1">{rotaImport.status === 'reading' ? '請稍等，讀好會先給你核對。' : '對一下截圖，讀錯可以直接改。沒打勾的不會填。'}</p>
+                </div>
+                <div className="p-4 overflow-y-auto space-y-3">
+                  <a href={rotaImport.previewUrl} target="_blank" rel="noopener noreferrer" className="block" title="點開看大圖">
+                    <img src={rotaImport.previewUrl} alt="上傳的更表" className="w-full max-h-44 object-contain rounded-xl border border-slate-200 bg-slate-50" />
+                  </a>
+                  {rotaImport.status === 'reading' && (
+                    <div className="flex items-center justify-center gap-2 py-6 text-sm font-bold text-sky-700">
+                      <i className="fa-solid fa-spinner fa-spin"></i> AI 讀取中
+                    </div>
+                  )}
+                  {rotaImport.status === 'review' && rotaImport.note && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">{rotaImport.note}</div>
+                  )}
+                  {rotaImport.rows.map(r => {
+                    const existing = shiftByDate[r.date];
+                    const changed = existing && (existing.type !== r.type || (existing.start || '') !== r.start || (existing.end || '') !== r.end);
+                    return (
+                      <div key={r.date} data-rota-row={r.date} className={`p-3 rounded-2xl border-2 ${!r.include ? 'border-slate-200 bg-slate-50' : 'border-sky-200 bg-white'}`}>
+                        <div className="flex items-center gap-2">
+                          <label className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
+                            <input type="checkbox" checked={r.include} onChange={(e) => updateRotaRow(r.date, { include: e.target.checked })} className="w-5 h-5 shrink-0 accent-sky-600" />
+                            <span className="text-sm font-bold text-slate-800">{formatCalendarDayLabel(r.date)}</span>
+                          </label>
+                          <select value={r.type} onChange={(e) => updateRotaRow(r.date, { type: e.target.value })} aria-label={`${r.date} 班別`} className="shrink-0 bg-white border-2 border-slate-200 rounded-xl px-2 py-1 text-sm font-bold text-slate-800">
+                            {SHIFT_TYPES.map(t => <option key={t.id} value={t.id}>{t.emoji} {t.name}</option>)}
+                          </select>
+                        </div>
+                        {r.type !== 'off' && (
+                          <div className="flex items-center gap-2 mt-2 text-xs text-slate-500">
+                            <input type="time" value={r.start} onChange={(e) => updateRotaRow(r.date, { start: e.target.value })} aria-label={`${r.date} 上班時間`} className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-lg px-2 py-1 text-sm text-slate-800" />
+                            至
+                            <input type="time" value={r.end} onChange={(e) => updateRotaRow(r.date, { end: e.target.value })} aria-label={`${r.date} 下班時間`} className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-lg px-2 py-1 text-sm text-slate-800" />
+                          </div>
+                        )}
+                        <div className="mt-1.5 text-[11px] text-slate-500 space-y-0.5">
+                          {r.raw && <div>圖上寫：{r.raw}</div>}
+                          {r.unsure && <div className="font-bold text-amber-700">AI 看不清楚，核對後再打勾</div>}
+                          {r.guessedTime && <div className="font-bold text-amber-700">圖上沒寫時間，用了預設時間</div>}
+                          {changed && <div className="font-bold text-red-600">會取代原本的 {getShiftType(existing.type).name} {shiftTimeText(existing)}</div>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="p-4 pt-3 border-t border-slate-100 flex gap-2 shrink-0">
+                  <button type="button" onClick={closeRotaImport} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl text-sm transition">取消</button>
+                  {rotaImport.status === 'review' && (
+                    <button type="button" onClick={applyRotaImport} disabled={!rotaImport.rows.some(r => r.include)} className="flex-[2] bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 text-white font-bold py-2.5 rounded-2xl text-sm shadow transition">
+                      填進日曆（{rotaImport.rows.filter(r => r.include).length} 天）
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           )}
