@@ -2216,6 +2216,40 @@
         return map;
       }, [calendarCells, events, dinnerAbsent, paymentCalendarItems, shiftByDate]);
 
+      // 跨天行程：每週切成一段連續的色帶。slots[格子][層] ＝ 色帶起點（ribbon）或被色帶蓋住的位置（covered）
+      const RIBBON_LANES = 2;
+      const calendarRibbons = useMemo(() => {
+        const slots = calendarCells.map(() => []);
+        const shiftDay = (dateStr, n) => {
+          const [y, m, d] = dateStr.split('-').map(Number);
+          return formatLocalDate(new Date(y, m - 1, d + n));
+        };
+        const multiDay = events.filter(ev => ev.endDate && ev.endDate > ev.startDate);
+        for (let w = 0; w < calendarCells.length; w += 7) {
+          const segments = [];
+          multiDay.forEach(ev => {
+            for (let i = w; i < w + 7; i++) {
+              if (!calendarCells[i] || !eventCoversDay(ev, calendarCells[i])) continue;
+              const from = i;
+              while (i + 1 < w + 7 && calendarCells[i + 1] && eventCoversDay(ev, calendarCells[i + 1])) i++;
+              segments.push({
+                ev, from, span: i - from + 1,
+                startsHere: !eventCoversDay(ev, shiftDay(calendarCells[from], -1)),
+                endsHere: !eventCoversDay(ev, shiftDay(calendarCells[i], 1))
+              });
+            }
+          });
+          segments.sort((a, b) => a.from - b.from || b.span - a.span);
+          segments.forEach(seg => {
+            const cells = Array.from({ length: seg.span }, (_, k) => seg.from + k);
+            let lane = 0;
+            while (cells.some(c => slots[c][lane])) lane++;
+            cells.forEach((c, k) => { slots[c][lane] = k === 0 ? { ribbon: seg } : { covered: true }; });
+          });
+        }
+        return slots;
+      }, [calendarCells, events]);
+
       const selectedDayInfo = calendarItemsByDate[calendarSelectedDate] || { events: [], dinner: [], payments: [], holiday: null, shift: null };
       const selectedDayIsEmpty = !selectedDayInfo.holiday && !selectedDayInfo.shift && selectedDayInfo.events.length === 0 && selectedDayInfo.dinner.length === 0 && selectedDayInfo.payments.length === 0;
 
@@ -3756,8 +3790,10 @@
                     const info = calendarItemsByDate[dateStr];
                     const isSelected = dateStr === calendarSelectedDate;
                     const isToday = dateStr === todayStr;
-                    const shownEvents = info.events.slice(0, 2);
-                    const moreEvents = info.events.length - shownEvents.length;
+                    const lanes = Array.from({ length: Math.min(RIBBON_LANES, calendarRibbons[i].length) }, (_, k) => calendarRibbons[i][k] || null);
+                    const ribbonsHere = lanes.filter(Boolean).length;
+                    const shownEvents = info.events.filter(ev => !(ev.endDate && ev.endDate > ev.startDate)).slice(0, Math.max(1, 2 - ribbonsHere));
+                    const moreEvents = info.events.length - ribbonsHere - shownEvents.length;
                     const selectDay = () => { setCalendarSelectedDate(dateStr); setEventForm(null); };
                     const onCellTap = () => { if (shiftMode) { setCalendarSelectedDate(dateStr); paintShift(dateStr); } else { selectDay(); } };
                     const shiftType = info.shift ? getShiftType(info.shift.type) : null;
@@ -3787,41 +3823,63 @@
                         onClick={onCellTap}
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCellTap(); } }}
                         className={`min-h-[4.25rem] rounded-xl p-1 flex flex-col gap-0.5 cursor-pointer transition ${
-                          isSelected ? 'bg-red-600 text-white shadow-md' : isToday ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400' : 'text-slate-700 hover:bg-red-50'
+                          isToday ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400' : isSelected ? 'bg-slate-100 text-slate-700' : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
-                        <span className="text-sm font-bold text-center leading-5">{Number(dateStr.slice(8))}</span>
+                        <span className={`mx-auto min-w-[1.5rem] h-5 px-1 rounded-full text-sm font-bold text-center leading-5 ${isSelected ? 'bg-blue-600 text-white' : ''}`}>{Number(dateStr.slice(8))}</span>
+                        {lanes.map((slot, lane) => {
+                          if (!slot || !slot.ribbon) return <span key={`lane_${lane}`} className="block h-[1.125rem] shrink-0" aria-hidden="true"></span>;
+                          const { ev, span, startsHere, endsHere } = slot.ribbon;
+                          return (
+                            <span key={`lane_${lane}`} className="relative block h-[1.125rem] shrink-0">
+                              <button
+                                type="button"
+                                data-ribbon
+                                title={eventLabel(ev)}
+                                aria-label={eventLabel(ev)}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // 點色帶的哪一段，就選那一天（鍵盤觸發時 detail 為 0，用起點）
+                                  const box = e.currentTarget.getBoundingClientRect();
+                                  const offset = e.detail === 0 ? 0 : Math.min(span - 1, Math.max(0, Math.floor((e.clientX - box.left) / box.width * span)));
+                                  const tapped = calendarCells[i + offset];
+                                  setCalendarSelectedDate(tapped);
+                                  setEventForm(null);
+                                  setEventDetail({ id: ev.id, dateStr: tapped });
+                                }}
+                                // 一格＝內容寬 + 左右 padding 0.5rem，格子之間隔 0.25rem
+                                style={{ left: startsHere ? '-0.125rem' : '-0.25rem', width: `calc(${span} * (100% + 0.5rem) + ${span - 1} * 0.25rem - ${(startsHere ? 0.125 : 0) + (endsHere ? 0.125 : 0)}rem)` }}
+                                className={`absolute top-0 z-10 h-full px-1.5 truncate text-left text-[11px] leading-[1.125rem] font-bold bg-blue-200 text-blue-900 hover:bg-blue-300 transition ${startsHere ? 'rounded-l-full pl-2' : ''} ${endsHere ? 'rounded-r-full' : ''}`}
+                              >
+                                {ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}
+                              </button>
+                            </span>
+                          );
+                        })}
                         {info.holiday && (
-                          <span title={`英國 bank holiday：${info.holiday.name}`} className={`order-2 block w-full overflow-hidden whitespace-nowrap sm:text-ellipsis rounded-md sm:px-1 text-[10px] leading-4 font-bold text-center sm:text-left ${isSelected ? 'bg-amber-200 text-amber-900' : 'bg-amber-300 text-amber-900'}`}>
+                          <span title={`英國 bank holiday：${info.holiday.name}`} className={`block w-full overflow-hidden whitespace-nowrap sm:text-ellipsis rounded-md sm:px-1 text-[10px] leading-4 font-bold text-center sm:text-left bg-amber-300 text-amber-900`}>
                             <span className="sm:hidden">假期</span><span className="hidden sm:inline">🇬🇧 {info.holiday.name}</span>
                           </span>
                         )}
-                        {shownEvents.map(ev => {
-                          // 手機上跨天行程只在第一天（和每週一、每月 1 號）寫字，其他天用細線連過去；電腦每天都寫
-                          const [y, m, d] = dateStr.split('-').map(Number);
-                          const continues = i % 7 !== 0 && d !== 1 && eventCoversDay(ev, formatLocalDate(new Date(y, m - 1, d - 1)));
-                          return (
-                            <button
-                              key={ev.id}
-                              type="button"
-                              title={eventLabel(ev)}
-                              aria-label={eventLabel(ev)}
-                              onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
-                              className={`text-[10px] leading-3 sm:leading-4 font-bold text-left break-words tracking-tighter sm:tracking-normal transition sm:order-2 sm:mx-0 sm:h-auto sm:px-1 sm:py-0 sm:rounded-md ${
-                                continues ? 'order-1 -mx-1.5 h-1.5 rounded-sm sm:line-clamp-1' : 'order-2 -mx-1 px-0.5 rounded-md line-clamp-3 sm:line-clamp-1'
-                              } ${isSelected ? 'bg-white text-red-600' : 'bg-red-500 text-white hover:bg-red-600'}`}
-                            >
-                              <span className={continues ? 'hidden sm:inline' : ''}>{ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}</span>
-                            </button>
-                          );
-                        })}
+                        {shownEvents.map(ev => (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            title={eventLabel(ev)}
+                            aria-label={eventLabel(ev)}
+                            onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
+                            className={`-mx-0.5 sm:mx-0 px-0.5 sm:px-1.5 py-px rounded-md line-clamp-3 sm:line-clamp-1 text-[10px] leading-[0.8rem] sm:leading-4 font-bold text-center sm:text-left break-words tracking-tighter sm:tracking-normal transition bg-blue-100 text-blue-800 hover:bg-blue-200`}
+                          >
+                            {ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}
+                          </button>
+                        ))}
                         {moreEvents > 0 && (
-                          <span className={`order-3 text-[9px] font-bold text-center leading-3 ${isSelected ? 'text-white' : 'text-red-500'}`}>+{moreEvents}</span>
+                          <span className={`text-[10px] font-bold text-center leading-3 text-blue-700`}>+{moreEvents}</span>
                         )}
                         {(info.dinner.length > 0 || info.payments.length > 0) && (
-                          <span className="order-3 flex gap-0.5 justify-center mt-auto pt-0.5">
-                            {info.dinner.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-400'}`}></span>}
-                            {info.payments.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}`}></span>}
+                          <span className="flex gap-0.5 justify-center mt-auto pt-0.5">
+                            {info.dinner.length > 0 && <span className={`w-1.5 h-1.5 rounded-full bg-amber-400`}></span>}
+                            {info.payments.length > 0 && <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500`}></span>}
                           </span>
                         )}
                       </div>
@@ -3830,7 +3888,7 @@
                 </div>
 
                 {!showRota && <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
-                  <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-red-500"></span>行程（點一下看詳情）</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-blue-300"></span>行程（點一下看詳情）</span>
                   <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-amber-300"></span>英國 bank holiday</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>不回家吃</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
@@ -3853,8 +3911,8 @@
                   </div>
 
                   {eventForm && (
-                    <form id="event-form" onSubmit={handleSaveEvent} className="mb-4 p-4 rounded-2xl bg-red-50/50 border-2 border-dashed border-red-200 space-y-3">
-                      <div className="text-xs font-bold text-red-600">
+                    <form id="event-form" onSubmit={handleSaveEvent} className="mb-4 p-4 rounded-2xl bg-blue-50/50 border-2 border-dashed border-blue-200 space-y-3">
+                      <div className="text-xs font-bold text-blue-600">
                         {eventForm.id ? '✏️ 編輯行程' : '🎄 新增行程'}
                         {eventForm.id && eventForm.repeat !== 'none' ? '（會修改每一次的這個重複行程）' : ''}
                       </div>
@@ -3864,7 +3922,7 @@
                         onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, title: v })); }}
                         placeholder="例：Janice 回香港、大掃除、朋友來吃飯"
                         maxLength={60}
-                        className="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-red-400"
+                        className="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
                       />
                       <div>
                         <div className="text-[11px] font-bold text-slate-500 mb-1">圖示（可選）</div>
@@ -3872,7 +3930,7 @@
                           <button
                             type="button"
                             onClick={() => setEventForm(f => ({ ...f, emoji: '' }))}
-                            className={`h-8 px-2 rounded-lg text-[11px] font-bold border-2 transition ${!eventForm.emoji ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-red-300'}`}
+                            className={`h-8 px-2 rounded-lg text-[11px] font-bold border-2 transition ${!eventForm.emoji ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-blue-300'}`}
                           >
                             不用
                           </button>
@@ -3882,7 +3940,7 @@
                               type="button"
                               aria-label={`選擇 ${em}`}
                               onClick={() => setEventForm(f => ({ ...f, emoji: em }))}
-                              className={`w-8 h-8 rounded-lg text-base leading-none border-2 transition ${eventForm.emoji === em ? 'bg-red-50 border-red-500 scale-110' : 'bg-white border-slate-200 hover:border-red-300'}`}
+                              className={`w-8 h-8 rounded-lg text-base leading-none border-2 transition ${eventForm.emoji === em ? 'bg-blue-50 border-blue-500 scale-110' : 'bg-white border-slate-200 hover:border-blue-300'}`}
                             >
                               {em}
                             </button>
@@ -3893,28 +3951,28 @@
                             onChange={(e) => { const v = firstGrapheme(e.target.value); setEventForm(f => ({ ...f, emoji: v })); }}
                             placeholder="自己輸入"
                             aria-label="自己輸入 emoji"
-                            className="h-8 w-20 bg-white border-2 border-slate-200 rounded-lg px-2 text-sm text-center focus:outline-none focus:border-red-400"
+                            className="h-8 w-20 bg-white border-2 border-slate-200 rounded-lg px-2 text-sm text-center focus:outline-none focus:border-blue-400"
                           />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <label className="text-[11px] font-bold text-slate-500">開始日期
-                          <input type="date" value={eventForm.startDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, startDate: v, endDate: f.endDate < v ? v : f.endDate })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                          <input type="date" value={eventForm.startDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, startDate: v, endDate: f.endDate < v ? v : f.endDate })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-blue-400" />
                         </label>
                         <label className="text-[11px] font-bold text-slate-500">結束日期
-                          <input type="date" min={eventForm.startDate} value={eventForm.endDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, endDate: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                          <input type="date" min={eventForm.startDate} value={eventForm.endDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, endDate: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-blue-400" />
                         </label>
                         <label className="text-[11px] font-bold text-slate-500">時間（留空＝全天）
-                          <input type="time" value={eventForm.time} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, time: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                          <input type="time" value={eventForm.time} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, time: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-blue-400" />
                         </label>
                         <label className="text-[11px] font-bold text-slate-500">重複
-                          <select value={eventForm.repeat} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, repeat: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400">
+                          <select value={eventForm.repeat} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, repeat: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-blue-400">
                             {EVENT_REPEAT_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
                           </select>
                         </label>
                         {eventForm.repeat !== 'none' && (
                           <label className="col-span-2 text-[11px] font-bold text-slate-500">重複到（留空＝一直重複）
-                            <input type="date" min={eventForm.startDate} value={eventForm.repeatUntil} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, repeatUntil: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-red-400" />
+                            <input type="date" min={eventForm.startDate} value={eventForm.repeatUntil} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, repeatUntil: v })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-blue-400" />
                           </label>
                         )}
                       </div>
@@ -3928,7 +3986,7 @@
                                 key={r.id}
                                 type="button"
                                 onClick={() => setEventForm(f => ({ ...f, people: on ? f.people.filter(x => x !== r.id) : [...f.people, r.id] }))}
-                                className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${on ? 'bg-red-600 border-red-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-red-300'}`}
+                                className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-blue-300'}`}
                               >
                                 {r.emoji} {r.name}
                               </button>
@@ -3943,7 +4001,7 @@
                           onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, note: v })); }}
                           placeholder="例：航班 CX251 早上 7 點到、記得買蛋糕、要帶甚麼"
                           maxLength={300}
-                          className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 font-normal resize-y focus:outline-none focus:border-red-400"
+                          className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 font-normal resize-y focus:outline-none focus:border-blue-400"
                         ></textarea>
                       </label>
                       <div className="flex gap-2 justify-end">
@@ -3985,17 +4043,17 @@
                         const isMultiDay = ev.endDate && ev.endDate !== ev.startDate;
                         const repeatName = ev.repeat === 'weekly' ? '每週' : ev.repeat === 'monthly' ? '每月' : null;
                         return (
-                          <div key={ev.id} className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-red-50/60 border border-red-100">
+                          <div key={ev.id} className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-blue-50 border border-blue-100">
                             <button type="button" onClick={() => setEventDetail({ id: ev.id, dateStr: calendarSelectedDate })} className="min-w-0 flex-1 text-left">
                               <span className="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600">{ev.time || '全天'}</span>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700">{ev.time || '全天'}</span>
                                 <span className="break-words">{eventLabel(ev)}</span>
                               </span>
                               <span className="text-[11px] text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
                                 <span>{people.length ? people.map(p => `${p.emoji} ${p.name}`).join('、') : '🏠 全屋'}</span>
                                 {isMultiDay && <span>🗓️ {ev.startDate.slice(5)} – {ev.endDate.slice(5)}</span>}
                                 {repeatName && <span>🔁 {repeatName}{ev.repeatUntil ? `，到 ${ev.repeatUntil}` : ''}</span>}
-                                <span className="text-red-500 font-bold">詳情 ›</span>
+                                <span className="text-blue-700 font-bold">詳情 ›</span>
                               </span>
                               {ev.note && <span className="block text-[11px] text-slate-500 mt-1 truncate">📝 {ev.note}</span>}
                             </button>
@@ -4217,9 +4275,9 @@
                             key={ev.id}
                             type="button"
                             onClick={() => { setShowEntryNotice(false); setActiveTab('analytics'); focusCalendarDate(dateStr); setEventDetail({ id: ev.id, dateStr }); }}
-                            className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-red-50/60 border border-red-100 hover:bg-red-50 transition"
+                            className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-blue-50 border border-blue-100 hover:bg-blue-100 transition"
                           >
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-red-200 text-red-600 shrink-0">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700 shrink-0">
                               {offset === 0 ? '今天' : offset === 1 ? '明天' : formatShortDayLabel(dateStr)}
                             </span>
                             <span className="text-sm font-bold text-slate-800 truncate flex-1">{ev.time ? `${ev.time} ` : ''}{eventLabel(ev)}</span>
@@ -4253,7 +4311,7 @@
             return (
               <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setEventDetail(null)}>
                 <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                  <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white">
+                  <div className="bg-gradient-to-r from-blue-700 to-blue-500 p-5 text-white">
                     <div className="text-xs font-bold opacity-90">{ev.time ? `🕒 ${ev.time}` : '☀️ 全天'}</div>
                     <h3 className="text-lg font-bold mt-1 break-words flex items-start gap-2">
                       {ev.emoji && <span className="text-3xl leading-none shrink-0">{ev.emoji}</span>}
@@ -4293,12 +4351,12 @@
                       </button>
                     )}
                     {currentUser && (
-                      <button type="button" onClick={editEventFromDetail} className="flex-1 bg-white border-2 border-slate-200 hover:border-red-300 hover:text-red-600 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
+                      <button type="button" onClick={editEventFromDetail} className="flex-1 bg-white border-2 border-slate-200 hover:border-blue-300 hover:text-blue-700 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
                         <i className="fa-solid fa-pen"></i>
                         編輯
                       </button>
                     )}
-                    <button type="button" onClick={() => setEventDetail(null)} className="flex-1 bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">
+                    <button type="button" onClick={() => setEventDetail(null)} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">
                       關閉
                     </button>
                   </div>
