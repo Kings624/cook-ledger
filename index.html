@@ -3849,7 +3849,7 @@
                                 }}
                                 // 一格＝內容寬 + 左右 padding 0.5rem，格子之間隔 0.25rem
                                 style={{ left: startsHere ? '-0.125rem' : '-0.25rem', width: `calc(${span} * (100% + 0.5rem) + ${span - 1} * 0.25rem - ${(startsHere ? 0.125 : 0) + (endsHere ? 0.125 : 0)}rem)` }}
-                                className={`absolute top-0 z-10 h-full px-1.5 truncate text-left text-[11px] leading-[1.125rem] font-bold bg-blue-200 text-blue-900 hover:bg-blue-300 transition ${startsHere ? 'rounded-l-full pl-2' : ''} ${endsHere ? 'rounded-r-full' : ''}`}
+                                className={`absolute top-0 z-10 h-full px-1.5 truncate text-left text-[11px] leading-[1.125rem] font-bold bg-gradient-to-r from-sky-200 via-blue-200 to-indigo-300 text-blue-950 hover:brightness-95 transition ${startsHere ? 'rounded-l-full pl-2' : ''} ${endsHere ? 'rounded-r-full' : ''}`}
                               >
                                 {ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}
                               </button>
@@ -3868,7 +3868,7 @@
                             title={eventLabel(ev)}
                             aria-label={eventLabel(ev)}
                             onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
-                            className={`-mx-0.5 sm:mx-0 px-0.5 sm:px-1.5 py-px rounded-md line-clamp-3 sm:line-clamp-1 text-[10px] leading-[0.8rem] sm:leading-4 font-bold text-center sm:text-left break-words tracking-tighter sm:tracking-normal transition bg-blue-100 text-blue-800 hover:bg-blue-200`}
+                            className={`-mx-0.5 sm:mx-0 px-0.5 sm:px-1.5 py-px rounded-md line-clamp-3 sm:line-clamp-1 text-[10px] leading-[0.8rem] sm:leading-4 font-bold text-center sm:text-left break-words tracking-tighter sm:tracking-normal transition bg-gradient-to-r from-sky-100 to-indigo-100 text-blue-900 hover:brightness-95`}
                           >
                             {ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}
                           </button>
@@ -3888,7 +3888,7 @@
                 </div>
 
                 {!showRota && <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
-                  <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-blue-300"></span>行程（點一下看詳情）</span>
+                  <span className="flex items-center gap-1"><span className="w-4 h-2 rounded-sm bg-gradient-to-r from-sky-300 to-indigo-400"></span>行程（點一下看詳情）</span>
                   <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-amber-300"></span>英國 bank holiday</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>不回家吃</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
@@ -4043,7 +4043,7 @@
                         const isMultiDay = ev.endDate && ev.endDate !== ev.startDate;
                         const repeatName = ev.repeat === 'weekly' ? '每週' : ev.repeat === 'monthly' ? '每月' : null;
                         return (
-                          <div key={ev.id} className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-blue-50 border border-blue-100">
+                          <div key={ev.id} className="flex items-start justify-between gap-2 p-3 rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-blue-100">
                             <button type="button" onClick={() => setEventDetail({ id: ev.id, dateStr: calendarSelectedDate })} className="min-w-0 flex-1 text-left">
                               <span className="font-bold text-slate-800 text-sm flex items-center gap-1.5 flex-wrap">
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700">{ev.time || '全天'}</span>
@@ -4275,7 +4275,7 @@
                             key={ev.id}
                             type="button"
                             onClick={() => { setShowEntryNotice(false); setActiveTab('analytics'); focusCalendarDate(dateStr); setEventDetail({ id: ev.id, dateStr }); }}
-                            className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-blue-50 border border-blue-100 hover:bg-blue-100 transition"
+                            className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-blue-100 hover:brightness-95 transition"
                           >
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700 shrink-0">
                               {offset === 0 ? '今天' : offset === 1 ? '明天' : formatShortDayLabel(dateStr)}
@@ -4311,7 +4311,7 @@
             return (
               <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setEventDetail(null)}>
                 <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                  <div className="bg-gradient-to-r from-blue-700 to-blue-500 p-5 text-white">
+                  <div className="bg-gradient-to-r from-sky-700 via-blue-600 to-indigo-500 p-5 text-white">
                     <div className="text-xs font-bold opacity-90">{ev.time ? `🕒 ${ev.time}` : '☀️ 全天'}</div>
                     <h3 className="text-lg font-bold mt-1 break-words flex items-start gap-2">
                       {ev.emoji && <span className="text-3xl leading-none shrink-0">{ev.emoji}</span>}
