@@ -301,7 +301,7 @@
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
     const WHATS_NEW_NEW_COUNT = 3;
     const WHATS_NEW_ITEMS = [
-      { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；可以上傳公司更表截圖對著點。大家都看得到 Carrie 哪天上班。' },
+      { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；可以上傳公司更表截圖對著點。日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
       { emoji: '🧮', title: '浮動計算機', text: '計算機不再擋住畫面：可以拖到旁邊、縮成小圓鈕，邊看明細邊算；算好按「填入金額」直接帶進採購或帳單。' },
       { emoji: '➕', title: '金額自動加總', text: '填採購或帳單金額時，多筆金額用空格隔開（例如 65 63 57），或按旁邊的紅色 ＋ 鍵，下面會即時顯示總數，存檔時用總數。' },
       { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間、備註，設定每週／每月重複，點一下看詳情；不回家吃、轉帳日期和英國 bank holidays 會自動顯示。' },
@@ -317,7 +317,7 @@
     // tab：這一步要切到哪個分頁（null＝不切換）；target：要高亮的 data-tour 元素（null＝置中說明）
     // 導覽只介紹這次的新功能
     const TOUR_STEPS = [
-      { tab: 'analytics', target: 'shift-bar', emoji: '💼', title: 'Carrie 上班更表', text: 'Carrie 按「排班」：在畫面底部選時段，再點日期就填上，再點一次取消。可以上傳公司的更表截圖對著點。其他人只能看。' },
+      { tab: 'analytics', target: 'shift-bar', emoji: '💼', title: 'Carrie 上班更表', text: 'Carrie 按「排班」：在畫面底部選時段，再點日期就填上，再點一次取消。其他人只能看：這裡顯示一週的班，按「Carrie 更表」看整個月。' },
       { tab: 'expenses', target: 'expense-amount', emoji: '➕', title: '金額自動加總', text: '手機鍵盤沒有 +，多筆金額用空格隔開就好（例如 65 63 57），或按旁邊的紅色 ＋ 鍵，下面即時顯示總數，存檔時用總數。' },
       { tab: null, target: null, emoji: '🧮', title: '浮動計算機', text: '頂部的計算機現在是浮窗：按住標題列可以拖動，按「—」縮成小圓鈕，算好按「填入金額」直接帶進採購或帳單。想再看一次，按頂部的「新功能」。' }
     ];
@@ -2231,6 +2231,14 @@
       // ===== Carrie 排班模式 =====
       const [shiftMode, setShiftMode] = useState(false);
       const [shiftBrush, setShiftBrush] = useState('s8');
+      // 日曆分兩個畫面：events＝行程（不放班次），shifts＝整月更表。排班時一定是更表畫面
+      const [calendarView, setCalendarView] = useState('events');
+      const showRota = shiftMode || calendarView === 'shifts';
+      const selectedWeekDates = (() => {
+        const [y, m, d] = calendarSelectedDate.split('-').map(Number);
+        const mondayOffset = (new Date(y, m - 1, d).getDay() + 6) % 7;
+        return Array.from({ length: 7 }, (_, i) => formatLocalDate(new Date(y, m - 1, d - mondayOffset + i)));
+      })();
       const [shiftScreenUploading, setShiftScreenUploading] = useState(false);
       const canEditShifts = currentUser === SHIFT_PERSON;
       const calendarMonthKey = `${calendarMonth.year}-${String(calendarMonth.month + 1).padStart(2, '0')}`;
@@ -2240,6 +2248,7 @@
       const toggleShiftMode = () => {
         if (!canEditShifts) { alert(`🔒 只有 ${SHIFT_PERSON} 可以排班！`); return; }
         setEventForm(null);
+        setCalendarView('shifts');
         setShiftMode(m => !m);
       };
 
@@ -3666,6 +3675,29 @@
                     )}
                   </div>
 
+                  {!showRota && (
+                    <div data-shift-week className="mt-2.5 grid grid-cols-7 gap-0.5 min-[360px]:gap-1">
+                      {selectedWeekDates.map((dateStr, i) => {
+                        const sh = shiftByDate[dateStr];
+                        const t = sh ? getShiftType(sh.type) : null;
+                        return (
+                          <button
+                            key={dateStr}
+                            type="button"
+                            onClick={() => { focusCalendarDate(dateStr); setEventForm(null); }}
+                            title={`${formatCalendarDayLabel(dateStr)} ${sh ? shiftLabel(sh) : '沒有排班'}`}
+                            className="min-w-0 text-center"
+                          >
+                            <span className={`block text-[11px] leading-4 whitespace-nowrap ${dateStr === todayStr ? 'font-bold text-emerald-700' : 'text-slate-500'}`}>{WEEKDAY_LABELS[i]} {Number(dateStr.slice(8))}</span>
+                            <span className={`mt-0.5 block overflow-hidden whitespace-nowrap rounded-lg py-1 text-xs font-bold tracking-tighter min-[360px]:tracking-normal ${t ? t.chip : 'bg-white text-slate-300'} ${dateStr === todayStr ? 'ring-2 ring-emerald-400' : ''}`}>
+                              {t ? <><span className="sm:hidden">{t.short}</span><span className="hidden sm:inline">{t.name}</span></> : '–'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   {monthShiftScreens.length > 0 && (
                     <div className="mt-2 flex gap-2 overflow-x-auto">
                       {monthShiftScreens.map(sc => (
@@ -3697,6 +3729,24 @@
                   )}
                 </div>
 
+                <div className="grid grid-cols-2 gap-1 p-1 mb-3 rounded-2xl bg-slate-100" role="tablist" aria-label="日曆顯示內容">
+                  {[['events', '📅 行程'], ['shifts', `💼 ${SHIFT_PERSON} 更表`]].map(([id, label]) => {
+                    const active = (id === 'shifts') === showRota;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => { setCalendarView(id); if (id === 'events') setShiftMode(false); }}
+                        className={`py-2 rounded-xl text-sm font-bold transition ${active ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
                   {WEEKDAY_LABELS.map(w => <div key={w}>{w}</div>)}
                 </div>
@@ -3711,6 +3761,24 @@
                     const selectDay = () => { setCalendarSelectedDate(dateStr); setEventForm(null); };
                     const onCellTap = () => { if (shiftMode) { setCalendarSelectedDate(dateStr); paintShift(dateStr); } else { selectDay(); } };
                     const shiftType = info.shift ? getShiftType(info.shift.type) : null;
+                    if (showRota) {
+                      return (
+                        <button
+                          key={dateStr}
+                          type="button"
+                          onClick={onCellTap}
+                          title={`${formatCalendarDayLabel(dateStr)} ${info.shift ? shiftLabel(info.shift) : '沒有排班'}`}
+                          className={`min-w-0 h-14 rounded-xl flex flex-col items-center justify-center overflow-hidden transition ${shiftType ? shiftType.chip : 'bg-slate-50 text-slate-400'} ${
+                            isSelected && !shiftMode ? 'ring-2 ring-red-500 ring-offset-1' : isToday ? 'ring-2 ring-emerald-400 ring-offset-1' : ''
+                          }`}
+                        >
+                          <span className="text-[11px] leading-4">{Number(dateStr.slice(8))}</span>
+                          <span className="text-sm leading-5 font-extrabold whitespace-nowrap tracking-tighter min-[360px]:tracking-normal">
+                            {shiftType ? <><span className="sm:hidden">{shiftType.short}</span><span className="hidden sm:inline">{shiftType.name}</span></> : ''}
+                          </span>
+                        </button>
+                      );
+                    }
                     return (
                       <div
                         key={dateStr}
@@ -3720,38 +3788,38 @@
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCellTap(); } }}
                         className={`min-h-[4.25rem] rounded-xl p-1 flex flex-col gap-0.5 cursor-pointer transition ${
                           isSelected ? 'bg-red-600 text-white shadow-md' : isToday ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400' : 'text-slate-700 hover:bg-red-50'
-                        } ${shiftMode ? 'ring-1 ring-sky-200' : ''}`}
+                        }`}
                       >
                         <span className="text-sm font-bold text-center leading-5">{Number(dateStr.slice(8))}</span>
-                        {shiftType && (
-                          <span title={`${SHIFT_PERSON} ${shiftLabel(info.shift)}`} className={`block -mx-0.5 overflow-hidden whitespace-nowrap rounded-md text-[11px] leading-4 font-bold text-center tracking-tighter sm:tracking-normal ${shiftType.chip}`}>
-                            <span className="sm:hidden">{shiftType.short}</span>
-                            <span className="hidden sm:inline">{shiftType.name}</span>
-                          </span>
-                        )}
                         {info.holiday && (
-                          <span title={`英國 bank holiday：${info.holiday.name}`} className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left ${isSelected ? 'bg-amber-200 text-amber-900' : 'bg-amber-300 text-amber-900'}`}>
-                            🇬🇧 {info.holiday.name}
+                          <span title={`英國 bank holiday：${info.holiday.name}`} className={`order-2 block w-full overflow-hidden whitespace-nowrap sm:text-ellipsis rounded-md sm:px-1 text-[10px] leading-4 font-bold text-center sm:text-left ${isSelected ? 'bg-amber-200 text-amber-900' : 'bg-amber-300 text-amber-900'}`}>
+                            <span className="sm:hidden">假期</span><span className="hidden sm:inline">🇬🇧 {info.holiday.name}</span>
                           </span>
                         )}
-                        {shownEvents.map(ev => (
-                          <button
-                            key={ev.id}
-                            type="button"
-                            title={eventLabel(ev)}
-                            onClick={(e) => { e.stopPropagation(); if (shiftMode) { onCellTap(); return; } selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
-                            className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left transition ${
-                              isSelected ? 'bg-white text-red-600' : 'bg-red-500 text-white hover:bg-red-600'
-                            }`}
-                          >
-                            {ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}
-                          </button>
-                        ))}
+                        {shownEvents.map(ev => {
+                          // 手機上跨天行程只在第一天（和每週一、每月 1 號）寫字，其他天用細線連過去；電腦每天都寫
+                          const [y, m, d] = dateStr.split('-').map(Number);
+                          const continues = i % 7 !== 0 && d !== 1 && eventCoversDay(ev, formatLocalDate(new Date(y, m - 1, d - 1)));
+                          return (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              title={eventLabel(ev)}
+                              aria-label={eventLabel(ev)}
+                              onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
+                              className={`text-[10px] leading-3 sm:leading-4 font-bold text-left break-words tracking-tighter sm:tracking-normal transition sm:order-2 sm:mx-0 sm:h-auto sm:px-1 sm:py-0 sm:rounded-md ${
+                                continues ? 'order-1 -mx-1.5 h-1.5 rounded-sm sm:line-clamp-1' : 'order-2 -mx-1 px-0.5 rounded-md line-clamp-3 sm:line-clamp-1'
+                              } ${isSelected ? 'bg-white text-red-600' : 'bg-red-500 text-white hover:bg-red-600'}`}
+                            >
+                              <span className={continues ? 'hidden sm:inline' : ''}>{ev.emoji ? <span className="mr-0.5">{ev.emoji}</span> : null}{ev.title}</span>
+                            </button>
+                          );
+                        })}
                         {moreEvents > 0 && (
-                          <span className={`text-[9px] font-bold text-center leading-3 ${isSelected ? 'text-white' : 'text-red-500'}`}>+{moreEvents}</span>
+                          <span className={`order-3 text-[9px] font-bold text-center leading-3 ${isSelected ? 'text-white' : 'text-red-500'}`}>+{moreEvents}</span>
                         )}
                         {(info.dinner.length > 0 || info.payments.length > 0) && (
-                          <span className="flex gap-0.5 justify-center mt-auto pt-0.5">
+                          <span className="order-3 flex gap-0.5 justify-center mt-auto pt-0.5">
                             {info.dinner.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-200' : 'bg-amber-400'}`}></span>}
                             {info.payments.length > 0 && <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-200' : 'bg-emerald-500'}`}></span>}
                           </span>
@@ -3761,13 +3829,12 @@
                   })}
                 </div>
 
-                <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
+                {!showRota && <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
                   <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-red-500"></span>行程（點一下看詳情）</span>
                   <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-amber-300"></span>英國 bank holiday</span>
-                  <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-sky-500"></span>{SHIFT_PERSON} 上班</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>不回家吃</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
-                </div>
+                </div>}
 
                 <div className="mt-4 pt-4 border-t-2 border-dashed border-red-100">
                   <div data-tour="calendar-add" className="flex items-center justify-between mb-3 gap-2">
