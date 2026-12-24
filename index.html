@@ -296,9 +296,14 @@
     ];
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
-    const WHATS_NEW_VERSION = '2026-12-21';
+    const WHATS_NEW_VERSION = '2026-12-24';
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
+    // 這次（12/24）新增的放最前面；NEW_ITEM_COUNT 筆會標「NEW」
+    const WHATS_NEW_NEW_COUNT = 3;
     const WHATS_NEW_ITEMS = [
+      { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選早更／中更／晚更／全日／休息，再點日期就填好；可以上傳公司更表截圖對著點。大家都看得到 Carrie 哪天上班。' },
+      { emoji: '🧮', title: '浮動計算機', text: '計算機不再擋住畫面：可以拖到旁邊、縮成小圓鈕，邊看明細邊算；算好按「填入金額」直接帶進採購或帳單。' },
+      { emoji: '➕', title: '金額自動加總', text: '填採購或帳單金額時可以直接打 12.5+3.2+8，或按旁邊的 ＋ 鍵，下面會即時顯示總數，存檔時用總數。' },
       { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間、備註，設定每週／每月重複，點一下看詳情；不回家吃、轉帳日期和英國 bank holidays 會自動顯示。' },
       { emoji: '🔔', title: '今日提醒', text: '打開網站時提示：還沒登記的固定帳單、今晚誰不回家吃、未來 3 天的行程。' },
       { emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記，每月登記了沒有一眼看到。' },
@@ -313,10 +318,12 @@
     const TOUR_STEPS = [
       { tab: 'analytics', target: 'tab-analytics', emoji: '📅', title: '新分頁：日曆和數據', text: '原本的「數據分析」改名了，共用日曆和本月開支總覽都在這一頁。' },
       { tab: 'analytics', target: 'calendar-grid', emoji: '🗓️', title: '共用日曆', text: '紅色標籤是行程，點一下看詳情。黃點＝有人不回家吃，綠點＝那天有轉帳或消帳，都是自動帶入的。' },
+      { tab: 'analytics', target: 'shift-bar', emoji: '💼', title: 'Carrie 上班更表', text: 'Carrie 按「排班」：在畫面底部選班別，再點日期就填上，再點一次取消；時間可以改。可以上傳公司的更表截圖對著點。其他人只能看。' },
       { tab: 'analytics', target: 'calendar-add', emoji: '➕', title: '新增行程', text: '先點日期，再按「新增行程」。可以選 emoji、時間、相關室友、寫備註，也可以設定每週或每月重複。每個室友都可以新增和修改。' },
       { tab: 'bills', target: 'bills-checklist', emoji: '📋', title: '固定帳單清單', text: '電費、水費、Council Tax、網絡費由 Janice 登記；房租、Heating 由 Kingsley 登記。哪張這個月還沒登記，一眼看到；某個月真的沒有，負責人按「本月不用」。' },
       { tab: null, target: null, emoji: '🔔', title: '今日提醒', text: '每次打開網站會彈出今日提醒：還沒登記的固定帳單（每月 25 號起）、今晚誰不回家吃、未來 3 天的行程。按「今天不再提醒」，當天就不會再彈。' },
       { tab: 'settlement', target: 'settle-person-cards', emoji: '🎅', title: '結算卡片', text: '每人卡片會顯示已轉帳／已收款，最下面是還要收或要付多少，跟下面的轉帳清單對得上。' },
+      { tab: 'expenses', target: 'expense-amount', emoji: '🧮', title: '金額自動加總＋浮動計算機', text: '金額欄可以打 12.5+3.2+8 或按 ＋ 鍵，自動加總。頂部的計算機現在是浮窗，可以拖動、縮小，算好按「填入金額」。' },
       { tab: 'expenses', target: 'expense-categories', emoji: '🛒', title: '更多分類和超市', text: '分類新增家電電子、家居雜貨、文具辦公、節慶用品、水電暖氣、交通出行；上面的超市選單也多了華南行、龍鳳行、Amazon。' },
       { tab: null, target: null, emoji: '🎄', title: '導覽完成！', text: '想再看一次，按頂部的「新功能」按鈕。祝大家聖誕快樂！' }
     ];
@@ -324,8 +331,13 @@
     const CHANGELOG = [
       {
         date: WHATS_NEW_VERSION,
+        title: '平安夜更新：更表、浮動計算機',
+        items: WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
+      },
+      {
+        date: '2026-12-21',
         title: '聖誕大更新',
-        items: WHATS_NEW_ITEMS.map(i => `${i.emoji} ${i.title}：${i.text}`)
+        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
         date: '2026-09-25',
@@ -557,6 +569,114 @@
       { date: '2027-12-28', name: 'Boxing Day', zh: '節禮日（補假）' }
     ];
     const UK_HOLIDAY_BY_DATE = Object.fromEntries(UK_BANK_HOLIDAYS.map(h => [h.date, h]));
+
+    // ===== 金額欄可以直接打算式，例如 12.5+3.2+8 或 3×2.5 =====
+    function normalizeAmountExpr(raw) {
+      return String(raw || '')
+        .replace(/[×xX＊]/g, '*').replace(/[÷／]/g, '/').replace(/＋/g, '+').replace(/[－—–]/g, '-')
+        .replace(/[£,\s]/g, '');
+    }
+    function amountExprHasOperator(raw) {
+      return /[0-9.][+\-*/]/.test(normalizeAmountExpr(raw).replace(/[+\-*/]+$/, ''));
+    }
+    // 回傳數字（四捨五入到小數 2 位）；看不懂的算式回傳 NaN。不用 eval，只認數字和 + - * /
+    function evalAmountExpr(raw) {
+      const src = normalizeAmountExpr(raw).replace(/[+\-*/]+$/, '');
+      if (!src || !/^[0-9.+\-*/]+$/.test(src)) return NaN;
+      let i = 0;
+      const number = () => {
+        let sign = 1;
+        while (src[i] === '-' || src[i] === '+') { if (src[i] === '-') sign = -sign; i++; }
+        const m = /^(\d+\.?\d*|\.\d+)/.exec(src.slice(i));
+        if (!m) throw new Error('bad');
+        i += m[0].length;
+        return sign * parseFloat(m[0]);
+      };
+      const term = () => {
+        let v = number();
+        while (src[i] === '*' || src[i] === '/') {
+          const op = src[i++];
+          const r = number();
+          v = op === '*' ? v * r : (r === 0 ? NaN : v / r);
+        }
+        return v;
+      };
+      try {
+        let v = term();
+        while (src[i] === '+' || src[i] === '-') {
+          const op = src[i++];
+          const r = term();
+          v = op === '+' ? v + r : v - r;
+        }
+        if (i !== src.length || !isFinite(v)) return NaN;
+        return Math.round(v * 100) / 100;
+      } catch (e) {
+        return NaN;
+      }
+    }
+
+    // 金額輸入框：可以打 12.5+3.2+8，下面即時顯示加總；手機數字鍵盤沒有 +，所以旁邊放一個 ＋ 按鈕
+    function AmountInput({ value, onChange, disabled }) {
+      const inputRef = React.useRef(null);
+      const hasOp = amountExprHasOperator(value);
+      const total = hasOp ? evalAmountExpr(value) : NaN;
+      const appendPlus = () => {
+        const v = String(value || '');
+        if (!v || /[+\-*/×÷]$/.test(v)) { if (inputRef.current) inputRef.current.focus(); return; }
+        onChange(v + '+');
+        setTimeout(() => { if (inputRef.current) inputRef.current.focus(); }, 0);
+      };
+      return (
+        <div>
+          <div className="relative">
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0.00（可打 12.5+3.2）"
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              disabled={disabled}
+              className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl pl-3.5 pr-12 py-2 text-sm font-bold text-red-600 focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
+            />
+            <button
+              type="button"
+              onClick={appendPlus}
+              disabled={disabled}
+              aria-label="加一筆金額"
+              title="加一筆（自動加總）"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-red-500 text-white font-extrabold text-base leading-none hover:bg-red-600 transition disabled:bg-slate-300"
+            >
+              +
+            </button>
+          </div>
+          {hasOp && (
+            <div className={`text-[11px] font-bold mt-1 ${isNaN(total) ? 'text-amber-600' : 'text-emerald-600'}`}>
+              {isNaN(total) ? '⚠️ 算式看不懂，請檢查' : `＝ £${total.toFixed(2)}（會以這個金額儲存）`}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ===== Carrie 上班更表 =====
+    // 只有 Carrie 本人可以排班；時間是預設值，Carrie 排班時可以改（會記在她的裝置上）
+    const SHIFT_PERSON = 'Carrie';
+    const SHIFT_TYPES = [
+      { id: 'early', name: '早更', short: '早', emoji: '🌅', start: '08:00', end: '16:00', chip: 'bg-sky-500 text-white', soft: 'bg-sky-50 border-sky-200 text-sky-800' },
+      { id: 'middle', name: '中更', short: '中', emoji: '☀️', start: '12:00', end: '20:00', chip: 'bg-indigo-500 text-white', soft: 'bg-indigo-50 border-indigo-200 text-indigo-800' },
+      { id: 'late', name: '晚更', short: '晚', emoji: '🌙', start: '16:00', end: '00:00', chip: 'bg-violet-600 text-white', soft: 'bg-violet-50 border-violet-200 text-violet-800' },
+      { id: 'full', name: '全日', short: '全', emoji: '💼', start: '09:00', end: '18:00', chip: 'bg-blue-700 text-white', soft: 'bg-blue-50 border-blue-200 text-blue-800' },
+      { id: 'off', name: '休息', short: '休', emoji: '😴', start: '', end: '', chip: 'bg-slate-200 text-slate-600', soft: 'bg-slate-50 border-slate-200 text-slate-600' }
+    ];
+    const SHIFT_TIME_PREFS_KEY = 'ROOM204_SHIFT_TIMES';
+    function getShiftType(id) {
+      return SHIFT_TYPES.find(t => t.id === id) || SHIFT_TYPES[0];
+    }
+    function shiftTimeText(sh) {
+      return sh && sh.start && sh.end ? `${sh.start}–${sh.end}` : '';
+    }
     const EVENT_EMOJI_OPTIONS = ['🎄', '🎁', '🎂', '🎉', '🍽️', '🍲', '🍻', '🛒', '🧹', '🗑️', '🧺', '✈️', '🏠', '🚗', '💡', '🔧', '📦', '💊', '📚', '💼', '🎬', '⚽', '❤️', '⭐'];
     // 只留第一個 emoji / 字（手機鍵盤輸入的組合 emoji 也算一個）
     function firstGrapheme(str) {
@@ -803,6 +923,8 @@
       const [settlements, setSettlements] = useState({});
       const [events, setEvents] = useState([]);
       const [billSkips, setBillSkips] = useState([]);
+      const [shifts, setShifts] = useState([]);
+      const [shiftScreens, setShiftScreens] = useState([]);
       const [calendarMonth, setCalendarMonth] = useState(() => {
         const n = new Date();
         return { year: n.getFullYear(), month: n.getMonth() };
@@ -824,6 +946,8 @@
         if (data.billSettlements) setBillSettlements(data.billSettlements);
         if (data.events) setEvents(data.events);
         if (data.billSkips) setBillSkips(data.billSkips);
+        if (data.shifts) setShifts(data.shifts);
+        if (data.shiftScreens) setShiftScreens(data.shiftScreens);
         setLastSyncTime(new Date().toLocaleTimeString());
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(data));
       };
@@ -859,7 +983,7 @@
               setSyncStatus('online');
             } else if (error && error.code === 'PGRST116') {
               // 代表該 row 尚未建立，建立預設 row
-              const initPayload = { expenses: [], dinnerAbsent: {}, settlements: {}, roommates: INITIAL_ROOMMATES, bills: [], billSettlements: {}, events: [], billSkips: [] };
+              const initPayload = { expenses: [], dinnerAbsent: {}, settlements: {}, roommates: INITIAL_ROOMMATES, bills: [], billSettlements: {}, events: [], billSkips: [], shifts: [], shiftScreens: [] };
               await supabase.from('cook_ledger').insert([{ id: DB_ROW_ID, data: initPayload }]);
               setSyncStatus('online');
             }
@@ -899,7 +1023,7 @@
       // 推送寫入 Supabase
       // 只把「真的有改動」的欄位送出去合併，不會把其他人剛存好、但這台裝置記憶體裡還沒同步到的欄位蓋掉
       // 本機快取還是存完整快照，方便離線/開啟瞬間先顯示上次看到的資料
-      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips } = {}) => {
+      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips, shifts: newShifts, shiftScreens: newShiftScreens } = {}) => {
         const localSnapshot = {
           expenses: newExp !== undefined ? newExp : expenses,
           dinnerAbsent: newDin !== undefined ? newDin : dinnerAbsent,
@@ -908,12 +1032,14 @@
           bills: newBills !== undefined ? newBills : bills,
           billSettlements: newBillSet !== undefined ? newBillSet : billSettlements,
           events: newEvents !== undefined ? newEvents : events,
-          billSkips: newBillSkips !== undefined ? newBillSkips : billSkips
+          billSkips: newBillSkips !== undefined ? newBillSkips : billSkips,
+          shifts: newShifts !== undefined ? newShifts : shifts,
+          shiftScreens: newShiftScreens !== undefined ? newShiftScreens : shiftScreens
         };
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(localSnapshot));
       };
 
-      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents, newBillSkips) => {
+      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents, newBillSkips, newShifts, newShiftScreens) => {
         const patch = {};
         if (newExp !== undefined) patch.expenses = newExp;
         if (newDin !== undefined) patch.dinnerAbsent = newDin;
@@ -923,8 +1049,10 @@
         if (newBillSet !== undefined) patch.billSettlements = newBillSet;
         if (newEvents !== undefined) patch.events = newEvents;
         if (newBillSkips !== undefined) patch.billSkips = newBillSkips;
+        if (newShifts !== undefined) patch.shifts = newShifts;
+        if (newShiftScreens !== undefined) patch.shiftScreens = newShiftScreens;
 
-        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips });
+        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips, shifts: newShifts, shiftScreens: newShiftScreens });
 
         if (!supabase || Object.keys(patch).length === 0) return;
         setSyncStatus('syncing');
@@ -1075,6 +1203,54 @@
       const [calcOperator, setCalcOperator] = useState(null);
       const [calcWaitingForOperand, setCalcWaitingForOperand] = useState(false);
 
+      // 浮動計算機：不擋住畫面，可以拖動標題列、縮成小圓鈕
+      const [calcMinimized, setCalcMinimized] = useState(false);
+      const [calcPos, setCalcPos] = useState(null); // null＝放在右下角
+      const calcDragRef = React.useRef(null);
+      const calcPanelRef = React.useRef(null);
+
+      const openCalculator = () => { setShowCalculatorModal(true); setCalcMinimized(false); };
+
+      const onCalcDragStart = (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const panel = calcPanelRef.current;
+        if (!panel) return;
+        const rect = panel.getBoundingClientRect();
+        calcDragRef.current = { dx: e.clientX - rect.left, dy: e.clientY - rect.top, w: rect.width, h: rect.height };
+        e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
+      };
+      const onCalcDragMove = (e) => {
+        const d = calcDragRef.current;
+        if (!d) return;
+        const x = Math.min(Math.max(4, e.clientX - d.dx), window.innerWidth - d.w - 4);
+        const y = Math.min(Math.max(4, e.clientY - d.dy), window.innerHeight - d.h - 4);
+        setCalcPos({ x, y });
+      };
+      const onCalcDragEnd = () => { calcDragRef.current = null; };
+
+      // 視窗大小改變（手機轉向）時，把計算機拉回畫面內
+      useEffect(() => {
+        if (!calcPos) return;
+        const onResize = () => {
+          const panel = calcPanelRef.current;
+          const w = panel ? panel.offsetWidth : 264;
+          const h = panel ? panel.offsetHeight : 400;
+          setCalcPos(pos => pos ? { x: Math.min(pos.x, Math.max(4, window.innerWidth - w - 4)), y: Math.min(pos.y, Math.max(4, window.innerHeight - h - 4)) } : pos);
+        };
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+      }, [calcPos]);
+
+      const calcFillTarget = activeTab === 'expenses' ? 'expense' : activeTab === 'bills' ? 'bill' : null;
+      const fillAmountFromCalc = () => {
+        const v = parseFloat(calcDisplay);
+        if (!isFinite(v) || v <= 0) { alert('計算結果要大於 0 才能填入喔！'); return; }
+        const text = String(Math.round(v * 100) / 100);
+        if (calcFillTarget === 'expense') setItemAmount(text);
+        else if (calcFillTarget === 'bill') setBillAmount(text);
+        setCalcMinimized(true);
+      };
+
       const calcCompute = (a, b, op) => {
         switch (op) {
           case '+': return a + b;
@@ -1149,8 +1325,30 @@
         }
       };
 
+      // 電腦上可以直接用鍵盤按計算機（游標在輸入框裡時不攔截）
+      useEffect(() => {
+        if (!showCalculatorModal || calcMinimized) return;
+        const onKey = (e) => {
+          const tag = (e.target && e.target.tagName) || '';
+          if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+          const k = e.key;
+          if (/^[0-9]$/.test(k)) calcInputDigit(k);
+          else if (k === '.') calcInputDecimal();
+          else if (k === '+' || k === '-') calcInputOperator(k);
+          else if (k === '*' || k === 'x') calcInputOperator('×');
+          else if (k === '/') calcInputOperator('÷');
+          else if (k === 'Enter' || k === '=') calcEquals();
+          else if (k === 'Backspace') calcBackspace();
+          else if (k === 'Escape') setCalcMinimized(true);
+          else return;
+          e.preventDefault();
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      });
+
       const handleExportBackup = () => {
-        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events, billSkips };
+        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events, billSkips, shifts, shiftScreens };
         const jsonStr = JSON.stringify(payload, null, 2);
         navigator.clipboard.writeText(jsonStr);
         alert('📋 數據已成功複製到剪貼簿！');
@@ -1168,8 +1366,10 @@
           if (parsed.billSettlements) setBillSettlements(parsed.billSettlements);
           if (parsed.events) setEvents(parsed.events);
           if (parsed.billSkips) setBillSkips(parsed.billSkips);
+          if (parsed.shifts) setShifts(parsed.shifts);
+          if (parsed.shiftScreens) setShiftScreens(parsed.shiftScreens);
 
-          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events, parsed.billSkips);
+          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events, parsed.billSkips, parsed.shifts, parsed.shiftScreens);
           setShowBackupModal(false);
           setBackupJsonInput('');
           alert('✅ 數據已成功匯入並同步至 Supabase 雲端！');
@@ -1337,7 +1537,8 @@
         const effectiveStore = selectedStore === '__other__' ? customStoreName.trim() : selectedStore;
         const combinedTitle = [effectiveStore, itemTitle.trim()].filter(Boolean).join(' ');
 
-        if (!combinedTitle || !itemAmount || parseFloat(itemAmount) <= 0 || itemSplit.length === 0) {
+        const itemAmountValue = evalAmountExpr(itemAmount);
+        if (!combinedTitle || !itemAmount || !(itemAmountValue > 0) || itemSplit.length === 0) {
           alert('請選擇超市或填寫物品名稱、金額，並選擇至少一位分攤成員！');
           return;
         }
@@ -1345,7 +1546,7 @@
         const newEntry = {
           id: genId('exp'),
           title: combinedTitle,
-          amount: parseFloat(itemAmount),
+          amount: itemAmountValue,
           categories: itemCategories,
           payer: currentUser,
           date: itemDate,
@@ -1549,7 +1750,8 @@
           return;
         }
 
-        if (!billAmount || parseFloat(billAmount) <= 0 || billSplit.length === 0) {
+        const billAmountValue = evalAmountExpr(billAmount);
+        if (!billAmount || !(billAmountValue > 0) || billSplit.length === 0) {
           alert('請填寫金額，並選擇至少一位分攤成員！');
           return;
         }
@@ -1559,7 +1761,7 @@
           id: genId('bill'),
           type: billType,
           title: typeObj.name,
-          amount: parseFloat(billAmount),
+          amount: billAmountValue,
           payer: FIXED_BILL_PAYERS[billType] || currentUser,
           month: currentMonthObj.key,
           splitWith: billSplit,
@@ -1975,6 +2177,18 @@
         return items;
       }, [settlements, billSettlements]);
 
+      // 同一天如果因為兩台裝置同時排班而有兩筆，以最後修改的為準
+      const shiftByDate = useMemo(() => {
+        const map = {};
+        shifts
+          .filter(sh => sh.person === SHIFT_PERSON && sh.date)
+          .forEach(sh => {
+            const prev = map[sh.date];
+            if (!prev || (sh.updatedAt || sh.createdAt || '') >= (prev.updatedAt || prev.createdAt || '')) map[sh.date] = sh;
+          });
+        return map;
+      }, [shifts]);
+
       const calendarItemsByDate = useMemo(() => {
         const map = {};
         calendarCells.filter(Boolean).forEach(dateStr => {
@@ -1984,14 +2198,15 @@
               .sort((a, b) => (a.time || '').localeCompare(b.time || '')),
             dinner: dinnerAbsent[dateStr] || [],
             payments: paymentCalendarItems.filter(item => item.date === dateStr),
-            holiday: UK_HOLIDAY_BY_DATE[dateStr] || null
+            holiday: UK_HOLIDAY_BY_DATE[dateStr] || null,
+            shift: shiftByDate[dateStr] || null
           };
         });
         return map;
-      }, [calendarCells, events, dinnerAbsent, paymentCalendarItems]);
+      }, [calendarCells, events, dinnerAbsent, paymentCalendarItems, shiftByDate]);
 
-      const selectedDayInfo = calendarItemsByDate[calendarSelectedDate] || { events: [], dinner: [], payments: [], holiday: null };
-      const selectedDayIsEmpty = !selectedDayInfo.holiday && selectedDayInfo.events.length === 0 && selectedDayInfo.dinner.length === 0 && selectedDayInfo.payments.length === 0;
+      const selectedDayInfo = calendarItemsByDate[calendarSelectedDate] || { events: [], dinner: [], payments: [], holiday: null, shift: null };
+      const selectedDayIsEmpty = !selectedDayInfo.holiday && !selectedDayInfo.shift && selectedDayInfo.events.length === 0 && selectedDayInfo.dinner.length === 0 && selectedDayInfo.payments.length === 0;
 
       const showCalendarMonth = (year, month) => {
         const first = new Date(year, month, 1);
@@ -2001,6 +2216,106 @@
         setCalendarSelectedDate(todayStr.startsWith(prefix) ? todayStr : formatLocalDate(first));
         setEventForm(null);
       };
+
+      // ===== Carrie 排班模式 =====
+      const [shiftMode, setShiftMode] = useState(false);
+      const [shiftBrush, setShiftBrush] = useState('early');
+      const [shiftTimes, setShiftTimes] = useState(() => {
+        try { return JSON.parse(localStorage.getItem(SHIFT_TIME_PREFS_KEY) || '{}') || {}; } catch (e) { return {}; }
+      });
+      const [shiftScreenUploading, setShiftScreenUploading] = useState(false);
+      const canEditShifts = currentUser === SHIFT_PERSON;
+      const calendarMonthKey = `${calendarMonth.year}-${String(calendarMonth.month + 1).padStart(2, '0')}`;
+      const monthShiftScreens = shiftScreens.filter(sc => sc.month === calendarMonthKey);
+      const monthWorkDays = Object.values(shiftByDate).filter(sh => sh.date.startsWith(calendarMonthKey) && sh.type !== 'off').length;
+
+      const getBrushTimes = (typeId) => {
+        const t = getShiftType(typeId);
+        const saved = shiftTimes[typeId] || {};
+        return { start: saved.start !== undefined ? saved.start : t.start, end: saved.end !== undefined ? saved.end : t.end };
+      };
+
+      const updateBrushTime = (typeId, field, value) => {
+        const next = { ...shiftTimes, [typeId]: { ...getBrushTimes(typeId), [field]: value } };
+        setShiftTimes(next);
+        try { localStorage.setItem(SHIFT_TIME_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
+      };
+
+      const toggleShiftMode = () => {
+        if (!canEditShifts) { alert(`🔒 只有 ${SHIFT_PERSON} 可以排班！`); return; }
+        setEventForm(null);
+        setShiftMode(m => !m);
+      };
+
+      // 點日期：塗上目前選的班別；同一天再點同一個班別（時間也一樣）＝取消；選「清除」＝刪掉
+      const paintShift = (dateStr) => {
+        if (!canEditShifts) return;
+        const existing = shiftByDate[dateStr];
+        const removeExisting = () => {
+          const updated = shifts.filter(sh => !(sh.person === SHIFT_PERSON && sh.date === dateStr));
+          const removedIds = shifts.filter(sh => sh.person === SHIFT_PERSON && sh.date === dateStr).map(sh => sh.id);
+          setShifts(updated);
+          persistLocalSnapshot({ shifts: updated });
+          removedIds.forEach(id => removeLedgerItem(['shifts'], id));
+        };
+        if (shiftBrush === 'erase') { if (existing) removeExisting(); return; }
+        const times = shiftBrush === 'off' ? { start: '', end: '' } : getBrushTimes(shiftBrush);
+        if (existing && existing.type === shiftBrush && (existing.start || '') === times.start && (existing.end || '') === times.end) {
+          removeExisting();
+          return;
+        }
+        const now = new Date().toISOString();
+        if (existing) {
+          const patch = { type: shiftBrush, start: times.start, end: times.end, updatedBy: currentUser, updatedAt: now };
+          const updated = shifts.map(sh => sh.id === existing.id ? { ...sh, ...patch } : sh);
+          setShifts(updated);
+          persistLocalSnapshot({ shifts: updated });
+          updateLedgerItem(['shifts'], existing.id, patch);
+        } else {
+          const record = { id: genId('shift'), person: SHIFT_PERSON, date: dateStr, type: shiftBrush, start: times.start, end: times.end, createdBy: currentUser, createdAt: now };
+          const updated = [...shifts, record];
+          setShifts(updated);
+          persistLocalSnapshot({ shifts: updated });
+          appendLedgerItem(['shifts'], record);
+        }
+      };
+
+      const handleShiftScreenChange = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!canEditShifts) { alert(`🔒 只有 ${SHIFT_PERSON} 可以上傳更表！`); return; }
+        if (!supabase) { alert('⚠️ Supabase 尚未連線，無法上傳。'); return; }
+        if (file.size > 8 * 1024 * 1024) { alert('圖片太大了，請選擇 8MB 以內的截圖。'); return; }
+        setShiftScreenUploading(true);
+        try {
+          const safeName = (file.name || 'rota.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
+          const path = `shifts/${calendarMonthKey}/${Date.now()}_${safeName}`;
+          const { error } = await supabase.storage.from(RECEIPT_BUCKET).upload(path, file);
+          if (error) throw error;
+          const record = { id: genId('rota'), month: calendarMonthKey, path, by: currentUser, createdAt: new Date().toISOString() };
+          const updated = [...shiftScreens, record];
+          setShiftScreens(updated);
+          persistLocalSnapshot({ shiftScreens: updated });
+          appendLedgerItem(['shiftScreens'], record);
+        } catch (err) {
+          alert(`⚠️ 更表截圖上傳失敗：${err.message || err}`);
+        } finally {
+          setShiftScreenUploading(false);
+        }
+      };
+
+      const handleDeleteShiftScreen = async (sc) => {
+        if (!canEditShifts) return;
+        if (!confirm('確定刪除這張更表截圖嗎？（已排好的班不會受影響）')) return;
+        const updated = shiftScreens.filter(x => x.id !== sc.id);
+        setShiftScreens(updated);
+        persistLocalSnapshot({ shiftScreens: updated });
+        removeLedgerItem(['shiftScreens'], sc.id);
+        try { if (supabase) await supabase.storage.from(RECEIPT_BUCKET).remove([sc.path]); } catch (e) {}
+      };
+
+      const shiftScreenUrl = (sc) => (supabase ? supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(sc.path).data.publicUrl : '');
 
       const openNewEventForm = () => {
         if (!currentUser) { alert('🔒 請先登入身份！'); return; }
@@ -2117,19 +2432,23 @@
               upcoming.push({ ev, dateStr, offset });
             });
         });
+        const todayShift = shifts
+          .filter(sh => sh.person === SHIFT_PERSON && sh.date === days[0] && sh.type !== 'off')
+          .sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''))[0] || null;
         const holidays = days
           .map((dateStr, offset) => UK_HOLIDAY_BY_DATE[dateStr] ? { ...UK_HOLIDAY_BY_DATE[dateStr], offset } : null)
           .filter(Boolean);
         return {
           today: days[0],
+          todayShift,
           holidays,
           upcoming,
           dinnerToday: dinnerAbsent[days[0]] || [],
           billReminders: getBillReminders(bills, billSkips)
         };
-      }, [events, dinnerAbsent, bills, billSkips]);
+      }, [events, dinnerAbsent, bills, billSkips, shifts]);
 
-      const entryNoticeHasContent = entryNoticeData.holidays.length > 0 || entryNoticeData.upcoming.length > 0 || entryNoticeData.dinnerToday.length > 0 || entryNoticeData.billReminders.length > 0;
+      const entryNoticeHasContent = !!entryNoticeData.todayShift || entryNoticeData.holidays.length > 0 || entryNoticeData.upcoming.length > 0 || entryNoticeData.dinnerToday.length > 0 || entryNoticeData.billReminders.length > 0;
 
       // 等第一次從雲端載完資料才判斷，避免拿舊的本機快取跳出過期的提醒
       useEffect(() => {
@@ -2212,7 +2531,7 @@
       };
 
       return (
-        <div className="max-w-3xl mx-auto p-4 pb-24">
+        <div className={`max-w-3xl mx-auto p-4 ${shiftMode && activeTab === 'analytics' ? 'pb-48' : 'pb-24'}`}>
           {/* Header */}
           <header className="bg-white rounded-3xl p-6 shadow-sm mb-5 border-2 border-red-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
@@ -2259,7 +2578,7 @@
                 </button>
 
                 <button
-                  onClick={() => setShowCalculatorModal(true)}
+                  onClick={openCalculator}
                   className="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
                   title="計算機"
                 >
@@ -2549,15 +2868,7 @@
 
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1">總金額 (£ 英鎊)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={itemAmount}
-                      onChange={(e) => setItemAmount(e.target.value)}
-                      disabled={!currentUser}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm font-bold text-red-600 focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
-                    />
+                    <div data-tour="expense-amount"><AmountInput value={itemAmount} onChange={setItemAmount} disabled={!currentUser} /></div>
                   </div>
                 </div>
 
@@ -3043,15 +3354,7 @@
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1">總金額 (£ 英鎊)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={billAmount}
-                      onChange={(e) => setBillAmount(e.target.value)}
-                      disabled={!currentUser}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm font-bold text-red-600 focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
-                    />
+                    <AmountInput value={billAmount} onChange={setBillAmount} disabled={!currentUser} />
                   </div>
 
                   <div>
@@ -3346,6 +3649,67 @@
                   </div>
                 </div>
 
+                {/* Carrie 更表：大家都看得到；只有 Carrie 可以排班 */}
+                <div data-tour="shift-bar" className={`mb-3 rounded-2xl border-2 ${shiftMode ? 'border-sky-300 bg-sky-50/70' : 'border-sky-100 bg-sky-50/40'} p-3`}>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                      <span className="text-base">💼</span>
+                      {SHIFT_PERSON} 上班更表
+                      <span className="font-normal text-sky-700">· {calendarMonth.month + 1}月上班 {monthWorkDays} 天</span>
+                    </div>
+                    {canEditShifts ? (
+                      <button
+                        type="button"
+                        onClick={toggleShiftMode}
+                        className={`text-xs font-bold px-3 py-1.5 rounded-full transition ${shiftMode ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow' : 'bg-sky-600 text-white hover:bg-sky-700 shadow'}`}
+                      >
+                        {shiftMode ? '✓ 完成排班' : '✏️ 排班'}
+                      </button>
+                    ) : (
+                      <span className="text-[10px] text-sky-700">🔒 只有 {SHIFT_PERSON} 可以排班</span>
+                    )}
+                  </div>
+
+                  {monthShiftScreens.length > 0 && (
+                    <div className="mt-2 flex gap-2 overflow-x-auto">
+                      {monthShiftScreens.map(sc => (
+                        <div key={sc.id} className="relative shrink-0">
+                          <a href={shiftScreenUrl(sc)} target="_blank" rel="noopener noreferrer" title="點開看原圖">
+                            <img src={shiftScreenUrl(sc)} alt="更表截圖" className={`${shiftMode ? 'max-h-56' : 'max-h-16'} rounded-xl border border-sky-200 bg-white object-contain`} />
+                          </a>
+                          {shiftMode && canEditShifts && (
+                            <button type="button" onClick={() => handleDeleteShiftScreen(sc)} aria-label="刪除更表截圖" className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-red-600 text-xs shadow">
+                              <i className="fa-solid fa-xmark"></i>
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {shiftMode && (
+                    <div className="mt-3 space-y-2.5">
+                      <p className="text-[11px] text-sky-800 leading-relaxed">
+                        ① 在畫面底部選班別 → ② 點日曆上的日期就會填上。再點一次同一個班別＝取消。可以先上傳公司的更表截圖，對著截圖點會比較快。
+                      </p>
+                      {shiftBrush !== 'erase' && shiftBrush !== 'off' && (
+                        <div className="flex items-center gap-2 text-[11px] font-bold text-sky-900 flex-wrap">
+                          <span>{getShiftType(shiftBrush).name}時間</span>
+                          <input type="time" value={getBrushTimes(shiftBrush).start} onChange={(e) => updateBrushTime(shiftBrush, 'start', e.target.value)} aria-label="上班時間" className="bg-white border-2 border-sky-200 rounded-lg px-2 py-1 text-xs font-normal text-slate-800" />
+                          <span>至</span>
+                          <input type="time" value={getBrushTimes(shiftBrush).end} onChange={(e) => updateBrushTime(shiftBrush, 'end', e.target.value)} aria-label="下班時間" className="bg-white border-2 border-sky-200 rounded-lg px-2 py-1 text-xs font-normal text-slate-800" />
+                          <span className="font-normal text-sky-700">（改了之後點的日期會用新時間）</span>
+                        </div>
+                      )}
+                      <label className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border-2 border-dashed border-sky-300 text-sky-700 bg-white cursor-pointer hover:bg-sky-50 transition ${shiftScreenUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                        <i className="fa-solid fa-image"></i>
+                        {shiftScreenUploading ? '上傳中…' : `上傳 ${calendarMonth.month + 1} 月更表截圖`}
+                        <input type="file" accept="image/*" onChange={handleShiftScreenChange} className="hidden" />
+                      </label>
+                    </div>
+                  )}
+                </div>
+
                 <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
                   {WEEKDAY_LABELS.map(w => <div key={w}>{w}</div>)}
                 </div>
@@ -3358,18 +3722,25 @@
                     const shownEvents = info.events.slice(0, 2);
                     const moreEvents = info.events.length - shownEvents.length;
                     const selectDay = () => { setCalendarSelectedDate(dateStr); setEventForm(null); };
+                    const onCellTap = () => { if (shiftMode) { setCalendarSelectedDate(dateStr); paintShift(dateStr); } else { selectDay(); } };
+                    const shiftType = info.shift ? getShiftType(info.shift.type) : null;
                     return (
                       <div
                         key={dateStr}
                         role="button"
                         tabIndex={0}
-                        onClick={selectDay}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDay(); } }}
+                        onClick={onCellTap}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCellTap(); } }}
                         className={`min-h-[4.25rem] rounded-xl p-1 flex flex-col gap-0.5 cursor-pointer transition ${
                           isSelected ? 'bg-red-600 text-white shadow-md' : isToday ? 'bg-emerald-50 text-emerald-700 ring-2 ring-emerald-400' : 'text-slate-700 hover:bg-red-50'
-                        }`}
+                        } ${shiftMode ? 'ring-1 ring-sky-200' : ''}`}
                       >
                         <span className="text-sm font-bold text-center leading-5">{Number(dateStr.slice(8))}</span>
+                        {shiftType && (
+                          <span title={`${SHIFT_PERSON} ${shiftType.name} ${shiftTimeText(info.shift)}`} className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left ${shiftType.chip}`}>
+                            {shiftType.emoji}{shiftType.short}{info.shift.start && <span className="hidden sm:inline"> {info.shift.start}</span>}
+                          </span>
+                        )}
                         {info.holiday && (
                           <span title={`英國 bank holiday：${info.holiday.name}`} className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left ${isSelected ? 'bg-amber-200 text-amber-900' : 'bg-amber-300 text-amber-900'}`}>
                             🇬🇧 {info.holiday.name}
@@ -3380,7 +3751,7 @@
                             key={ev.id}
                             type="button"
                             title={eventLabel(ev)}
-                            onClick={(e) => { e.stopPropagation(); selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
+                            onClick={(e) => { e.stopPropagation(); if (shiftMode) { onCellTap(); return; } selectDay(); setEventDetail({ id: ev.id, dateStr }); }}
                             className={`block w-full truncate rounded-md px-1 text-[10px] leading-4 font-bold text-left transition ${
                               isSelected ? 'bg-white text-red-600' : 'bg-red-500 text-white hover:bg-red-600'
                             }`}
@@ -3405,6 +3776,7 @@
                 <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-500 flex-wrap">
                   <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-red-500"></span>行程（點一下看詳情）</span>
                   <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-amber-300"></span>英國 bank holiday</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-2 rounded-sm bg-sky-500"></span>{SHIFT_PERSON} 上班</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>不回家吃</span>
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
                 </div>
@@ -3542,6 +3914,17 @@
                           </div>
                         </div>
                       )}
+                      {selectedDayInfo.shift && (() => {
+                        const t = getShiftType(selectedDayInfo.shift.type);
+                        const p = getRoommateObj(SHIFT_PERSON);
+                        return (
+                          <div className={`flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold ${t.soft}`}>
+                            <span className="text-base leading-none">{t.emoji}</span>
+                            <span>{p.emoji} {SHIFT_PERSON} {t.id === 'off' ? '休息' : `上班：${t.name}`}{shiftTimeText(selectedDayInfo.shift) ? ` ${shiftTimeText(selectedDayInfo.shift)}` : ''}</span>
+                            <span className="ml-auto text-[10px] font-normal opacity-70 shrink-0">更表</span>
+                          </div>
+                        );
+                      })()}
                       {selectedDayInfo.events.map(ev => {
                         const people = (ev.people || []).map(getRoommateObj);
                         const isMultiDay = ev.endDate && ev.endDate !== ev.startDate;
@@ -3743,6 +4126,18 @@
                       </div>
                     </div>
                   )}
+
+                  {entryNoticeData.todayShift && (() => {
+                    const t = getShiftType(entryNoticeData.todayShift.type);
+                    return (
+                      <div>
+                        <div className="text-xs font-bold text-slate-500 mb-2">💼 今天上班</div>
+                        <div className={`p-3 rounded-2xl border text-xs font-bold ${t.soft}`}>
+                          {t.emoji} {getRoommateObj(SHIFT_PERSON).emoji} {SHIFT_PERSON}：{t.name}{shiftTimeText(entryNoticeData.todayShift) ? ` ${shiftTimeText(entryNoticeData.todayShift)}` : ''}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {entryNoticeData.holidays.length > 0 && (
                     <div>
@@ -4147,28 +4542,91 @@
             </div>
           )}
 
-          {/* Modal: 計算機 (可拖曳右下角縮放) */}
-          {showCalculatorModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div
-                className="bg-white rounded-3xl p-4 shadow-2xl border-2 border-red-100 flex flex-col"
-                style={{ width: '300px', height: '440px', minWidth: '260px', minHeight: '380px', maxWidth: '90vw', maxHeight: '90vh', resize: 'both', overflow: 'auto' }}
+          {/* 排班模式：班別按鈕固定在畫面底部，捲動看截圖或日曆時也點得到 */}
+          {shiftMode && activeTab === 'analytics' && (
+            <div className="fixed inset-x-0 bottom-0 z-[45] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+              <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur rounded-2xl shadow-2xl border-2 border-sky-300 p-2">
+                <div className="flex items-center justify-between mb-1.5 px-1">
+                  <span className="text-[11px] font-bold text-sky-900">💼 排班中：選班別，再點日期</span>
+                  <button type="button" onClick={toggleShiftMode} className="text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 shadow">✓ 完成</button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                        {SHIFT_TYPES.map(t => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setShiftBrush(t.id)}
+                            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition ${shiftBrush === t.id ? `${t.chip} border-transparent scale-105 shadow` : 'bg-white border-slate-200 text-slate-600 hover:border-sky-300'}`}
+                          >
+                            {t.emoji} {t.name}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => setShiftBrush('erase')}
+                          className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition ${shiftBrush === 'erase' ? 'bg-red-600 border-red-600 text-white shadow' : 'bg-white border-slate-200 text-slate-600 hover:border-red-300'}`}
+                        >
+                          🧽 清除
+                        </button>
+                      </div>
+              </div>
+            </div>
+          )}
+
+          {/* 浮動計算機：不擋住畫面，可拖動、可縮成小圓鈕 */}
+          {showCalculatorModal && calcMinimized && (
+            <div className="fixed z-[55] right-4 bottom-4 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCalcMinimized(false)}
+                className="flex items-center gap-2 pl-3 pr-4 h-12 rounded-full bg-slate-800 text-white shadow-2xl border-2 border-white/80 hover:bg-slate-700 transition max-w-[60vw]"
+                aria-label="打開計算機"
               >
-                <div className="flex justify-between items-center mb-2 shrink-0">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-                    <i className="fa-solid fa-calculator text-red-500"></i>
-                    計算機
-                  </h3>
-                  <button onClick={() => setShowCalculatorModal(false)} className="text-slate-400 hover:text-slate-600">
-                    <i className="fa-solid fa-xmark text-lg"></i>
+                <i className="fa-solid fa-calculator text-amber-300"></i>
+                <span className="font-bold text-sm truncate">{calcDisplay}</span>
+              </button>
+              <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" className="w-7 h-7 rounded-full bg-white text-slate-500 hover:text-red-600 shadow border border-slate-200 text-xs">
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          )}
+          {showCalculatorModal && !calcMinimized && (
+            <div
+              ref={calcPanelRef}
+              className="fixed z-[55] w-[264px] max-w-[calc(100vw-16px)] bg-white rounded-3xl p-3 shadow-2xl border-2 border-red-200 flex flex-col"
+              style={calcPos ? { left: calcPos.x, top: calcPos.y } : { right: 12, bottom: 12 }}
+              role="dialog"
+              aria-label="計算機"
+            >
+              <div
+                className="flex justify-between items-center mb-2 shrink-0 cursor-move select-none touch-none"
+                onPointerDown={onCalcDragStart}
+                onPointerMove={onCalcDragMove}
+                onPointerUp={onCalcDragEnd}
+                onPointerCancel={onCalcDragEnd}
+                title="按住這裡可以拖動"
+              >
+                <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
+                  <i className="fa-solid fa-grip-vertical text-slate-300"></i>
+                  <i className="fa-solid fa-calculator text-red-500"></i>
+                  計算機
+                </h3>
+                <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
+                  <button type="button" onClick={() => setCalcMinimized(true)} aria-label="縮小計算機" title="縮小" className="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                    <i className="fa-solid fa-window-minimize text-sm"></i>
+                  </button>
+                  <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" title="關閉" className="w-8 h-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                    <i className="fa-solid fa-xmark text-base"></i>
                   </button>
                 </div>
+              </div>
 
-                <div className="bg-slate-800 text-white rounded-2xl px-4 py-4 mb-3 text-right text-3xl font-bold overflow-x-auto shrink-0">
-                  {calcDisplay}
-                </div>
+              <div className="bg-slate-800 text-white rounded-2xl px-3 py-2.5 mb-2 shrink-0">
+                <div className="text-[10px] text-slate-400 text-right h-3.5 leading-3.5">{calcPrev !== null && calcOperator ? `${calcPrev} ${calcOperator}` : ''}</div>
+                <div className="text-right text-2xl font-bold overflow-x-auto whitespace-nowrap">{calcDisplay}</div>
+              </div>
 
-                <div className="grid grid-cols-4 gap-2 flex-1">
+                <div className="grid grid-cols-4 gap-1.5 auto-rows-[2.6rem]">
                   <button onClick={calcClear} className="rounded-2xl font-bold text-base bg-slate-200 text-slate-700 hover:bg-slate-300 transition">C</button>
                   <button onClick={calcToggleSign} className="rounded-2xl font-bold text-base bg-slate-200 text-slate-700 hover:bg-slate-300 transition">+/-</button>
                   <button onClick={calcPercent} className="rounded-2xl font-bold text-base bg-slate-200 text-slate-700 hover:bg-slate-300 transition">%</button>
@@ -4194,12 +4652,16 @@
                   <button onClick={calcEquals} className="rounded-2xl font-bold text-lg bg-red-500 text-white hover:bg-red-600 transition">=</button>
                 </div>
 
-                <button onClick={calcBackspace} className="mt-2 text-xs text-slate-400 hover:text-slate-600 font-bold flex items-center justify-center gap-1 shrink-0">
+              <div className="flex items-center gap-2 mt-2 shrink-0">
+                <button type="button" onClick={calcBackspace} className="flex-1 text-xs text-slate-500 hover:text-slate-700 font-bold flex items-center justify-center gap-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition">
                   <i className="fa-solid fa-delete-left"></i>
-                  倒退一位
+                  倒退
                 </button>
-
-                <p className="text-[10px] text-slate-300 text-center mt-1 shrink-0">拖曳視窗右下角可以放大/縮小</p>
+                {calcFillTarget && (
+                  <button type="button" onClick={fillAmountFromCalc} className="flex-[2] text-xs text-white font-bold py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 shadow transition">
+                    填入{calcFillTarget === 'expense' ? '採購' : '帳單'}金額
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -4213,11 +4675,14 @@
                   <h3 className="text-lg font-bold mt-0.5">🎄 小帳本有新功能！</h3>
                 </div>
                 <div className="p-5 space-y-2.5 overflow-y-auto">
-                  {WHATS_NEW_ITEMS.map(item => (
-                    <div key={item.title} className="flex gap-3 p-3 rounded-2xl bg-red-50/50 border border-red-100">
+                  {WHATS_NEW_ITEMS.map((item, idx) => (
+                    <div key={item.title} className={`flex gap-3 p-3 rounded-2xl border ${idx < WHATS_NEW_NEW_COUNT ? 'bg-amber-50 border-amber-200' : 'bg-red-50/50 border-red-100'}`}>
                       <span className="text-xl leading-none shrink-0 mt-0.5">{item.emoji}</span>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-slate-800">{item.title}</div>
+                        <div className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                          {item.title}
+                          {idx < WHATS_NEW_NEW_COUNT && <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-red-600 text-white">NEW</span>}
+                        </div>
                         <div className="text-xs text-slate-600 mt-0.5 leading-relaxed">{item.text}</div>
                       </div>
                     </div>
