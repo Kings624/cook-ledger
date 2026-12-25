@@ -944,6 +944,8 @@
       const [eventForm, setEventForm] = useState(null);
       const [eventDetail, setEventDetail] = useState(null);
       const [initialLoadDone, setInitialLoadDone] = useState(false);
+      // 真的收到過雲端資料才是 true（initialLoadDone 在載入失敗時也會是 true）
+      const [cloudDataReady, setCloudDataReady] = useState(false);
       const [showEntryNotice, setShowEntryNotice] = useState(false);
       const entryNoticeCheckedRef = React.useRef(false);
 
@@ -991,6 +993,7 @@
 
             if (data && data.data) {
               applyIncomingData(data.data);
+              setCloudDataReady(true);
               setSyncStatus('online');
             } else if (error && error.code === 'PGRST116') {
               // 代表該 row 尚未建立，建立預設 row
@@ -1013,6 +1016,7 @@
           .on('postgres_changes', { event: '*', schema: 'public', table: 'cook_ledger' }, (payload) => {
             if (payload.new && payload.new.data) {
               applyIncomingData(payload.new.data);
+              setCloudDataReady(true);
               setSyncStatus('online');
             }
           })
@@ -1959,16 +1963,18 @@
       // ===== 登入時檢查是否有未結算款項 =====
 
       useEffect(() => {
-        if (!currentUser || syncStatus !== 'online') return;
+        // syncStatus 可能在資料到之前就變成 online，所以要等 cloudDataReady；新功能公告或導覽開著時也先不跳
+        if (!currentUser || !cloudDataReady || syncStatus !== 'online' || showWhatsNew || tourStep !== null) return;
 
         const items = [];
+        // 只有真的跳出提醒才記成「提醒過」；沒有欠款時不記，之後出現欠款才提醒得到
         const now = new Date();
 
         weeksList.forEach(week => {
           if (week.endDate <= UNSETTLED_HISTORY_CUTOFF) return; // 歷史週已結清，不再檢查
           if (now < getWeekSettlementDeadline(week)) return; // 還沒到週日晚上 11:50，先不提醒
 
-          const debounceKey = `ROOM204_WEEK_NOTIFIED_${currentUser}_${week.key}`;
+          const debounceKey = `ROOM204_WEEK_NOTIFIED_V2_${currentUser}_${week.key}`;
           if (localStorage.getItem(debounceKey)) return; // 這週已經提醒過，不用每天推
 
           const start = new Date(week.startDate);
@@ -1982,8 +1988,8 @@
             return d >= start && d <= end;
           });
 
-          localStorage.setItem(debounceKey, '1');
           if (weekExpenses.length === 0) return;
+          const countBefore = items.length;
 
           const weekPays = (settlements[week.key] && settlements[week.key].payments) || [];
           const pairs = buildSettlementPairs(weekExpenses, weekPays, roommates);
@@ -1997,16 +2003,17 @@
               items.push({ kind: 'week', kindLabel: '週採購', periodLabel: week.label, periodKey: week.key, pair, role: 'receiver', amount: pair.pendingTotal });
             }
           });
+          if (items.length > countBefore) localStorage.setItem(debounceKey, '1');
         });
 
         monthsList.forEach(month => {
-          const debounceKey = `ROOM204_MONTH_NOTIFIED_${currentUser}_${month.key}`;
+          const debounceKey = `ROOM204_MONTH_NOTIFIED_V2_${currentUser}_${month.key}`;
           if (localStorage.getItem(debounceKey)) return; // 這個月已經提醒過，不用每天推
 
           const monthBills = bills.filter(b => b.month === month.key);
 
-          localStorage.setItem(debounceKey, '1');
           if (monthBills.length === 0) return;
+          const countBefore = items.length;
 
           const monthPays = (billSettlements[month.key] && billSettlements[month.key].payments) || [];
           const pairs = buildSettlementPairs(monthBills, monthPays, roommates);
@@ -2019,13 +2026,14 @@
               items.push({ kind: 'month', kindLabel: '月帳單', periodLabel: month.label, periodKey: month.key, pair, role: 'receiver', amount: pair.pendingTotal });
             }
           });
+          if (items.length > countBefore) localStorage.setItem(debounceKey, '1');
         });
 
         if (items.length > 0) {
           setUnsettledItems(items);
           setShowUnsettledModal(true);
         }
-      }, [currentUser, syncStatus, expenses, settlements, bills, billSettlements, roommates, weeksList, monthsList]);
+      }, [currentUser, cloudDataReady, syncStatus, showWhatsNew, tourStep, expenses, settlements, bills, billSettlements, roommates, weeksList, monthsList]);
 
       // ===== 每月 1 號房租提醒 (只是提醒，不涉及登記/追蹤) =====
 
@@ -4193,7 +4201,8 @@
           )}
 
           {/* Modal: 一打開的提醒 */}
-          {showEntryNotice && entryNoticeHasContent && (
+          {/* 有未結算提醒時先看那個，關掉後才輪到今日提醒 */}
+          {showEntryNotice && entryNoticeHasContent && !showUnsettledModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
                 <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white">
