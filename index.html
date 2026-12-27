@@ -6,6 +6,15 @@
   <title>204室小帳本</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // brand / accent / trim / page 的實際顏色在下面 <style> 的 CSS 變數，會跟著佈景換
+    (function () {
+      var v = function (n) { return 'rgb(var(--' + n + ') / <alpha-value>)'; };
+      var brand = {};
+      [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].forEach(function (k) { brand[k] = v('brand-' + k); });
+      if (window.tailwind) window.tailwind.config = { theme: { extend: { colors: { brand: brand, accent: { 600: v('accent-600'), 700: v('accent-700') }, trim: { 500: v('trim') }, page: v('page') } } } };
+    })();
+  </script>
   <!-- React & ReactDOM -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
@@ -22,7 +31,13 @@
     .cute-card { border-radius: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
     .cute-card:hover { transform: translateY(-2px); }
 
-    /* 🎄 聖誕限定裝飾 (之後想拿掉：刪掉這段 CSS、body 的 festive-bg class、body 裡 festive- 開頭的 div 和撒花 script 就好，不影響任何功能) */
+    /* ===== 佈景 =====
+       顏色全部走 CSS 變數：brand＝主色、accent＝漸變按鈕的尾色、trim＝分頁底線、page＝直接寫在背景上的字。
+       有意義的紅／綠（刪除、欠款、已付）不跟佈景變。佈景清單、日期和掛飾在 body 開頭的 script */
+    :root { --brand-50: 254 242 242; --brand-100: 254 226 226; --brand-200: 254 202 202; --brand-300: 252 165 165; --brand-400: 248 113 113; --brand-500: 239 68 68; --brand-600: 220 38 38; --brand-700: 185 28 28; --brand-800: 153 27 27; --brand-900: 127 29 29; --accent-600: 5 150 105; --accent-700: 4 120 87; --trim: 16 185 129; --page: 255 255 255; }
+    :root[data-theme="newyear"] { --brand-50: 255 246 240; --brand-100: 253 230 218; --brand-200: 248 203 182; --brand-300: 238 159 128; --brand-400: 221 106 76; --brand-500: 201 58 38; --brand-600: 171 31 23; --brand-700: 140 21 18; --brand-800: 111 17 15; --brand-900: 86 13 12; --accent-600: 165 100 12; --accent-700: 138 82 9; --trim: 217 154 43; --page: 255 243 214; }
+    :root[data-theme="spring"] { --brand-50: 240 250 250; --brand-100: 220 242 243; --brand-200: 185 228 230; --brand-300: 133 206 209; --brand-400: 79 176 181; --brand-500: 35 125 131; --brand-600: 29 118 124; --brand-700: 24 95 101; --brand-800: 22 77 82; --brand-900: 18 63 67; --accent-600: 47 127 92; --accent-700: 39 105 76; --trim: 239 143 174; --page: 18 63 67; }
+
     .festive-bg {
       background-color: #b91c1c;
       background-image:
@@ -31,107 +46,97 @@
       background-size: 22px 22px, 100% 100%;
       background-attachment: fixed;
     }
-    .festive-confetti {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 60;
+    [data-theme="newyear"] .festive-bg {
+      background-color: #94140f;
+      background-image:
+        linear-gradient(180deg, rgba(60, 5, 5, 0) 35%, rgba(60, 5, 5, 0.62) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cg fill='%2394140f' stroke='%23e8b445' stroke-opacity='.34' stroke-width='1'%3E%3Ccircle cx='0' cy='12' r='23'/%3E%3Ccircle cx='0' cy='12' r='15.5'/%3E%3Ccircle cx='0' cy='12' r='8'/%3E%3C/g%3E%3Cg fill='%2394140f' stroke='%23e8b445' stroke-opacity='.34' stroke-width='1'%3E%3Ccircle cx='48' cy='12' r='23'/%3E%3Ccircle cx='48' cy='12' r='15.5'/%3E%3Ccircle cx='48' cy='12' r='8'/%3E%3C/g%3E%3Cg fill='%2394140f' stroke='%23e8b445' stroke-opacity='.34' stroke-width='1'%3E%3Ccircle cx='24' cy='24' r='23'/%3E%3Ccircle cx='24' cy='24' r='15.5'/%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3C/g%3E%3Cg fill='%2394140f' stroke='%23e8b445' stroke-opacity='.34' stroke-width='1'%3E%3Ccircle cx='0' cy='36' r='23'/%3E%3Ccircle cx='0' cy='36' r='15.5'/%3E%3Ccircle cx='0' cy='36' r='8'/%3E%3C/g%3E%3Cg fill='%2394140f' stroke='%23e8b445' stroke-opacity='.34' stroke-width='1'%3E%3Ccircle cx='48' cy='36' r='23'/%3E%3Ccircle cx='48' cy='36' r='15.5'/%3E%3Ccircle cx='48' cy='36' r='8'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 100% 100%, 48px 24px;
     }
-    .festive-confetti span {
-      position: absolute;
-      top: -24px;
-      display: block;
-      animation: festive-confetti-fall cubic-bezier(.25, .6, .45, 1) forwards;
+    [data-theme="spring"] .festive-bg {
+      background-color: #85ced1;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg transform='translate%2832 36%29 scale%281.25%29' fill='%23fff' fill-opacity='0.34'%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%280%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%2872%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28144%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28216%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Cg transform='translate%28108 92%29 scale%281.7%29' fill='%23fff' fill-opacity='0.28'%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%280%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%2872%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28144%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28216%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Cg transform='translate%28112 22%29 scale%280.7%29' fill='%23fff' fill-opacity='0.4'%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%280%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%2872%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28144%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28216%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28288%29'/%3E%3C/g%3E%3Cg transform='translate%2840 118%29 scale%280.85%29' fill='%23fff' fill-opacity='0.36'%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%280%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%2872%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28144%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28216%29'/%3E%3Cellipse cx='0' cy='-7' rx='4.6' ry='6.6' transform='rotate%28288%29'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(170deg, #85ced1 0%, #b4e2e1 38%, #eef8f4 68%, #fde3ea 100%);
+      background-size: 150px 150px, 100% 100%;
     }
+    [data-theme="newyear"] .theme-hero { background-image: linear-gradient(120deg, #ffffff 45%, #fff0cf 100%); }
+    [data-theme="spring"] .theme-hero { background-image: linear-gradient(120deg, #ffffff 40%, #dcf2f3 75%, #fde8ee 100%); }
+
+    .festive-candy-strip {
+      height: 12px;
+      background: repeating-linear-gradient(135deg, #dc2626 0 16px, #ffffff 16px 32px, #15803d 32px 48px, #ffffff 48px 64px);
+    }
+    [data-theme="newyear"] .festive-candy-strip { height: 8px; background: linear-gradient(90deg, #b8791a, #ffe39a 25%, #d99a2b 50%, #ffe39a 75%, #b8791a); }
+    [data-theme="spring"] .festive-candy-strip { height: 8px; background: repeating-linear-gradient(90deg, #ffffff 0 24px, #f4a9c0 24px 48px, #ffffff 48px 72px, #ffe08a 72px 96px); }
+
+    .festive-garland { display: flex; padding: 0 4px; overflow: hidden; }
+    .festive-garland > span { position: relative; flex: 1; }
+    /* 聖誕燈串 */
+    .g-bulb { height: 30px; }
+    .g-bulb::before {
+      content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 20px;
+      border-bottom: 2px solid #0f3d22; border-radius: 0 0 50% 50%;
+    }
+    .g-bulb::after {
+      content: ''; position: absolute; left: 50%; top: 8px; width: 9px; height: 14px; margin-left: -4.5px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      background: var(--bulb); box-shadow: 0 0 10px 3px var(--bulb);
+      animation: festive-twinkle var(--dur, 1.4s) ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    /* 新年燈籠、春日花串 */
+    .g-lantern { height: 66px; }
+    .g-bloom { height: 40px; }
+    .g-lantern svg, .g-bloom svg {
+      position: absolute; left: 50%; top: 0; transform-origin: top center;
+      animation: festive-swing 3.2s ease-in-out var(--delay, 0s) infinite alternate;
+    }
+    .g-lantern svg { width: 40px; margin-left: -20px; filter: drop-shadow(0 3px 7px rgba(255, 190, 80, 0.45)); }
+    .g-bloom svg { width: 28px; margin-left: -14px; }
+    .g-bloom::before {
+      content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 18px;
+      border-bottom: 2px solid #4b9a72; border-radius: 0 0 50% 50%;
+    }
+    @keyframes festive-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+    @media (max-width: 640px) {
+      .festive-garland .g-bulb:nth-child(n+13), .festive-garland .g-bloom:nth-child(n+10), .festive-garland .g-lantern:nth-child(n+9) { display: none; }
+    }
+
+    /* z-index -1 讓燈光畫在 body 背景之上、所有內容之下 */
+    .festive-bokeh, .festive-snow, .festive-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .festive-bokeh { z-index: -1; }
+    .festive-snow { z-index: 40; }
+    .festive-confetti { z-index: 60; }
+    .festive-bokeh > * { position: absolute; border-radius: 50%; animation: festive-twinkle ease-in-out infinite alternate; }
+    @keyframes festive-twinkle { from { opacity: 1; } to { opacity: 0.2; } }
+
+    .festive-snow span { position: absolute; top: -8vh; opacity: 0.75; animation: festive-snow-fall linear infinite; }
+    @keyframes festive-snow-fall {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.75; }
+      90% { opacity: 0.75; }
+      100% { transform: translateY(115vh) translateX(var(--drift, 20px)) rotate(var(--spin, 0deg)); opacity: 0; }
+    }
+    .festive-confetti span { position: absolute; top: -24px; display: block; animation: festive-confetti-fall cubic-bezier(.25, .6, .45, 1) forwards; }
     @keyframes festive-confetti-fall {
       0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
       80% { opacity: 1; }
       100% { transform: translate(var(--dx, 0px), 105vh) rotate(var(--rot, 360deg)); opacity: 0; }
     }
-    .festive-garland {
-      display: flex;
-      height: 30px;
-      padding: 0 4px;
-      overflow: hidden;
-    }
-    .festive-garland span {
-      position: relative;
-      flex: 1;
-    }
-    .festive-garland span::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: -12px;
-      height: 20px;
-      border-bottom: 2px solid #0f3d22;
-      border-radius: 0 0 50% 50%;
-    }
-    .festive-garland span::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 8px;
-      width: 9px;
-      height: 14px;
-      margin-left: -4.5px;
-      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-      background: var(--bulb);
-      box-shadow: 0 0 10px 3px var(--bulb);
-      animation: festive-twinkle var(--dur, 1.4s) ease-in-out var(--delay, 0s) infinite alternate;
-    }
-    @media (max-width: 640px) {
-      .festive-garland span:nth-child(n+13) { display: none; }
-    }
-    /* z-index -1 讓燈光畫在 body 背景之上、所有內容之下 */
-    .festive-bokeh {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .festive-bokeh span {
-      position: absolute;
-      border-radius: 50%;
-      animation: festive-twinkle ease-in-out infinite alternate;
-    }
-    @keyframes festive-twinkle {
-      from { opacity: 1; }
-      to { opacity: 0.2; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .festive-garland span::after, .festive-bokeh span { animation: none; }
-    }
-    .festive-candy-strip {
-      height: 12px;
-      background: repeating-linear-gradient(135deg, #dc2626 0 16px, #ffffff 16px 32px, #15803d 32px 48px, #ffffff 48px 64px);
-    }
-    .festive-snow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 40;
-    }
-    .festive-snow span {
-      position: absolute;
-      top: -8vh;
-      opacity: 0.75;
-      animation: festive-snow-fall linear infinite;
-    }
-    @keyframes festive-snow-fall {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      10% { opacity: 0.75; }
-      90% { opacity: 0.75; }
-      100% { transform: translateY(115vh) translateX(var(--drift, 20px)); opacity: 0; }
-    }
+    /* 花瓣：春日的飄落和撒花共用 */
+    .petal { width: 12px; height: 12px; border-radius: 90% 10% 90% 40%; background: linear-gradient(135deg, #ffe3ec, #f08fae); }
+
     .festive-badge-pulse { animation: festive-badge-pulse 1.8s ease-in-out infinite; }
-    @keyframes festive-badge-pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+    @keyframes festive-badge-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    /* 從提醒跳過去時，閃一下目標 */
+    .jump-flash { animation: jump-flash 0.8s ease-in-out 3; }
+    @keyframes jump-flash { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--brand-500) / 0); } 50% { box-shadow: 0 0 0 5px rgb(var(--brand-500) / 0.65); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .g-bulb::after, .festive-garland svg, .festive-bokeh > *, .festive-badge-pulse { animation: none; }
+      .festive-snow { display: none; }
+      .jump-flash { animation: none; box-shadow: 0 0 0 4px rgb(var(--brand-500) / 0.65); }
     }
   </style>
 </head>
@@ -139,93 +144,147 @@
   <div class="festive-candy-strip"></div>
   <div class="festive-garland" id="festive-garland" aria-hidden="true"></div>
   <div class="festive-bokeh" id="festive-bokeh" aria-hidden="true"></div>
+  <div class="festive-snow" id="festive-snow" aria-hidden="true"></div>
   <script>
-    (function () {
-      var colors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8'];
-      var garland = document.getElementById('festive-garland');
-      for (var i = 0; i < 32; i++) {
-        var bulb = document.createElement('span');
-        bulb.style.setProperty('--bulb', colors[i % colors.length]);
-        bulb.style.setProperty('--dur', (1.1 + Math.random() * 0.8).toFixed(2) + 's');
-        bulb.style.setProperty('--delay', ((i % 2) * 0.7 + Math.random() * 0.3).toFixed(2) + 's');
-        garland.appendChild(bulb);
-      }
-      var bokeh = document.getElementById('festive-bokeh');
-      for (var j = 0; j < 26; j++) {
-        var light = document.createElement('span');
-        var size = 6 + Math.random() * 10;
-        var color = colors[j % colors.length];
-        light.style.width = size + 'px';
-        light.style.height = size + 'px';
-        light.style.left = (Math.random() * 100) + '%';
-        light.style.top = (Math.random() * 100) + '%';
-        light.style.background = color;
-        light.style.boxShadow = '0 0 ' + Math.round(size * 1.8) + 'px ' + Math.round(size * 0.6) + 'px ' + color;
-        light.style.animationDuration = (1.4 + Math.random() * 2).toFixed(2) + 's';
-        light.style.animationDelay = (Math.random() * 2).toFixed(2) + 's';
-        bokeh.appendChild(light);
-      }
-    })();
-  </script>
-  <script>
-    (function () {
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // ===== 佈景：畫面出來前就套好，避免先閃一下舊顏色 =====
+    // 加新佈景：themes 加一筆、autoId 加日期、<style> 加 [data-theme="..."] 的顏色
+    window.ROOM204_THEME = (function () {
+      var KEY = 'ROOM204_THEME_PREF';
+      var themes = {
+        christmas: {
+          name: '聖誕', note: '12 月 1 日 – 12 月 30 日', badge: '聖誕限定版 🎅', badgeIcon: 'fa-snowflake',
+          swatch: ['#c81e1e', '#ffffff', '#15803d'],
+          icons: { hero: '🎄', expenses: '🎁', dinner: '🦃', settle: '🎅', bills: '🔔', billForm: '🧦', event: '🎄', overview: '⭐' },
+          glow: ['#ef4444', '#facc15', '#22c55e', '#38bdf8'], fall: ['❄️', '🎁', '❄️', '⭐', '❄️'],
+          paper: ['#dc2626', '#16a34a', '#facc15', '#ffffff'], party: ['🎁', '⭐', '❄️', '🎄', '🔔']
+        },
+        newyear: {
+          name: '新年', note: '12 月 31 日 – 2 月 20 日（元宵）', badge: '2027 新年限定版 🐐', badgeIcon: 'fa-star',
+          swatch: ['#94140f', '#e8b445', '#fff0cf'],
+          icons: { hero: '🧧', expenses: '🍊', dinner: '🥟', settle: '🧧', bills: '🏮', billForm: '🐐', event: '🎆', overview: '✨' },
+          glow: ['#ffd36b', '#ffb03b', '#fff0c2'], fall: ['✨', '🧧', '✨', '🍊', '✨'],
+          paper: ['#ffd36b', '#e8b445', '#d62b1f', '#fff0c2'], party: ['🧧', '🎆', '🐐', '🍊', '🏮']
+        },
+        spring: {
+          name: '2027 春日', note: '2 月 21 日起，主色 Pantone Aqua Splash', badge: '2027 春日限定版 🌸', badgeIcon: 'fa-seedling',
+          swatch: ['#85ced1', '#f4a9c0', '#ffe08a'],
+          icons: { hero: '🌷', expenses: '🧺', dinner: '🥗', settle: '🦋', bills: '🐝', billForm: '🌱', event: '🌷', overview: '🌼' },
+          glow: ['#ffffff', '#fbd3df', '#fff1bf'], fall: null,
+          paper: ['#85ced1', '#ffffff', '#ffe08a', '#f4a9c0'], party: ['🌸', '🌷', '🦋', '🌼', '🍃']
+        }
+      };
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var pref = 'auto', current = null;
+      try { pref = localStorage.getItem(KEY) || 'auto'; } catch (e) {}
+      if (!themes[pref]) pref = 'auto';
 
-      function launch() {
-        var box = document.createElement('div');
-        box.className = 'festive-confetti';
+      function autoId() {
+        var d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+        if (md >= 1231 || md <= 220) return 'newyear';
+        return md >= 1201 ? 'christmas' : 'spring';
+      }
+      function el(tag, cls, css) {
+        var x = document.createElement(tag);
+        if (cls) x.className = cls;
+        for (var k in css || {}) { if (k.indexOf('--') === 0) x.style.setProperty(k, css[k]); else x.style[k] = css[k]; }
+        return x;
+      }
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+
+      var lantern = function (ch) {
+        return '<svg viewBox="0 0 40 66"><path d="M20 0v9" stroke="#e8b445" stroke-width="1.6"/><rect x="13" y="8" width="14" height="4" rx="1.5" fill="#e8b445"/>'
+          + '<ellipse cx="20" cy="27" rx="18" ry="16" fill="#e02c1f"/><path d="M20 11c-14 6-14 26 0 32M20 11c14 6 14 26 0 32" fill="none" stroke="#a81510" stroke-width="1.1"/>'
+          + '<text x="20" y="32.5" text-anchor="middle" font-size="15" font-weight="700" fill="#ffe39a" font-family="\'Noto Sans TC\',sans-serif">' + ch + '</text>'
+          + '<rect x="13" y="42" width="14" height="4" rx="1.5" fill="#e8b445"/><path d="M16 46v12M20 46v16M24 46v12" stroke="#ffd36b" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      };
+      var bloom = function (c, mid) {
+        var p = '';
+        for (var a = 0; a < 360; a += 72) p += '<ellipse cx="16" cy="17" rx="5.4" ry="7.4" transform="rotate(' + a + ' 16 24)" fill="' + c + '"/>';
+        return '<svg viewBox="0 0 32 38"><path d="M16 4v10" stroke="#4b9a72" stroke-width="1.8"/><path d="M16 8c4-4 8-4 10-2-2 4-6 5-10 2z" fill="#6bb58c"/>' + p + '<circle cx="16" cy="24" r="4" fill="' + mid + '"/></svg>';
+      };
+      var burst = function (c) {
+        var l = '';
+        for (var a = 0; a < 360; a += 24) l += '<path d="M50 ' + (a % 48 ? 26 : 34) + 'V' + (a % 48 ? 12 : 4) + '" transform="rotate(' + a + ' 50 50)"/><circle cx="50" cy="' + (a % 48 ? 7 : 0.5) + '" r="1.6" fill="' + c + '" stroke="none" transform="rotate(' + a + ' 50 50)"/>';
+        return '<svg viewBox="-3 -3 106 106" width="100%" height="100%" fill="none" stroke="' + c + '" stroke-width="1.8" stroke-linecap="round">' + l + '</svg>';
+      };
+
+      function decorate(id) {
+        var t = themes[id], i, x, c;
+        var garland = document.getElementById('festive-garland'), bokeh = document.getElementById('festive-bokeh'), snow = document.getElementById('festive-snow');
+        garland.innerHTML = bokeh.innerHTML = snow.innerHTML = '';
+        var kinds = { christmas: ['g-bulb', 32], newyear: ['g-lantern', 16], spring: ['g-bloom', 26] }[id];
+        var words = '新年快樂萬事如意', flowers = ['#f4a9c0', '#ffffff', '#ffe08a'];
+        for (i = 0; i < kinds[1]; i++) {
+          x = el('span', kinds[0], { '--delay': -rnd(0, 3).toFixed(2) + 's' });
+          if (id === 'christmas') { x.style.setProperty('--bulb', t.glow[i % 4]); x.style.setProperty('--dur', rnd(1.1, 1.9).toFixed(2) + 's'); }
+          else x.innerHTML = id === 'newyear' ? lantern(words[i % 8]) : bloom(flowers[i % 3], i % 3 === 2 ? '#ffffff' : '#f6c244');
+          garland.appendChild(x);
+        }
+        for (i = 0; i < 26; i++) {
+          var size = rnd(6, 16); c = t.glow[i % t.glow.length];
+          bokeh.appendChild(el('span', '', { width: size + 'px', height: size + 'px', left: rnd(0, 100) + '%', top: rnd(0, 100) + '%', background: c,
+            boxShadow: '0 0 ' + Math.round(size * 1.8) + 'px ' + Math.round(size * 0.6) + 'px ' + c, animationDuration: rnd(1.4, 3.4).toFixed(2) + 's', animationDelay: rnd(0, 2).toFixed(2) + 's' }));
+        }
+        if (id === 'newyear') [[3, 22, 150], [84, 14, 190], [88, 62, 130], [5, 68, 170]].forEach(function (b, n) {
+          x = el('div', '', { left: b[0] + '%', top: b[1] + '%', width: b[2] + 'px', height: b[2] + 'px', animationDuration: (2.2 + n * 0.5) + 's' });
+          x.innerHTML = burst(n % 2 ? '#ffb03b' : '#ffd36b'); bokeh.appendChild(x);
+        });
+        for (i = 0; i < 10; i++) {
+          x = el('span', t.fall ? '' : 'petal', { left: (4 + i * 9.6) + '%', animationDuration: rnd(9, 14).toFixed(1) + 's', animationDelay: -rnd(0, 12).toFixed(1) + 's', '--drift': rnd(-30, 30).toFixed(0) + 'px' });
+          if (t.fall) { x.textContent = t.fall[i % t.fall.length]; x.style.fontSize = rnd(0.8, 1.25).toFixed(2) + 'rem'; }
+          else x.style.setProperty('--spin', rnd(200, 700).toFixed(0) + 'deg');
+          snow.appendChild(x);
+        }
+      }
+
+      function party() {
+        if (calm) return;
+        var t = themes[current], box = el('div', 'festive-confetti');
         box.setAttribute('aria-hidden', 'true');
-        var colors = ['#dc2626', '#16a34a', '#facc15', '#ffffff', '#ef4444', '#15803d'];
-        var emojis = ['🎁', '⭐', '❄️', '🎄', '🔔'];
         for (var i = 0; i < 90; i++) {
-          var p = document.createElement('span');
-          if (i % 6 === 0) {
-            p.textContent = emojis[(i / 6) % emojis.length];
-            p.style.fontSize = (16 + Math.random() * 12) + 'px';
-          } else {
-            p.style.background = colors[i % colors.length];
-            p.style.width = (7 + Math.random() * 6) + 'px';
-            p.style.height = (11 + Math.random() * 8) + 'px';
-            if (Math.random() < 0.3) p.style.borderRadius = '50%';
-          }
-          p.style.left = (Math.random() * 100) + 'vw';
-          p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
-          p.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
-          p.style.animationDuration = (2.6 + Math.random() * 1.8) + 's';
-          p.style.animationDelay = (Math.random() * 0.8) + 's';
+          var p = el('span', '', { left: rnd(0, 100) + 'vw', '--dx': rnd(-80, 80) + 'px', '--rot': rnd(-450, 450) + 'deg', animationDuration: rnd(2.6, 4.4) + 's', animationDelay: rnd(0, 0.8) + 's' });
+          if (i % 6 === 0) { p.textContent = t.party[(i / 6) % t.party.length]; p.style.fontSize = rnd(16, 28) + 'px'; }
+          else if (current === 'spring' && i % 3) p.className = 'petal';
+          else { p.style.background = t.paper[i % t.paper.length]; p.style.width = rnd(7, 13) + 'px'; p.style.height = rnd(11, 19) + 'px'; if (Math.random() < 0.3) p.style.borderRadius = '50%'; }
           box.appendChild(p);
         }
         document.body.appendChild(box);
         setTimeout(function () { box.remove(); }, 5600);
       }
 
-      // 等 React 畫面真的出現才撒花，否則會在編譯 JSX 的空白頁上就播完
-      function waitForApp() {
-        var root = document.getElementById('root');
-        if (!root) return;
-        if (root.firstChild) { launch(); return; }
-        var obs = new MutationObserver(function () {
-          if (root.firstChild) { obs.disconnect(); setTimeout(launch, 150); }
-        });
-        obs.observe(root, { childList: true });
+      function apply() {
+        var id = pref === 'auto' ? autoId() : pref;
+        if (id === current) return false;
+        current = id;
+        document.documentElement.setAttribute('data-theme', id);
+        decorate(id);
+        return true;
       }
+      function notify() { window.dispatchEvent(new Event('room204-theme')); }
+      apply();
+      // 頁面一直開著跨過換季那天，回到頁面時補換
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && apply()) notify(); });
 
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', waitForApp);
-      else waitForApp();
+      // 等 React 畫面真的出現才撒花，否則會在編譯 JSX 的空白頁上就播完
+      document.addEventListener('DOMContentLoaded', function () {
+        var root = document.getElementById('root');
+        if (root.firstChild) { party(); return; }
+        var obs = new MutationObserver(function () { if (root.firstChild) { obs.disconnect(); setTimeout(party, 150); } });
+        obs.observe(root, { childList: true });
+      });
+
+      return {
+        themes: themes, autoId: autoId,
+        get: function () { return { pref: pref, id: current }; },
+        set: function (next) {
+          pref = themes[next] ? next : 'auto';
+          try { localStorage.setItem(KEY, pref); } catch (e) {}
+          if (apply()) party();
+          notify();
+        }
+      };
     })();
   </script>
-  <div class="festive-snow" aria-hidden="true">
-    <span style="left:4%; font-size:1.1rem; animation-duration:11s; animation-delay:0s; --drift:30px;">❄️</span>
-    <span style="left:12%; font-size:0.8rem; animation-duration:9s; animation-delay:1.5s; --drift:-20px;">🎁</span>
-    <span style="left:21%; font-size:1.3rem; animation-duration:14s; animation-delay:3s; --drift:15px;">❄️</span>
-    <span style="left:33%; font-size:0.9rem; animation-duration:10s; animation-delay:0.5s; --drift:-25px;">⭐</span>
-    <span style="left:45%; font-size:1.1rem; animation-duration:13s; animation-delay:4s; --drift:20px;">❄️</span>
-    <span style="left:58%; font-size:0.85rem; animation-duration:9.5s; animation-delay:2s; --drift:-15px;">❄️</span>
-    <span style="left:67%; font-size:1.2rem; animation-duration:12s; animation-delay:5s; --drift:25px;">🎁</span>
-    <span style="left:76%; font-size:0.9rem; animation-duration:10.5s; animation-delay:1s; --drift:-20px;">❄️</span>
-    <span style="left:85%; font-size:1.1rem; animation-duration:13.5s; animation-delay:3.5s; --drift:15px;">⭐</span>
-    <span style="left:93%; font-size:0.8rem; animation-duration:11.5s; animation-delay:2.5s; --drift:-10px;">❄️</span>
-  </div>
   <div id="root"></div>
 
   <script type="text/babel">
@@ -296,12 +355,15 @@
     ];
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
-    const WHATS_NEW_VERSION = '2026-12-24';
+    const WHATS_NEW_VERSION = '2026-12-27';
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
     const WHATS_NEW_NEW_COUNT = 3;
     const WHATS_NEW_ITEMS = [
-      { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；可以上傳公司更表截圖對著點。日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
+      { emoji: '🎨', title: '會換季的佈景', text: '12 月 31 日自動換成新年佈景，2 月 21 日換成 2027 春日佈景（主色是 Pantone 2027 年度色 Aqua Splash）。想先看，按頂部的「佈景」。' },
+      { emoji: '👉', title: '提醒可以直接點進去', text: '提醒視窗的每一項都可以點，會跳到要處理的那一格並閃一下。其他提醒先收在左下角，按「還有其他提醒」再看。' },
+      { emoji: '📊', title: '每月採購', text: '「日曆和數據」頁改成一個月一行，直接看每個月花了多少；點月份看類別。上傳相片的功能已經拿掉。' },
+      { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
       { emoji: '🧮', title: '浮動計算機', text: '計算機不再擋住畫面：可以拖到旁邊、縮成小圓鈕，邊看明細邊算；算好按「填入金額」直接帶進採購或帳單。' },
       { emoji: '➕', title: '金額自動加總', text: '填採購或帳單金額時，多筆金額用空格隔開（例如 65 63 57），或按旁邊的紅色 ＋ 鍵，下面會即時顯示總數，存檔時用總數。' },
       { emoji: '📅', title: '共用日曆', text: '在「日曆和數據」頁。行程可以加 emoji、時間、備註，設定每週／每月重複，點一下看詳情；不回家吃、轉帳日期和英國 bank holidays 會自動顯示。' },
@@ -310,28 +372,33 @@
       { emoji: '⏰', title: '漏登記提醒', text: '每月 25 號起提醒還沒登記的固定帳單；某個月沒有這張帳單，負責人按「本月不用」。' },
       { emoji: '🎅', title: '結算對得上了', text: '每人卡片顯示已轉帳／已收款，跟轉帳清單一致。' },
       { emoji: '🧾', title: '其他帳單可補登多筆', text: '同一個月可以登記幾筆一樣的帳單，例如追收前幾個月的網絡費。' },
-      { emoji: '📊', title: '本月開支總覽', text: '在「日曆和數據」頁：分類佔比、各人實付／應付、消費最多的商店，即時更新。' },
+      { emoji: '📈', title: '本月開支總覽', text: '在「日曆和數據」頁：分類佔比、各人實付／應付、消費最多的商店，即時更新。' },
       { emoji: '🛒', title: '更多超市和分類', text: '超市新增華南行、龍鳳行、Amazon；分類新增家電電子、家居雜貨、文具辦公、節慶用品、水電暖氣、交通出行。' },
       { emoji: '🎄', title: '聖誕限定版', text: '聖誕紅背景、會閃的聖誕燈、打開時撒花。' }
     ];
     // tab：這一步要切到哪個分頁（null＝不切換）；target：要高亮的 data-tour 元素（null＝置中說明）
     // 導覽只介紹這次的新功能
     const TOUR_STEPS = [
-      { tab: 'analytics', target: 'shift-bar', emoji: '💼', title: 'Carrie 上班更表', text: 'Carrie 按「排班」：在畫面底部選時段，再點日期就填上，再點一次取消。其他人只能看：這裡顯示一週的班，按「Carrie 更表」看整個月。' },
-      { tab: 'expenses', target: 'expense-amount', emoji: '➕', title: '金額自動加總', text: '手機鍵盤沒有 +，多筆金額用空格隔開就好（例如 65 63 57），或按旁邊的紅色 ＋ 鍵，下面即時顯示總數，存檔時用總數。' },
-      { tab: null, target: null, emoji: '🧮', title: '浮動計算機', text: '頂部的計算機現在是浮窗：按住標題列可以拖動，按「—」縮成小圓鈕，算好按「填入金額」直接帶進採購或帳單。想再看一次，按頂部的「新功能」。' }
+      { tab: null, target: 'theme-button', emoji: '🎨', title: '會換季的佈景', text: '小帳本會按日期自動換佈景。想先看新年或春日的樣子，按這裡選，只會改你這台裝置。' },
+      { tab: 'analytics', target: 'monthly-purchases', emoji: '📊', title: '每月採購', text: '一個月一行，直接看每個月花了多少。點月份可以看那個月買了什麼類別、各人付了多少。' },
+      { tab: null, target: null, emoji: '👉', title: '提醒可以直接點進去', text: '打開時跳出的提醒，每一項都可以點，會帶你到要處理的那一格。想再看一次導覽，按頂部的「新功能」。' }
     ];
 
     const CHANGELOG = [
       {
         date: WHATS_NEW_VERSION,
-        title: '平安夜更新：更表、浮動計算機',
+        title: '換季佈景、提醒直達',
         items: WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
+      },
+      {
+        date: '2026-12-24',
+        title: '平安夜更新：更表、浮動計算機',
+        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT, WHATS_NEW_NEW_COUNT + 3).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
         date: '2026-12-21',
         title: '聖誕大更新',
-        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
+        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT + 3).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
         date: '2026-09-25',
@@ -636,7 +703,7 @@
               value={value}
               onChange={(e) => onChange(e.target.value)}
               disabled={disabled}
-              className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl pl-3.5 pr-12 py-2 text-sm font-bold text-red-600 focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
+              className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl pl-3.5 pr-12 py-2 text-sm font-bold text-brand-600 focus:outline-none focus:border-brand-400 disabled:cursor-not-allowed"
             />
             <button
               type="button"
@@ -644,7 +711,7 @@
               onClick={appendPlus}
               disabled={disabled}
               aria-label="加一筆金額"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-red-500 text-white font-extrabold text-base leading-none hover:bg-red-600 transition disabled:bg-slate-300"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-xl bg-brand-500 text-white font-extrabold text-base leading-none hover:bg-brand-600 transition disabled:bg-slate-300"
             >
               +
             </button>
@@ -655,7 +722,7 @@
             </div>
           )}
           {!hasOp && (
-            <div className="text-[10px] text-slate-400 mt-1">多筆金額用<b>空格</b>隔開或按 <b className="text-red-500">＋</b>，會自動加總</div>
+            <div className="text-[10px] text-slate-400 mt-1">多筆金額用<b>空格</b>隔開或按 <b className="text-brand-500">＋</b>，會自動加總</div>
           )}
         </div>
       );
@@ -858,7 +925,7 @@
       const showPendingInLine = pendingIn > 0.009 && toReceive > 0.009;
 
       return (
-        <div className="bg-white p-4 rounded-3xl shadow-sm border-2 border-red-100 text-center">
+        <div className="bg-white p-4 rounded-3xl shadow-sm border-2 border-brand-100 text-center">
           <div className="text-3xl mb-1">{person.emoji}</div>
           <div className="font-bold text-slate-800 text-sm">{person.name}</div>
           <div className="text-[11px] text-slate-400 mt-1">實付 £{paid.toFixed(2)}</div>
@@ -895,6 +962,7 @@
 
       const [showUnsettledModal, setShowUnsettledModal] = useState(false);
       const [unsettledItems, setUnsettledItems] = useState([]);
+      const [popupsPaused, setPopupsPaused] = useState(false); // 正在處理某一項提醒時，先收起其他提醒視窗
 
       const [expandedWeekPairs, setExpandedWeekPairs] = useState({});
       const [weekPayAmountInputs, setWeekPayAmountInputs] = useState({});
@@ -935,7 +1003,7 @@
       const [events, setEvents] = useState([]);
       const [billSkips, setBillSkips] = useState([]);
       const [shifts, setShifts] = useState([]);
-      const [shiftScreens, setShiftScreens] = useState([]);
+      const [shiftScreens, setShiftScreens] = useState([]); // 功能已移除，只保留舊資料，備份還原時不會弄丟
       const [calendarMonth, setCalendarMonth] = useState(() => {
         const n = new Date();
         return { year: n.getFullYear(), month: n.getMonth() };
@@ -947,6 +1015,16 @@
       // 真的收到過雲端資料才是 true（initialLoadDone 在載入失敗時也會是 true）
       const [cloudDataReady, setCloudDataReady] = useState(false);
       const [showEntryNotice, setShowEntryNotice] = useState(false);
+
+      // 佈景由頁首的 script 管理（畫面出來前就要套好），這裡只跟著它更新 emoji 和文字
+      const [showThemeModal, setShowThemeModal] = useState(false);
+      const [themeState, setThemeState] = useState(() => window.ROOM204_THEME.get());
+      const theme = window.ROOM204_THEME.themes[themeState.id];
+      useEffect(() => {
+        const sync = () => setThemeState(window.ROOM204_THEME.get());
+        window.addEventListener('room204-theme', sync);
+        return () => window.removeEventListener('room204-theme', sync);
+      }, []);
       const entryNoticeCheckedRef = React.useRef(false);
 
       const applyIncomingData = (data) => {
@@ -1411,16 +1489,7 @@
       const [itemDate, setItemDate] = useState(formatLocalDate(currentNowDate));
       const [itemSplit, setItemSplit] = useState(['Janice', 'Carrie', 'Kingsley']);
 
-      const [receiptPreviewUrl, setReceiptPreviewUrl] = useState(null);
-      const [receiptUploading, setReceiptUploading] = useState(false);
-      const [receiptStoragePath, setReceiptStoragePath] = useState(null);
       const receiptCleanedPathsRef = React.useRef(new Set());
-      const [showCameraModal, setShowCameraModal] = useState(false);
-      const [cameraError, setCameraError] = useState(null);
-      const cameraVideoRef = React.useRef(null);
-      const cameraStreamRef = React.useRef(null);
-      const cameraCancelledRef = React.useRef(false);
-
       const toggleCategoryTag = (catId) => {
         if (itemCategories.includes(catId)) {
           if (itemCategories.length === 1) return alert('至少需選擇一個採購分類！');
@@ -1438,108 +1507,6 @@
           setItemSplit(roommates.map(r => r.id));
         }
       }, [itemDate, dinnerAbsent, roommates]);
-
-      const uploadReceiptFile = async (file) => {
-        if (!currentUser) {
-          alert('🔒 請先登入身份！');
-          return;
-        }
-        if (!supabase) {
-          alert('⚠️ Supabase 尚未連線，無法上傳收據。');
-          return;
-        }
-        if (file.size > 8 * 1024 * 1024) {
-          alert('圖片太大了，請選擇 8MB 以內的照片。');
-          return;
-        }
-
-        setReceiptPreviewUrl(URL.createObjectURL(file));
-        setReceiptUploading(true);
-
-        try {
-          const safeName = (file.name || 'camera.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
-          const path = `${itemDate}/${Date.now()}_${safeName}`;
-
-          const { error: uploadError } = await supabase.storage.from(RECEIPT_BUCKET).upload(path, file);
-          if (uploadError) throw uploadError;
-
-          setReceiptStoragePath(path);
-          // 自動辨識功能暫時收起，之後接上 Edge Function 後再啟用
-        } catch (err) {
-          alert(`⚠️ 收據上傳失敗：${err.message || err}`);
-        } finally {
-          setReceiptUploading(false);
-        }
-      };
-
-      const handleReceiptFileChange = async (e) => {
-        const file = e.target.files && e.target.files[0];
-        e.target.value = '';
-        if (!file) return;
-        await uploadReceiptFile(file);
-      };
-
-      const openCameraModal = async () => {
-        if (!currentUser) {
-          alert('🔒 請先登入身份！');
-          return;
-        }
-        setCameraError(null);
-        setShowCameraModal(true);
-        cameraCancelledRef.current = false;
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          setCameraError('這個瀏覽器不支援直接拍照，請用「上傳照片」改選相片。');
-          return;
-        }
-
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-          // 使用者可能在相機初始化的這段等待期間就按了取消，這時候拿到的串流要直接關掉，
-          // 不然鏡頭的使用中指示燈會一直亮著，直到整頁重新整理。
-          if (cameraCancelledRef.current) {
-            stream.getTracks().forEach(track => track.stop());
-            return;
-          }
-          cameraStreamRef.current = stream;
-          if (cameraVideoRef.current) {
-            cameraVideoRef.current.srcObject = stream;
-            cameraVideoRef.current.play();
-          }
-        } catch (err) {
-          if (!cameraCancelledRef.current) {
-            setCameraError('無法開啟相機，請確認已允許瀏覽器使用相機權限，或改用「上傳照片」。');
-          }
-        }
-      };
-
-      const closeCameraModal = () => {
-        cameraCancelledRef.current = true;
-        if (cameraStreamRef.current) {
-          cameraStreamRef.current.getTracks().forEach(track => track.stop());
-          cameraStreamRef.current = null;
-        }
-        setShowCameraModal(false);
-        setCameraError(null);
-      };
-
-      const handleCapturePhoto = () => {
-        const video = cameraVideoRef.current;
-        if (!video || !video.videoWidth) return;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        canvas.toBlob(async (blob) => {
-          if (!blob) return;
-          const file = new File([blob], `camera_${Date.now()}.jpg`, { type: 'image/jpeg' });
-          closeCameraModal();
-          await uploadReceiptFile(file);
-        }, 'image/jpeg', 0.9);
-      };
 
       const handleAddExpense = (e) => {
         e.preventDefault();
@@ -1567,8 +1534,7 @@
           date: itemDate,
           splitWith: itemSplit,
           registeredBy: currentUser,
-          createdAt: new Date().toISOString(),
-          receiptPath: receiptStoragePath || null
+          createdAt: new Date().toISOString()
         };
 
         const updated = [newEntry, ...expenses];
@@ -1580,8 +1546,6 @@
         setSelectedStore('');
         setCustomStoreName('');
         setItemAmount('');
-        setReceiptPreviewUrl(null);
-        setReceiptStoragePath(null);
         alert('✨ 成功加入採購明細！Supabase 實時廣播已發送');
       };
 
@@ -1879,6 +1843,56 @@
         removeLedgerItem(['billSkips'], skip.id);
       };
 
+      // 從提醒視窗跳到要處理的地方：切分頁、捲過去、閃一下。
+      // 還沒看完的提醒先收起來（popupsPaused），左下角的「還有提醒」可以叫回來，不會蓋住要處理的畫面
+      const jumpTo = (tab, selector, block = 'center') => {
+        setPopupsPaused(true);
+        setActiveTab(tab);
+        let tries = 0;
+        const find = () => {
+          const el = document.querySelector(selector);
+          if (!el) { if (tries++ < 20) setTimeout(find, 50); return; }
+          const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block });
+          el.classList.add('jump-flash');
+          setTimeout(() => el.classList.remove('jump-flash'), 2600);
+        };
+        setTimeout(find, 80);
+      };
+
+      const openUnsettledItem = (item) => {
+        const rest = unsettledItems.filter(x => x !== item);
+        setUnsettledItems(rest);
+        if (rest.length === 0) setShowUnsettledModal(false);
+        if (item.kind === 'week') {
+          setSelectedWeekKey(item.periodKey);
+          setExpandedWeekPairs(prev => ({ ...prev, [item.pair.pairKey]: true }));
+          jumpTo('settlement', `[data-jump="week-${item.pair.pairKey}"]`);
+        } else {
+          setSelectedMonthKey(item.periodKey);
+          setExpandedMonthPairs(prev => ({ ...prev, [item.pair.pairKey]: true }));
+          jumpTo('bills', `[data-jump="month-${item.pair.pairKey}"]`);
+        }
+      };
+
+      const openBillReminder = (typeId, monthKey, payer) => {
+        setSelectedMonthKey(monthKey);
+        if (currentUser === payer) {
+          setBillType(typeId);
+          jumpTo('bills', '#bill-form', 'start');
+        } else {
+          jumpTo('bills', `[data-jump="bill-${typeId}"]`);
+        }
+      };
+
+      const openCalendarDay = (view, dateStr) => {
+        setShiftMode(false);
+        setEventForm(null);
+        setCalendarView(view);
+        focusCalendarDate(dateStr);
+        jumpTo('analytics', '[data-tour="calendar-grid"]');
+      };
+
       const startRegisteringBill = (typeId, monthKey) => {
         setActiveTab('bills');
         if (monthKey) setSelectedMonthKey(monthKey);
@@ -2050,7 +2064,7 @@
         setShowRentReminderModal(true);
       }, [currentUser]);
 
-      // ===== 收據圖片清理：該週結清後，或超過 7 天，就從 Storage 刪除 =====
+      // ===== 上傳相片功能已移除；這裡只負責把以前留下的收據圖片清掉（該週結清後或超過 7 天）=====
 
       useEffect(() => {
         if (!supabase || syncStatus !== 'online') return;
@@ -2110,26 +2124,20 @@
       const getRoommateObj = (id) => roommates.find(r => r.id === id) || { name: id, emoji: '👤' };
       const getCategoryObj = (catId) => CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
       const getBillTypeObj = (typeId) => BILL_TYPES.find(t => t.id === typeId) || BILL_TYPES[BILL_TYPES.length - 1];
-      const categoryBarClass = (color) => {
-        const m = color.match(/bg-(\w+)-100/);
-        return m ? `bg-${m[1]}-400` : 'bg-slate-400';
-      };
-
       const currentRmUserObj = currentUser ? getRoommateObj(currentUser) : null;
 
-      // ===== 數據分析 (當月開支分佈，隨 expenses 即時更新) =====
+      // ===== 每月採購 (隨 expenses 即時更新) =====
 
-      const analyticsMonthObj = useMemo(() => {
-        return monthsList.find(m => m.key === selectedMonthKey) || monthsList[0];
-      }, [selectedMonthKey, monthsList]);
+      const [openPurchaseMonth, setOpenPurchaseMonth] = useState(null); // 展開看明細的月份，null＝全部收起
+
+      const monthlyPurchases = useMemo(() => monthsList.map(m => {
+        const items = expenses.filter(e => e.date && e.date.slice(0, 7) === m.key);
+        return { month: m, count: items.length, total: Math.round(items.reduce((sum, e) => sum + e.amount, 0) * 100) / 100 };
+      }), [expenses, monthsList]);
 
       const analyticsMonthExpenses = useMemo(() => {
-        return expenses.filter(e => e.date && e.date.slice(0, 7) === analyticsMonthObj.key);
-      }, [expenses, analyticsMonthObj]);
-
-      const analyticsTotal = useMemo(() => {
-        return Math.round(analyticsMonthExpenses.reduce((sum, e) => sum + e.amount, 0) * 100) / 100;
-      }, [analyticsMonthExpenses]);
+        return expenses.filter(e => e.date && e.date.slice(0, 7) === openPurchaseMonth);
+      }, [expenses, openPurchaseMonth]);
 
       const analyticsCategoryBreakdown = useMemo(() => {
         const totals = {};
@@ -2144,26 +2152,9 @@
       }, [analyticsMonthExpenses]);
 
       const analyticsPersonBreakdown = useMemo(() => {
-        const { paidMap, oweMap } = calculateTransfers(analyticsMonthExpenses, roommates);
-        return roommates.map(r => ({
-          roommate: r,
-          paid: Math.round((paidMap[r.id] || 0) * 100) / 100,
-          owed: Math.round((oweMap[r.id] || 0) * 100) / 100
-        }));
+        const { paidMap } = calculateTransfers(analyticsMonthExpenses, roommates);
+        return roommates.map(r => ({ roommate: r, paid: Math.round((paidMap[r.id] || 0) * 100) / 100 }));
       }, [analyticsMonthExpenses, roommates]);
-
-      const analyticsStoreBreakdown = useMemo(() => {
-        // 從標題取第一個詞粗略當作超市/商店名稱，統計這個月花最多的地方
-        const totals = {};
-        analyticsMonthExpenses.forEach(e => {
-          const store = (e.title || '').trim().split(/\s+/)[0] || '未分類';
-          totals[store] = (totals[store] || 0) + e.amount;
-        });
-        return Object.keys(totals)
-          .map(store => ({ store, amount: Math.round(totals[store] * 100) / 100 }))
-          .sort((a, b) => b.amount - a.amount)
-          .slice(0, 6);
-      }, [analyticsMonthExpenses]);
 
       // ===== 共用日曆 =====
       const todayStr = formatLocalDate();
@@ -2281,10 +2272,8 @@
         const mondayOffset = (new Date(y, m - 1, d).getDay() + 6) % 7;
         return Array.from({ length: 7 }, (_, i) => formatLocalDate(new Date(y, m - 1, d - mondayOffset + i)));
       })();
-      const [shiftScreenUploading, setShiftScreenUploading] = useState(false);
       const canEditShifts = currentUser === SHIFT_PERSON;
       const calendarMonthKey = `${calendarMonth.year}-${String(calendarMonth.month + 1).padStart(2, '0')}`;
-      const monthShiftScreens = shiftScreens.filter(sc => sc.month === calendarMonthKey);
       const monthWorkDays = Object.values(shiftByDate).filter(sh => sh.date.startsWith(calendarMonthKey) && sh.type !== 'off').length;
 
       const toggleShiftMode = () => {
@@ -2327,42 +2316,7 @@
         }
       };
 
-      const handleShiftScreenChange = async (e) => {
-        const file = e.target.files && e.target.files[0];
-        e.target.value = '';
-        if (!file) return;
-        if (!canEditShifts) { alert(`🔒 只有 ${SHIFT_PERSON} 可以上傳更表！`); return; }
-        if (!supabase) { alert('⚠️ Supabase 尚未連線，無法上傳。'); return; }
-        if (file.size > 8 * 1024 * 1024) { alert('圖片太大了，請選擇 8MB 以內的截圖。'); return; }
-        setShiftScreenUploading(true);
-        try {
-          const safeName = (file.name || 'rota.jpg').replace(/[^a-zA-Z0-9._-]/g, '_');
-          const path = `shifts/${calendarMonthKey}/${Date.now()}_${safeName}`;
-          const { error } = await supabase.storage.from(RECEIPT_BUCKET).upload(path, file);
-          if (error) throw error;
-          const record = { id: genId('rota'), month: calendarMonthKey, path, by: currentUser, createdAt: new Date().toISOString() };
-          const updated = [...shiftScreens, record];
-          setShiftScreens(updated);
-          persistLocalSnapshot({ shiftScreens: updated });
-          appendLedgerItem(['shiftScreens'], record);
-        } catch (err) {
-          alert(`⚠️ 更表截圖上傳失敗：${err.message || err}`);
-        } finally {
-          setShiftScreenUploading(false);
-        }
-      };
 
-      const handleDeleteShiftScreen = async (sc) => {
-        if (!canEditShifts) return;
-        if (!confirm('確定刪除這張更表截圖嗎？（已排好的班不會受影響）')) return;
-        const updated = shiftScreens.filter(x => x.id !== sc.id);
-        setShiftScreens(updated);
-        persistLocalSnapshot({ shiftScreens: updated });
-        removeLedgerItem(['shiftScreens'], sc.id);
-        try { if (supabase) await supabase.storage.from(RECEIPT_BUCKET).remove([sc.path]); } catch (e) {}
-      };
-
-      const shiftScreenUrl = (sc) => (supabase ? supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(sc.path).data.publicUrl : '');
 
       const openNewEventForm = () => {
         if (!currentUser) { alert('🔒 請先登入身份！'); return; }
@@ -2580,18 +2534,18 @@
       return (
         <div className={`max-w-3xl mx-auto p-4 ${shiftMode && activeTab === 'analytics' ? 'pb-48' : 'pb-24'}`}>
           {/* Header */}
-          <header className="bg-white rounded-3xl p-6 shadow-sm mb-5 border-2 border-red-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <header className="theme-hero bg-white rounded-3xl p-6 shadow-sm mb-5 border-2 border-brand-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-3xl">🏠</span>
-                <span className="text-2xl">🎄</span>
+                <span className="text-2xl">{theme.icons.hero}</span>
                 <h1 className="text-2xl font-bold text-slate-800 tracking-tight">204室小帳本</h1>
 
-                {/* 🎄 聖誕限定版標籤 (節日過後想拿掉，刪這個 span 就好) */}
-                <span className="festive-badge-pulse text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-red-600 via-red-500 to-emerald-600 text-white shadow-sm">
-                  <i className="fa-solid fa-snowflake"></i>
-                  <span>聖誕限定版 🎅</span>
-                </span>
+                {/* 佈景標籤：點一下可以換佈景 */}
+                <button type="button" onClick={() => setShowThemeModal(true)} className="festive-badge-pulse text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm">
+                  <i className={`fa-solid ${theme.badgeIcon}`}></i>
+                  <span>{theme.badge}</span>
+                </button>
 
                 {/* Supabase 實時燈號 */}
                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 transition shadow-sm ${
@@ -2610,7 +2564,7 @@
                 </span>
               </div>
 
-              <p className="text-xs text-red-500 font-medium mt-1">Janice • Carrie • Kingsley 買菜與晚餐記錄小幫手</p>
+              <p className="text-xs text-brand-500 font-medium mt-1">Janice • Carrie • Kingsley 買菜與晚餐記錄小幫手</p>
             </div>
 
             {/* 帳號登入 & 備份 */}
@@ -2618,7 +2572,7 @@
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => setShowBackupModal(true)}
-                  className="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
+                  className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
                 >
                   <i className="fa-solid fa-database"></i>
                   <span>備份</span>
@@ -2626,15 +2580,24 @@
 
                 <button
                   onClick={openCalculator}
-                  className="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
+                  className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
                   title="計算機"
                 >
                   <i className="fa-solid fa-calculator"></i>
                 </button>
 
                 <button
+                  data-tour="theme-button"
+                  onClick={() => setShowThemeModal(true)}
+                  className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
+                >
+                  <i className="fa-solid fa-palette"></i>
+                  <span>佈景</span>
+                </button>
+
+                <button
                   onClick={() => setShowWhatsNew(true)}
-                  className="bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
+                  className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
                   title="新功能 & 更新日誌"
                 >
                   <i className="fa-solid fa-wand-magic-sparkles"></i>
@@ -2645,17 +2608,17 @@
                   <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs px-3 py-1.5 rounded-full flex items-center gap-2 font-bold shadow-sm">
                     <span className="text-base">{currentRmUserObj.emoji}</span>
                     <span>{currentUser}</span>
-                    <button onClick={() => setShowChangePinModal(true)} className="text-slate-400 hover:text-red-600 ml-1" title="修改 PIN">
+                    <button onClick={() => setShowChangePinModal(true)} className="text-slate-400 hover:text-brand-600 ml-1" title="修改 PIN">
                       <i className="fa-solid fa-key"></i>
                     </button>
-                    <button onClick={handleLogout} className="text-slate-400 hover:text-red-600" title="登出">
+                    <button onClick={handleLogout} className="text-slate-400 hover:text-brand-600" title="登出">
                       <i className="fa-solid fa-right-from-bracket"></i>
                     </button>
                   </div>
                 ) : (
                   <button
                     onClick={() => setShowLoginModal(true)}
-                    className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-full text-xs flex items-center gap-2 shadow-md transition"
+                    className="bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold px-3.5 py-1.5 rounded-full text-xs flex items-center gap-2 shadow-md transition"
                   >
                     <i className="fa-solid fa-key"></i>
                     <span>登入身份</span>
@@ -2690,7 +2653,7 @@
           )}
 
           {/* 頭像 Emoji 選單 */}
-          <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
               <span className="text-base">🎨</span>
               <span>自訂個人 Emoji 頭像：</span>
@@ -2700,16 +2663,16 @@
                 <div key={r.id} className="relative">
                   <button
                     onClick={() => setShowEmojiPickerFor(showEmojiPickerFor === r.id ? null : r.id)}
-                    className="bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition"
+                    className="bg-brand-50 hover:bg-brand-100 border border-brand-200 px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     <span className="text-lg">{r.emoji}</span>
                     <span className="text-slate-700">{r.name}</span>
-                    <i className="fa-solid fa-pen text-[10px] text-red-400"></i>
+                    <i className="fa-solid fa-pen text-[10px] text-brand-400"></i>
                   </button>
 
                   {showEmojiPickerFor === r.id && (
-                    <div className="absolute right-0 top-11 bg-white p-4 rounded-3xl shadow-2xl border-2 border-red-200 z-50 w-72 max-h-80 overflow-y-auto space-y-3">
-                      <div className="flex gap-2 border-b border-red-100 pb-2">
+                    <div className="absolute right-0 top-11 bg-white p-4 rounded-3xl shadow-2xl border-2 border-brand-200 z-50 w-72 max-h-80 overflow-y-auto space-y-3">
+                      <div className="flex gap-2 border-b border-brand-100 pb-2">
                         <input
                           type="text"
                           placeholder="輸入/貼上任何 Emoji"
@@ -2719,7 +2682,7 @@
                         />
                         <button
                           onClick={() => handleUpdateEmoji(r.id, customEmojiInput)}
-                          className="bg-red-500 text-white px-3 py-1 rounded-xl text-xs font-bold shrink-0"
+                          className="bg-brand-500 text-white px-3 py-1 rounded-xl text-xs font-bold shrink-0"
                         >
                           套用
                         </button>
@@ -2750,15 +2713,15 @@
 
           {/* 週選擇導覽 */}
           {activeTab !== 'bills' && activeTab !== 'analytics' && (
-            <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <i className="fa-solid fa-calendar-heart text-red-500 text-lg"></i>
+                <i className="fa-solid fa-calendar-heart text-brand-500 text-lg"></i>
                 <span className="font-bold text-slate-700 text-sm">採購與結算週期：</span>
               </div>
               <select
                 value={selectedWeekKey}
                 onChange={(e) => setSelectedWeekKey(e.target.value)}
-                className="bg-red-50/50 border-2 border-red-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-400"
+                className="bg-brand-50/50 border-2 border-brand-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-400"
               >
                 {weeksList.map(w => (
                   <option key={w.key} value={w.key}>{w.label}</option>
@@ -2767,17 +2730,17 @@
             </div>
           )}
 
-          {/* 月份選擇導覽 (帳單 / 數據分析專用) */}
-          {(activeTab === 'bills' || activeTab === 'analytics') && (
-            <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* 月份選擇導覽 (每月帳單專用) */}
+          {activeTab === 'bills' && (
+            <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <i className="fa-solid fa-calendar-days text-red-500 text-lg"></i>
-                <span className="font-bold text-slate-700 text-sm">{activeTab === 'analytics' ? '分析月份：' : '帳單月份：'}</span>
+                <i className="fa-solid fa-calendar-days text-brand-500 text-lg"></i>
+                <span className="font-bold text-slate-700 text-sm">帳單月份：</span>
               </div>
               <select
                 value={selectedMonthKey}
                 onChange={(e) => setSelectedMonthKey(e.target.value)}
-                className="bg-red-50/50 border-2 border-red-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-400"
+                className="bg-brand-50/50 border-2 border-brand-200 rounded-2xl px-4 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-400"
               >
                 {monthsList.map(m => (
                   <option key={m.key} value={m.key}>{m.label}</option>
@@ -2791,44 +2754,44 @@
             <button
               onClick={() => setActiveTab('expenses')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'expenses' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
+                activeTab === 'expenses' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
-              <span className="text-lg leading-none">🎁</span>
+              <span className="text-lg leading-none">{theme.icons.expenses}</span>
               採購明細
             </button>
             <button
               onClick={() => setActiveTab('dinner')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'dinner' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
+                activeTab === 'dinner' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
-              <span className="text-lg leading-none">🦃</span>
+              <span className="text-lg leading-none">{theme.icons.dinner}</span>
               不回家吃登記
             </button>
             <button
               onClick={() => setActiveTab('settlement')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'settlement' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
+                activeTab === 'settlement' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
-              <span className="text-lg leading-none">🎅</span>
+              <span className="text-lg leading-none">{theme.icons.settle}</span>
               本週結算 & 消帳
             </button>
             <button
               onClick={() => setActiveTab('bills')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'bills' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
+                activeTab === 'bills' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
-              <span className="text-lg leading-none">🔔</span>
+              <span className="text-lg leading-none">{theme.icons.bills}</span>
               每月帳單
             </button>
             <button
               data-tour="tab-analytics"
               onClick={() => setActiveTab('analytics')}
               className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
-                activeTab === 'analytics' ? 'bg-white text-red-600 shadow-md border-emerald-500' : 'text-white/90 hover:text-white hover:bg-white/10 border-transparent'
+                activeTab === 'analytics' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
               <span className="text-lg leading-none">📅</span>
@@ -2839,50 +2802,11 @@
           {/* TAB 1: 採購明細 */}
           {activeTab === 'expenses' && (
             <div className="space-y-5">
-              <form onSubmit={handleAddExpense} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
+              <form onSubmit={handleAddExpense} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
                 <h2 className="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <span className="text-xl">🎁</span>
+                  <span className="text-xl">{theme.icons.expenses}</span>
                   新增採購紀錄 {!currentUser && <span className="text-xs text-red-500 font-bold">(🔒 需登入)</span>}
                 </h2>
-
-                <div className="mb-4 p-3 bg-red-50/40 rounded-2xl border-2 border-dashed border-red-200">
-                  <label className="block text-xs font-bold text-slate-600 mb-2">📷 上傳收據照片 (非必填，僅保存，金額仍需手動輸入)</label>
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      onChange={handleReceiptFileChange}
-                      disabled={!currentUser || receiptUploading}
-                      className="text-xs text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-xl file:border-0 file:bg-red-500 file:text-white file:font-bold file:text-xs disabled:cursor-not-allowed"
-                    />
-                    <button
-                      type="button"
-                      onClick={openCameraModal}
-                      disabled={!currentUser || receiptUploading}
-                      className="text-xs font-bold text-red-500 border-2 border-red-200 px-3 py-1.5 rounded-xl hover:bg-red-50 transition flex items-center gap-1.5 disabled:text-slate-300 disabled:border-slate-200 disabled:cursor-not-allowed"
-                    >
-                      <i className="fa-solid fa-camera"></i>
-                      直接拍照
-                    </button>
-                    {receiptUploading && (
-                      <span className="text-xs text-amber-600 font-bold flex items-center gap-1">
-                        <i className="fa-solid fa-spinner fa-spin"></i>
-                        上傳中，請稍候...
-                      </span>
-                    )}
-                    {!receiptUploading && receiptStoragePath && (
-                      <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
-                        <i className="fa-solid fa-circle-check"></i>
-                        已上傳
-                      </span>
-                    )}
-                  </div>
-                  {receiptPreviewUrl && (
-                    <img src={receiptPreviewUrl} alt="收據預覽" className="mt-3 max-h-40 rounded-xl border border-red-200" />
-                  )}
-                  <p className="text-[10px] text-slate-400 mt-2">照片只是保存備查，請照常手動填寫下方欄位。照片會在這週結清或 7 天後自動從雲端清除。</p>
-                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -2891,7 +2815,7 @@
                       value={selectedStore}
                       onChange={(e) => setSelectedStore(e.target.value)}
                       disabled={!currentUser}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-brand-400 disabled:cursor-not-allowed"
                     >
                       <option value="">不選 (直接打在物品名稱)</option>
                       {STORE_OPTIONS.map(g => (
@@ -2908,7 +2832,7 @@
                         value={customStoreName}
                         onChange={(e) => setCustomStoreName(e.target.value)}
                         disabled={!currentUser}
-                        className="w-full mt-2 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
+                        className="w-full mt-2 bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-brand-400 disabled:cursor-not-allowed"
                       />
                     )}
                   </div>
@@ -2927,7 +2851,7 @@
                     value={itemTitle}
                     onChange={(e) => setItemTitle(e.target.value)}
                     disabled={!currentUser}
-                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
+                    className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-brand-400 disabled:cursor-not-allowed"
                   />
                 </div>
 
@@ -2944,7 +2868,7 @@
                           onClick={() => toggleCategoryTag(c.id)}
                           className={`px-3 py-1.5 rounded-2xl text-xs font-bold border-2 transition flex items-center gap-1.5 ${
                             isSelected 
-                              ? `${c.color} ring-2 ring-red-300 scale-105 shadow-sm` 
+                              ? `${c.color} ring-2 ring-brand-300 scale-105 shadow-sm` 
                               : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
                           }`}
                         >
@@ -2965,7 +2889,7 @@
                       value={itemDate}
                       onChange={(e) => setItemDate(e.target.value)}
                       disabled={!currentUser}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-red-400 disabled:cursor-not-allowed"
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm focus:outline-none focus:border-brand-400 disabled:cursor-not-allowed"
                     />
                   </div>
 
@@ -2994,7 +2918,7 @@
                           key={r.id}
                           className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 p-2 sm:p-2.5 rounded-2xl cursor-pointer border-2 transition text-xs font-bold ${
                             isChecked 
-                              ? 'bg-red-50 border-red-400 text-red-700' 
+                              ? 'bg-brand-50 border-brand-400 text-brand-700' 
                               : 'bg-slate-50 border-slate-200 text-slate-400'
                           }`}
                         >
@@ -3020,14 +2944,14 @@
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-red-100 flex items-center justify-between">
+                <div className="mt-5 pt-3 border-t border-brand-100 flex items-center justify-between">
                   <span className="text-xs text-slate-500 font-medium">
                     📝 登記人：<strong className="text-slate-800">{currentUser ? `${currentRmUserObj.emoji} ${currentUser}` : '未登入'}</strong>
                   </span>
                   <button
                     type="submit"
                     disabled={!currentUser}
-                    className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm disabled:bg-slate-300 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300"
+                    className="bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm disabled:bg-slate-300 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300"
                   >
                     <i className="fa-solid fa-candy-cane"></i>
                     確認加入
@@ -3036,13 +2960,13 @@
               </form>
 
               {/* 明細列表 */}
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-bold text-slate-800 flex items-center gap-2">
                     <span className="text-xl">🧺</span>
                     當週採購紀錄 ({currentWeekExpenses.length} 筆)
                   </h3>
-                  <span className="text-xs bg-red-100 text-red-700 font-extrabold px-3 py-1 rounded-full">
+                  <span className="text-xs bg-brand-100 text-brand-700 font-extrabold px-3 py-1 rounded-full">
                     總共 £{currentWeekExpenses.reduce((sum, e) => sum + e.amount, 0).toFixed(2)}
                   </span>
                 </div>
@@ -3059,23 +2983,8 @@
                       const isMyRecord = currentUser && exp.registeredBy === currentUser;
 
                       return (
-                        <div key={exp.id} className="cute-card p-4 rounded-2xl border-2 border-red-50 bg-red-50/20 flex items-center justify-between">
+                        <div key={exp.id} className="cute-card p-4 rounded-2xl border-2 border-brand-50 bg-brand-50/20 flex items-center justify-between">
                           <div className="flex items-start gap-3">
-                            {exp.receiptPath && supabase && (
-                              <a
-                                href={supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(exp.receiptPath).data.publicUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="點擊查看原圖"
-                                className="flex-shrink-0"
-                              >
-                                <img
-                                  src={supabase.storage.from(RECEIPT_BUCKET).getPublicUrl(exp.receiptPath).data.publicUrl}
-                                  alt="收據縮圖"
-                                  className="w-14 h-14 rounded-xl object-cover border-2 border-red-200"
-                                />
-                              </a>
-                            )}
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                                 {catIds.map(cid => {
@@ -3087,14 +2996,14 @@
                                   );
                                 })}
                                 <span className="font-bold text-slate-800 ml-1">{exp.title}</span>
-                                <span className="text-red-600 font-extrabold text-base ml-1">£{exp.amount.toFixed(2)}</span>
+                                <span className="text-brand-600 font-extrabold text-base ml-1">£{exp.amount.toFixed(2)}</span>
                               </div>
 
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
                                 <span>📅 {exp.date}</span>
                                 <span>💳 {getRoommateObj(exp.payer).emoji} {exp.payer} 先付</span>
                                 <span>👥 分攤：{exp.splitWith.map(id => getRoommateObj(id).emoji).join(' ')}</span>
-                                <span className="text-red-400 font-medium">📝 登記人：{getRoommateObj(exp.registeredBy).name}</span>
+                                <span className="text-brand-400 font-medium">📝 登記人：{getRoommateObj(exp.registeredBy).name}</span>
                               </div>
                             </div>
                           </div>
@@ -3123,7 +3032,7 @@
 
           {/* TAB 2: 不回家吃登記 */}
           {activeTab === 'dinner' && (
-            <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+            <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
               <h2 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
                 <span className="text-xl">🌙</span>
                 本週晚餐「不回家吃」登記表
@@ -3139,7 +3048,7 @@
                   const absentList = dinnerAbsent[dateStr] || [];
 
                   return (
-                    <div key={dateStr} className="p-3.5 bg-red-50/30 rounded-2xl border border-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div key={dateStr} data-jump={`dinner-${dateStr}`} className="p-3.5 bg-brand-50/30 rounded-2xl border border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span className="font-bold text-xs text-slate-700">{dateStr} ({dayNames[dateObj.getDay()]})</span>
 
                       {/* 手機：三人平均分三欄、名字和狀態分兩行，不會超出畫面；大螢幕：排成一行 */}
@@ -3190,9 +3099,9 @@
                 ))}
               </div>
 
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
                 <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2">
-                  <span className="text-xl">🎅</span>
+                  <span className="text-xl">{theme.icons.settle}</span>
                   轉帳清單與消帳記錄
                 </h3>
                 <p className="text-xs text-slate-400 mb-4">🔒 付款方僅能標記自己付款，收款方僅能確認自己收款消帳。可以分次付款，點卡片展開查看每筆紀錄。</p>
@@ -3212,7 +3121,7 @@
                       const canIPay = currentUser === pair.from;
 
                       return (
-                        <div key={pair.pairKey} className={`rounded-2xl border-2 transition ${
+                        <div key={pair.pairKey} data-jump={`week-${pair.pairKey}`} className={`rounded-2xl border-2 transition ${
                           isCleared ? 'bg-emerald-50/50 border-emerald-300' : 'bg-slate-50 border-slate-200'
                         }`}>
                           <button
@@ -3222,7 +3131,7 @@
                           >
                             <div className="flex items-center gap-2 font-bold text-slate-800 text-sm flex-wrap">
                               <span>{fromObj.emoji} {fromObj.name}</span>
-                              <i className="fa-solid fa-arrow-right text-red-400 text-xs"></i>
+                              <i className="fa-solid fa-arrow-right text-brand-400 text-xs"></i>
                               <span>{toObj.emoji} {toObj.name}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -3258,7 +3167,7 @@
                                 onClick={() => handleMarkWeekPayment(pair)}
                                 disabled={!canIPay}
                                 className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1 transition shrink-0 ${
-                                  canIPay ? 'bg-red-500 text-white hover:bg-red-600 shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                  canIPay ? 'bg-brand-500 text-white hover:bg-brand-600 shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                 }`}
                               >
                                 <i className="fa-solid fa-hand-holding-dollar"></i>
@@ -3315,7 +3224,7 @@
           {activeTab === 'bills' && (
             <div className="space-y-5">
               {/* 本月固定帳單登記狀況 */}
-              <div data-tour="bills-checklist" className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div data-tour="bills-checklist" className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
                 <h3 className="font-bold text-slate-800 mb-1 flex items-center gap-2">
                   <span className="text-xl">📋</span>
                   {currentMonthObj.label} 固定帳單
@@ -3326,7 +3235,7 @@
                     const payerObj = getRoommateObj(payer);
                     const isMine = currentUser === payer;
                     return (
-                      <div key={type.id} className={`flex items-center justify-between gap-2 p-3 rounded-2xl border-2 ${
+                      <div key={type.id} data-jump={`bill-${type.id}`} className={`flex items-center justify-between gap-2 p-3 rounded-2xl border-2 ${
                         count > 0 ? 'bg-emerald-50/60 border-emerald-200' : skip ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-200'
                       }`}>
                         <div className="min-w-0">
@@ -3345,10 +3254,10 @@
                         {isMine && count === 0 && (
                           <div className="flex gap-1 shrink-0">
                             {skip ? (
-                              <button type="button" onClick={() => handleUndoBillSkip(skip)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-red-600 transition">復原</button>
+                              <button type="button" onClick={() => handleUndoBillSkip(skip)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-brand-600 transition">復原</button>
                             ) : (
                               <>
-                                <button type="button" onClick={() => startRegisteringBill(type.id)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-red-600 text-white hover:bg-red-700 shadow-sm transition">登記</button>
+                                <button type="button" onClick={() => startRegisteringBill(type.id)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-sm transition">登記</button>
                                 <button type="button" onClick={() => handleSkipBillMonth(type.id)} className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-500 hover:text-slate-800 transition">本月不用</button>
                               </>
                             )}
@@ -3361,9 +3270,9 @@
               </div>
 
               {/* 新增電費/水費/Council Tax/其他帳單 */}
-              <form id="bill-form" onSubmit={handleAddBill} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
+              <form id="bill-form" onSubmit={handleAddBill} className={`bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100 ${!currentUser ? '[&>*]:opacity-60' : ''}`}>
                 <h2 className="text-base font-bold text-slate-800 mb-1 flex items-center gap-2">
-                  <span className="text-xl">🧦</span>
+                  <span className="text-xl">{theme.icons.billForm}</span>
                   新增帳單 {!currentUser && <span className="text-xs text-red-500 font-bold">(🔒 需登入)</span>}
                 </h2>
                 <p className="text-xs text-slate-400 mb-3">🔒 {BILL_PERMISSION_TEXT}，其他室友只負責分攤與確認消帳；「其他帳單」誰都可以登記。</p>
@@ -3383,7 +3292,7 @@
                           onClick={() => setBillType(t.id)}
                           className={`px-3 py-1.5 rounded-2xl text-xs font-bold border-2 transition flex items-center gap-1.5 ${
                             isSelected
-                              ? `${t.color} ring-2 ring-red-300 scale-105 shadow-sm`
+                              ? `${t.color} ring-2 ring-brand-300 scale-105 shadow-sm`
                               : isLocked
                                 ? 'bg-slate-50 text-slate-300 border-slate-100 cursor-not-allowed'
                                 : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
@@ -3436,7 +3345,7 @@
                           key={r.id}
                           className={`flex-1 min-w-0 flex items-center justify-center gap-1 sm:gap-2 p-2 sm:p-2.5 rounded-2xl cursor-pointer border-2 transition text-xs font-bold ${
                             isChecked
-                              ? 'bg-red-50 border-red-400 text-red-700'
+                              ? 'bg-brand-50 border-brand-400 text-brand-700'
                               : 'bg-slate-50 border-slate-200 text-slate-400'
                           }`}
                         >
@@ -3462,14 +3371,14 @@
                   </div>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-red-100 flex items-center justify-between">
+                <div className="mt-5 pt-3 border-t border-brand-100 flex items-center justify-between">
                   <span className="text-xs text-slate-500 font-medium">
                     📝 登記人：<strong className="text-slate-800">{currentUser ? `${currentRmUserObj.emoji} ${currentUser}` : '未登入'}</strong>
                   </span>
                   <button
                     type="submit"
                     disabled={!currentUser}
-                    className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm disabled:bg-slate-300 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300"
+                    className="bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold px-6 py-2.5 rounded-2xl shadow-md hover:shadow-lg transition flex items-center gap-2 text-sm disabled:bg-slate-300 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300"
                   >
                     <i className="fa-solid fa-bell"></i>
                     確認加入
@@ -3478,13 +3387,13 @@
               </form>
 
               {/* 本月帳單列表 */}
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <span className="text-xl">🔔</span>
+                    <span className="text-xl">{theme.icons.bills}</span>
                     本月帳單 ({currentMonthBills.length} 筆)
                   </h3>
-                  <span className="text-xs bg-red-100 text-red-700 font-extrabold px-3 py-1 rounded-full">
+                  <span className="text-xs bg-brand-100 text-brand-700 font-extrabold px-3 py-1 rounded-full">
                     總共 £{currentMonthBills.reduce((sum, b) => sum + b.amount, 0).toFixed(2)}
                   </span>
                 </div>
@@ -3501,19 +3410,19 @@
                       const isMyRecord = currentUser && bill.registeredBy === currentUser;
 
                       return (
-                        <div key={bill.id} className="cute-card p-4 rounded-2xl border-2 border-red-50 bg-red-50/20 flex items-center justify-between">
+                        <div key={bill.id} className="cute-card p-4 rounded-2xl border-2 border-brand-50 bg-brand-50/20 flex items-center justify-between">
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5 mb-1">
                               <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${typeObj.color}`}>
                                 {typeObj.emoji} {typeObj.name}
                               </span>
-                              <span className="text-red-600 font-extrabold text-base ml-1">£{bill.amount.toFixed(2)}</span>
+                              <span className="text-brand-600 font-extrabold text-base ml-1">£{bill.amount.toFixed(2)}</span>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
                               <span>💳 {getRoommateObj(bill.payer).emoji} {bill.payer} 先付</span>
                               <span>👥 分攤：{bill.splitWith.map(id => getRoommateObj(id).emoji).join(' ')}</span>
-                              <span className="text-red-400 font-medium">📝 登記人：{getRoommateObj(bill.registeredBy).name}</span>
+                              <span className="text-brand-400 font-medium">📝 登記人：{getRoommateObj(bill.registeredBy).name}</span>
                             </div>
                           </div>
 
@@ -3551,9 +3460,9 @@
               </div>
 
               {/* 本月轉帳清單與消帳 */}
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
                 <h3 className="font-bold text-slate-800 mb-2 flex items-center gap-2">
-                  <span className="text-xl">🎅</span>
+                  <span className="text-xl">{theme.icons.settle}</span>
                   本月轉帳清單與消帳記錄
                 </h3>
                 <p className="text-xs text-slate-400 mb-4">🔒 付款方僅能標記自己付款，收款方僅能確認自己收款消帳。可以分次付款，點卡片展開查看每筆紀錄。</p>
@@ -3573,7 +3482,7 @@
                       const canIPay = currentUser === pair.from;
 
                       return (
-                        <div key={pair.pairKey} className={`rounded-2xl border-2 transition ${
+                        <div key={pair.pairKey} data-jump={`month-${pair.pairKey}`} className={`rounded-2xl border-2 transition ${
                           isCleared ? 'bg-emerald-50/50 border-emerald-300' : 'bg-slate-50 border-slate-200'
                         }`}>
                           <button
@@ -3583,7 +3492,7 @@
                           >
                             <div className="flex items-center gap-2 font-bold text-slate-800 text-sm flex-wrap">
                               <span>{fromObj.emoji} {fromObj.name}</span>
-                              <i className="fa-solid fa-arrow-right text-red-400 text-xs"></i>
+                              <i className="fa-solid fa-arrow-right text-brand-400 text-xs"></i>
                               <span>{toObj.emoji} {toObj.name}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
@@ -3619,7 +3528,7 @@
                                 onClick={() => handleMarkMonthPayment(pair)}
                                 disabled={!canIPay}
                                 className={`px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1 transition shrink-0 ${
-                                  canIPay ? 'bg-red-500 text-white hover:bg-red-600 shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                  canIPay ? 'bg-brand-500 text-white hover:bg-brand-600 shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                                 }`}
                               >
                                 <i className="fa-solid fa-hand-holding-dollar"></i>
@@ -3676,18 +3585,18 @@
           {activeTab === 'analytics' && (
             <div className="space-y-5">
               {/* 共用日曆 */}
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
                   <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
                     <span className="text-xl">📅</span>
                     共用日曆
                   </h2>
                   <div className="flex items-center gap-1.5">
-                    <button type="button" onClick={() => showCalendarMonth(calendarMonth.year, calendarMonth.month - 1)} aria-label="上個月" className="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition">
+                    <button type="button" onClick={() => showCalendarMonth(calendarMonth.year, calendarMonth.month - 1)} aria-label="上個月" className="w-8 h-8 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 transition">
                       <i className="fa-solid fa-chevron-left text-xs"></i>
                     </button>
                     <span className="font-bold text-slate-800 text-sm w-24 text-center">{calendarMonth.year}年{calendarMonth.month + 1}月</span>
-                    <button type="button" onClick={() => showCalendarMonth(calendarMonth.year, calendarMonth.month + 1)} aria-label="下個月" className="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition">
+                    <button type="button" onClick={() => showCalendarMonth(calendarMonth.year, calendarMonth.month + 1)} aria-label="下個月" className="w-8 h-8 rounded-full bg-brand-50 text-brand-600 hover:bg-brand-100 transition">
                       <i className="fa-solid fa-chevron-right text-xs"></i>
                     </button>
                     <button type="button" onClick={() => { const n = new Date(); showCalendarMonth(n.getFullYear(), n.getMonth()); }} className="ml-1 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
@@ -3740,33 +3649,11 @@
                     </div>
                   )}
 
-                  {monthShiftScreens.length > 0 && (
-                    <div className="mt-2 flex gap-2 overflow-x-auto">
-                      {monthShiftScreens.map(sc => (
-                        <div key={sc.id} className="relative shrink-0">
-                          <a href={shiftScreenUrl(sc)} target="_blank" rel="noopener noreferrer" title="點開看原圖">
-                            <img src={shiftScreenUrl(sc)} alt="更表截圖" className={`${shiftMode ? 'max-h-56' : 'max-h-16'} rounded-xl border border-sky-200 bg-white object-contain`} />
-                          </a>
-                          {shiftMode && canEditShifts && (
-                            <button type="button" onClick={() => handleDeleteShiftScreen(sc)} aria-label="刪除更表截圖" className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-red-600 text-xs shadow">
-                              <i className="fa-solid fa-xmark"></i>
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
                   {shiftMode && (
                     <div className="mt-3 space-y-2.5">
                       <p className="text-[11px] text-sky-800 leading-relaxed">
-                        ① 在畫面底部選時段 → ② 點日曆上的日期就會填上。再點一次同一個時段＝取消。可以先上傳公司的更表截圖，對著截圖點會比較快。
+                        ① 在畫面底部選時段 → ② 點日曆上的日期就會填上。再點一次同一個時段＝取消。
                       </p>
-                      <label className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border-2 border-dashed border-sky-300 text-sky-700 bg-white cursor-pointer hover:bg-sky-50 transition ${shiftScreenUploading ? 'opacity-60 pointer-events-none' : ''}`}>
-                        <i className="fa-solid fa-image"></i>
-                        {shiftScreenUploading ? '上傳中…' : `上傳 ${calendarMonth.month + 1} 月更表截圖`}
-                        <input type="file" accept="image/*" onChange={handleShiftScreenChange} className="hidden" />
-                      </label>
                     </div>
                   )}
                 </div>
@@ -3813,7 +3700,7 @@
                           onClick={onCellTap}
                           title={`${formatCalendarDayLabel(dateStr)} ${info.shift ? shiftLabel(info.shift) : '沒有排班'}`}
                           className={`min-w-0 h-14 rounded-xl flex flex-col items-center justify-center overflow-hidden transition ${shiftType ? shiftType.chip : 'bg-slate-50 text-slate-400'} ${
-                            isSelected && !shiftMode ? 'ring-2 ring-red-500 ring-offset-1' : isToday ? 'ring-2 ring-emerald-400 ring-offset-1' : ''
+                            isSelected && !shiftMode ? 'ring-2 ring-brand-500 ring-offset-1' : isToday ? 'ring-2 ring-emerald-400 ring-offset-1' : ''
                           }`}
                         >
                           <span className="text-[11px] leading-4">{Number(dateStr.slice(8))}</span>
@@ -3902,7 +3789,7 @@
                   <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>轉帳 / 消帳</span>
                 </div>}
 
-                <div className="mt-4 pt-4 border-t-2 border-dashed border-red-100">
+                <div className="mt-4 pt-4 border-t-2 border-dashed border-brand-100">
                   <div data-tour="calendar-add" className="flex items-center justify-between mb-3 gap-2">
                     <h3 className="font-bold text-slate-800 text-sm">{formatCalendarDayLabel(calendarSelectedDate)}</h3>
                     {!eventForm && (
@@ -3910,7 +3797,7 @@
                         type="button"
                         onClick={openNewEventForm}
                         disabled={!currentUser}
-                        className="bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold px-3.5 py-1.5 rounded-full text-xs flex items-center gap-1.5 shadow-md transition disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed"
+                        className="bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold px-3.5 py-1.5 rounded-full text-xs flex items-center gap-1.5 shadow-md transition disabled:from-slate-300 disabled:to-slate-300 disabled:cursor-not-allowed"
                       >
                         <i className="fa-solid fa-plus"></i>
                         {currentUser ? '新增行程' : '🔒 登入後新增'}
@@ -3921,7 +3808,7 @@
                   {eventForm && (
                     <form id="event-form" onSubmit={handleSaveEvent} className="mb-4 p-4 rounded-2xl bg-blue-50/50 border-2 border-dashed border-blue-200 space-y-3">
                       <div className="text-xs font-bold text-blue-600">
-                        {eventForm.id ? '✏️ 編輯行程' : '🎄 新增行程'}
+                        {eventForm.id ? '✏️ 編輯行程' : `${theme.icons.event} 新增行程`}
                         {eventForm.id && eventForm.repeat !== 'none' ? '（會修改每一次的這個重複行程）' : ''}
                       </div>
                       <input
@@ -4014,7 +3901,7 @@
                       </label>
                       <div className="flex gap-2 justify-end">
                         <button type="button" onClick={() => setEventForm(null)} className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">取消</button>
-                        <button type="submit" className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
+                        <button type="submit" className="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white text-xs font-bold shadow-md transition flex items-center gap-1.5">
                           <i className="fa-solid fa-check"></i>
                           儲存
                         </button>
@@ -4023,7 +3910,7 @@
                   )}
 
                   {selectedDayIsEmpty ? (
-                    !eventForm && <p className="text-xs text-slate-400 text-center py-3">這天還沒有任何行程 🎄</p>
+                    !eventForm && <p className="text-xs text-slate-400 text-center py-3">這天還沒有任何行程 {theme.icons.event}</p>
                   ) : (
                     <div className="space-y-2">
                       {selectedDayInfo.holiday && (
@@ -4067,7 +3954,7 @@
                             </button>
                             {currentUser && (
                               <div className="flex gap-1 shrink-0">
-                                <button type="button" onClick={() => openEditEventForm(ev)} aria-label="編輯行程" className="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-red-600 border border-slate-200 transition">
+                                <button type="button" onClick={() => openEditEventForm(ev)} aria-label="編輯行程" className="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-brand-600 border border-slate-200 transition">
                                   <i className="fa-solid fa-pen text-xs"></i>
                                 </button>
                                 <button type="button" onClick={() => handleDeleteEvent(ev)} aria-label="刪除行程" className="w-8 h-8 rounded-full bg-white text-slate-400 hover:text-red-600 border border-slate-200 transition">
@@ -4111,101 +3998,74 @@
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
-                <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-                  <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                    <span className="text-xl">⭐</span>
-                    {analyticsMonthObj.label} 開支總覽
-                  </h2>
-                  <span className="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full">
-                    總共 £{analyticsTotal.toFixed(2)}
-                  </span>
+              <div data-tour="monthly-purchases" className="bg-white p-6 rounded-3xl shadow-sm border-2 border-brand-100">
+                <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <span className="text-xl">{theme.icons.overview}</span>
+                  每月採購
+                </h2>
+                <p className="text-xs text-slate-400 mt-1 mb-3">不包括每月帳單。點月份可以看那個月買了什麼類別。</p>
+                <div className="space-y-2">
+                  {monthlyPurchases.map(({ month, count, total }, idx) => {
+                    const max = Math.max(...monthlyPurchases.map(x => x.total));
+                    const isOpen = openPurchaseMonth === month.key;
+                    return (
+                      <div key={month.key} className={`rounded-2xl border-2 transition ${isOpen ? 'border-brand-200' : 'border-slate-100'}`}>
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() => setOpenPurchaseMonth(isOpen ? null : month.key)}
+                          className="w-full p-3 text-left rounded-2xl hover:bg-brand-50/50 transition"
+                        >
+                          <span className="flex items-center gap-2">
+                            <span className="font-bold text-slate-800 text-sm">{month.year}年{month.month + 1}月</span>
+                            {idx === 0 && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">本月</span>}
+                            <span className="ml-auto font-extrabold text-slate-800">£{total.toFixed(2)}</span>
+                            <i className={`fa-solid fa-chevron-${isOpen ? 'up' : 'down'} text-slate-400 text-xs`}></i>
+                          </span>
+                          <span className="flex items-center gap-2 mt-2">
+                            <span className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                              <span className="block h-2 rounded-full bg-brand-500" style={{ width: `${max > 0 ? total / max * 100 : 0}%` }}></span>
+                            </span>
+                            <span className="text-[11px] text-slate-500 shrink-0">{count} 筆</span>
+                          </span>
+                        </button>
+                        {isOpen && (count === 0 ? (
+                          <p className="px-3 pb-3 text-xs text-slate-400">這個月沒有採購紀錄</p>
+                        ) : (
+                          <div className="px-3 pb-3 space-y-3 text-xs text-slate-600">
+                            <div className="space-y-1.5 pt-1">
+                              {analyticsCategoryBreakdown.map(({ cat, amount }) => (
+                                <div key={cat.id} className="flex justify-between gap-2">
+                                  <span>{cat.emoji} {cat.name}</span>
+                                  <span className="font-bold">£{amount.toFixed(2)}<span className="font-normal text-slate-400">（{(amount / total * 100).toFixed(0)}%）</span></span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="pt-2 border-t border-slate-100 text-slate-500">各人先付了多少：</div>
+                            <div className="!mt-1 grid grid-cols-3 gap-2">
+                              {analyticsPersonBreakdown.map(({ roommate, paid }) => (
+                                <div key={roommate.id} className="min-w-0">
+                                  <div className="truncate">{roommate.emoji} {roommate.name}</div>
+                                  <div className="font-bold text-slate-800">£{paid.toFixed(2)}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
                 </div>
-                <p className="text-xs text-slate-400">共 {analyticsMonthExpenses.length} 筆採購紀錄，資料會隨大家新增/刪除即時更新。</p>
               </div>
-
-              {analyticsMonthExpenses.length === 0 ? (
-                <div className="bg-white p-10 rounded-3xl shadow-sm border-2 border-red-100 text-center text-slate-400 text-sm">
-                  <div className="text-4xl mb-2">📭</div>
-                  這個月還沒有採購紀錄
-                </div>
-              ) : (
-                <>
-                  <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
-                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                      <i className="fa-solid fa-chart-pie text-red-500"></i>
-                      分類佔比
-                    </h3>
-                    <div className="space-y-2.5">
-                      {analyticsCategoryBreakdown.map(({ cat, amount }) => {
-                        const pct = analyticsTotal > 0 ? (amount / analyticsTotal * 100) : 0;
-                        return (
-                          <div key={cat.id}>
-                            <div className="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                              <span>{cat.emoji} {cat.name}</span>
-                              <span>£{amount.toFixed(2)}（{pct.toFixed(0)}%）</span>
-                            </div>
-                            <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
-                              <div className={`h-3 rounded-full ${categoryBarClass(cat.color)}`} style={{ width: `${pct}%` }}></div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
-                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                      <i className="fa-solid fa-users text-red-500"></i>
-                      各人實付 / 應付
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {analyticsPersonBreakdown.map(({ roommate, paid, owed }) => (
-                        <div key={roommate.id} className="bg-red-50/40 rounded-2xl p-3 border-2 border-red-100">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-xl">{roommate.emoji}</span>
-                            <span className="font-bold text-slate-800 text-sm">{roommate.name}</span>
-                          </div>
-                          <div className="text-xs text-slate-500">實付 <span className="font-bold text-slate-700">£{paid.toFixed(2)}</span></div>
-                          <div className="text-xs text-slate-500">應付 <span className="font-bold text-slate-700">£{owed.toFixed(2)}</span></div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-red-100">
-                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                      <i className="fa-solid fa-store text-red-500"></i>
-                      消費最多的商店
-                    </h3>
-                    <div className="space-y-2.5">
-                      {analyticsStoreBreakdown.map(({ store, amount }) => {
-                        const pct = analyticsTotal > 0 ? (amount / analyticsTotal * 100) : 0;
-                        return (
-                          <div key={store}>
-                            <div className="flex justify-between text-xs font-bold text-slate-600 mb-1">
-                              <span>🏪 {store}</span>
-                              <span>£{amount.toFixed(2)}</span>
-                            </div>
-                            <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
-                              <div className="h-3 rounded-full bg-sky-400" style={{ width: `${pct}%` }}></div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </>
-              )}
             </div>
           )}
 
           {/* Modal: 一打開的提醒 */}
           {/* 有未結算提醒時先看那個，關掉後才輪到今日提醒 */}
-          {showEntryNotice && entryNoticeHasContent && !showUnsettledModal && (
+          {showEntryNotice && entryNoticeHasContent && !popupsPaused && !showUnsettledModal && !showRentReminderModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
-                <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white">
+                <div className="bg-gradient-to-r from-brand-600 to-accent-600 p-5 text-white">
                   <div className="text-xs font-bold opacity-90">{formatCalendarDayLabel(entryNoticeData.today)}</div>
                   <h3 className="text-lg font-bold mt-0.5">🔔 今日提醒</h3>
                 </div>
@@ -4217,23 +4077,19 @@
                         {entryNoticeData.billReminders.map(r => {
                           const payerObj = getRoommateObj(r.payer);
                           return (
-                            <div key={r.key} className={`flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold ${
+                            <button key={r.key} type="button" onClick={() => openBillReminder(r.type.id, r.monthKey, r.payer)} className={`w-full text-left flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold hover:brightness-95 transition ${
                               r.overdue ? 'bg-red-50 border-red-200 text-red-700' : 'bg-amber-50 border-amber-200 text-amber-800'
                             }`}>
                               <span>{r.type.emoji}</span>
                               <span className="flex-1">
                                 {Number(r.monthKey.slice(5))}月 {r.type.name}（{payerObj.emoji} {r.payer}）{r.overdue ? '整個月都沒有登記' : '快到月底了還沒登記'}
                               </span>
-                              {currentUser === r.payer && (
-                                <button
-                                  type="button"
-                                  onClick={() => { setShowEntryNotice(false); startRegisteringBill(r.type.id, r.monthKey); }}
-                                  className="shrink-0 px-3 py-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold hover:bg-red-700 transition"
-                                >
-                                  去登記
-                                </button>
+                              {currentUser === r.payer ? (
+                                <span className="shrink-0 px-3 py-1.5 rounded-full bg-brand-600 text-white text-[11px] font-bold">去登記</span>
+                              ) : (
+                                <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
                               )}
-                            </div>
+                            </button>
                           );
                         })}
                       </div>
@@ -4243,9 +4099,14 @@
                   {entryNoticeData.dinnerToday.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">🍽️ 今晚不回家吃</div>
-                      <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
-                        {entryNoticeData.dinnerToday.map(id => { const p = getRoommateObj(id); return `${p.emoji} ${p.name}`; }).join('、')}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => { setSelectedWeekKey(weeksList[0].key); jumpTo('dinner', `[data-jump="dinner-${entryNoticeData.today}"]`); }}
+                        className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:brightness-95 transition"
+                      >
+                        <span className="flex-1">{entryNoticeData.dinnerToday.map(id => { const p = getRoommateObj(id); return `${p.emoji} ${p.name}`; }).join('、')}</span>
+                        <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
+                      </button>
                     </div>
                   )}
 
@@ -4254,9 +4115,10 @@
                     return (
                       <div>
                         <div className="text-xs font-bold text-slate-500 mb-2">💼 今天上班</div>
-                        <div className={`p-3 rounded-2xl border text-xs font-bold ${t.soft}`}>
-                          {t.emoji} {getRoommateObj(SHIFT_PERSON).emoji} {SHIFT_PERSON}：{shiftLabel(entryNoticeData.todayShift)}
-                        </div>
+                        <button type="button" onClick={() => openCalendarDay('shifts', entryNoticeData.today)} className={`w-full text-left flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold hover:brightness-95 transition ${t.soft}`}>
+                          <span className="flex-1">{t.emoji} {getRoommateObj(SHIFT_PERSON).emoji} {SHIFT_PERSON}：{shiftLabel(entryNoticeData.todayShift)}</span>
+                          <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
+                        </button>
                       </div>
                     );
                   })()}
@@ -4266,10 +4128,10 @@
                       <div className="text-xs font-bold text-slate-500 mb-2">🇬🇧 英國 bank holiday</div>
                       <div className="space-y-2">
                         {entryNoticeData.holidays.map(h => (
-                          <div key={h.date} className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900">
+                          <button key={h.date} type="button" onClick={() => openCalendarDay('events', h.date)} className="w-full text-left p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 hover:brightness-95 transition">
                             <span className="font-bold">{h.offset === 0 ? '今天' : h.offset === 1 ? '明天' : formatShortDayLabel(h.date)}是 {h.name}（{h.zh}）</span>
                             <span className="block text-amber-700 mt-0.5">銀行休息，超市和交通可能縮短營業時間。</span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     </div>
@@ -4283,7 +4145,7 @@
                           <button
                             key={ev.id}
                             type="button"
-                            onClick={() => { setShowEntryNotice(false); setActiveTab('analytics'); focusCalendarDate(dateStr); setEventDetail({ id: ev.id, dateStr }); }}
+                            onClick={() => { openCalendarDay('events', dateStr); setEventDetail({ id: ev.id, dateStr }); }}
                             className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-blue-100 hover:brightness-95 transition"
                           >
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-blue-200 text-blue-700 shrink-0">
@@ -4299,7 +4161,7 @@
                 </div>
                 <div className="p-5 pt-0 flex gap-2">
                   <button type="button" onClick={dismissEntryNoticeForToday} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition">今天不再提醒</button>
-                  <button type="button" onClick={() => setShowEntryNotice(false)} className="flex-1 bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">知道了</button>
+                  <button type="button" onClick={() => setShowEntryNotice(false)} className="flex-1 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">知道了</button>
                 </div>
               </div>
             </div>
@@ -4381,10 +4243,10 @@
 
             return (
               <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-red-100 space-y-4">
+                <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-brand-100 space-y-4">
                   <div className="flex justify-between items-center">
                     <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                      <i className="fa-solid fa-key text-red-500"></i>
+                      <i className="fa-solid fa-key text-brand-500"></i>
                       室友身份登入
                     </h3>
                     <button onClick={() => { setShowLoginModal(false); setPinInput(''); }} className="text-slate-400 hover:text-slate-600">
@@ -4403,7 +4265,7 @@
                             onClick={() => { setBindTarget(r.id); setPinInput(''); }}
                             className={`p-2 rounded-2xl text-xs font-bold border-2 transition flex flex-col items-center gap-1 ${
                               bindTarget === r.id
-                                ? 'bg-red-50 border-red-500 text-red-700'
+                                ? 'bg-brand-50 border-brand-500 text-brand-700'
                                 : 'bg-slate-50 border-slate-200 text-slate-600'
                             }`}
                           >
@@ -4426,7 +4288,7 @@
                         value={pinInput}
                         onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
                         onKeyDown={(e) => { if (e.key === 'Enter') handlePinLogin(); }}
-                        className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-red-400"
+                        className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-brand-400"
                       />
                       {isFirstTimeSetup && (
                         <p className="text-[10px] text-amber-600 mt-1">⚠️ 這組 PIN 碼之後每次登入都要用，請記住！</p>
@@ -4435,7 +4297,7 @@
                         <button
                           type="button"
                           onClick={() => handleResetPin(bindTarget)}
-                          className="text-[10px] text-red-500 hover:text-red-600 font-bold mt-1 underline"
+                          className="text-[10px] text-brand-500 hover:text-brand-600 font-bold mt-1 underline"
                         >
                           忘記 PIN 碼？點此重設
                         </button>
@@ -4444,7 +4306,7 @@
 
                     <button
                       onClick={handlePinLogin}
-                      className="w-full bg-red-500 text-white font-bold py-2.5 rounded-2xl shadow-md hover:bg-red-600 transition text-xs"
+                      className="w-full bg-brand-500 text-white font-bold py-2.5 rounded-2xl shadow-md hover:bg-brand-600 transition text-xs"
                     >
                       {isFirstTimeSetup ? '設定並登入' : '登入'}
                     </button>
@@ -4457,10 +4319,10 @@
           {/* Modal: 修改 PIN */}
           {showChangePinModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-red-100 space-y-4">
+              <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-brand-100 space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-key text-red-500"></i>
+                    <i className="fa-solid fa-key text-brand-500"></i>
                     修改 PIN 碼
                   </h3>
                   <button
@@ -4485,7 +4347,7 @@
                       maxLength="6"
                       value={oldPinInput}
                       onChange={(e) => setOldPinInput(e.target.value.replace(/\D/g, ''))}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-red-400"
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-brand-400"
                     />
                   </div>
 
@@ -4497,7 +4359,7 @@
                       maxLength="6"
                       value={newPinInput}
                       onChange={(e) => setNewPinInput(e.target.value.replace(/\D/g, ''))}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-red-400"
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-brand-400"
                     />
                   </div>
 
@@ -4510,13 +4372,13 @@
                       value={newPinConfirmInput}
                       onChange={(e) => setNewPinConfirmInput(e.target.value.replace(/\D/g, ''))}
                       onKeyDown={(e) => { if (e.key === 'Enter') handleChangePin(); }}
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-red-400"
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-3.5 py-2 text-sm tracking-widest focus:outline-none focus:border-brand-400"
                     />
                   </div>
 
                   <button
                     onClick={handleChangePin}
-                    className="w-full bg-red-500 text-white font-bold py-2.5 rounded-2xl shadow-md hover:bg-red-600 transition text-xs"
+                    className="w-full bg-brand-500 text-white font-bold py-2.5 rounded-2xl shadow-md hover:bg-brand-600 transition text-xs"
                   >
                     確認修改
                   </button>
@@ -4526,7 +4388,7 @@
           )}
 
           {/* Modal: 未結算提醒 */}
-          {showUnsettledModal && (
+          {showUnsettledModal && !popupsPaused && !showRentReminderModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-amber-200 space-y-4 max-h-[85vh] overflow-y-auto">
                 <div className="flex justify-between items-center">
@@ -4549,16 +4411,7 @@
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => {
-                          if (item.kind === 'week') {
-                            setSelectedWeekKey(item.periodKey);
-                            setActiveTab('settlement');
-                          } else {
-                            setSelectedMonthKey(item.periodKey);
-                            setActiveTab('bills');
-                          }
-                          setShowUnsettledModal(false);
-                        }}
+                        onClick={() => openUnsettledItem(item)}
                         className="w-full text-left bg-amber-50/60 hover:bg-amber-100/60 border-2 border-amber-100 rounded-2xl p-3 transition"
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -4571,12 +4424,13 @@
                         </div>
                         <div className="flex items-center gap-2 font-bold text-slate-800 text-sm mt-2">
                           <span>{fromObj.emoji} {fromObj.name}</span>
-                          <i className="fa-solid fa-arrow-right text-red-400 text-xs"></i>
+                          <i className="fa-solid fa-arrow-right text-brand-400 text-xs"></i>
                           <span>{toObj.emoji} {toObj.name}</span>
                           <span className="text-red-600 font-extrabold text-base ml-1">£{item.amount.toFixed(2)}</span>
                         </div>
                         <div className="text-[10px] text-slate-400 mt-1">
                           {iOwe ? '尚未申報付款' : '付款方已申報付款，待你確認收款'}
+                          <span className="float-right text-amber-700 font-bold">去處理 ›</span>
                         </div>
                       </button>
                     );
@@ -4593,55 +4447,8 @@
             </div>
           )}
 
-          {/* Modal: 直接拍照上傳收據 */}
-          {showCameraModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-4 max-w-sm w-full shadow-2xl border-2 border-red-100 space-y-3">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-                    <i className="fa-solid fa-camera text-red-500"></i>
-                    拍攝收據照片
-                  </h3>
-                  <button onClick={closeCameraModal} className="text-slate-400 hover:text-slate-600">
-                    <i className="fa-solid fa-xmark text-lg"></i>
-                  </button>
-                </div>
-
-                {cameraError ? (
-                  <p className="text-xs text-red-500 font-medium py-6 text-center">{cameraError}</p>
-                ) : (
-                  <video
-                    ref={cameraVideoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="w-full rounded-2xl bg-slate-900 aspect-[3/4] object-cover"
-                  />
-                )}
-
-                <div className="flex gap-2">
-                  <button
-                    onClick={closeCameraModal}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl transition text-xs"
-                  >
-                    取消
-                  </button>
-                  {!cameraError && (
-                    <button
-                      onClick={handleCapturePhoto}
-                      className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-2.5 rounded-2xl shadow-md transition text-xs flex items-center justify-center gap-1.5"
-                    >
-                      <i className="fa-solid fa-camera"></i>
-                      拍照上傳
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Modal: 每月 1 號房租提醒 */}
-          {showRentReminderModal && (
+          {showRentReminderModal && !popupsPaused && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-indigo-200 space-y-4">
                 <div className="flex justify-between items-center">
@@ -4654,17 +4461,25 @@
                   </button>
                 </div>
                 <p className="text-sm text-slate-600">別忘了處理本月房租！</p>
-                <button
-                  onClick={() => setShowRentReminderModal(false)}
-                  className="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2.5 rounded-2xl shadow-md transition text-xs"
-                >
-                  知道了
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setShowRentReminderModal(false)}
+                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl transition text-xs"
+                  >
+                    知道了
+                  </button>
+                  <button
+                    onClick={() => { setShowRentReminderModal(false); openBillReminder('rent', monthsList[0].key, FIXED_BILL_PAYERS.rent); }}
+                    className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-2xl shadow-md transition text-xs"
+                  >
+                    {currentUser === FIXED_BILL_PAYERS.rent ? '去登記房租' : '看房租狀況'}
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
-          {/* 排班模式：班別按鈕固定在畫面底部，捲動看截圖或日曆時也點得到 */}
+          {/* 排班模式：班別按鈕固定在畫面底部，捲動日曆時也點得到 */}
           {shiftMode && activeTab === 'analytics' && (
             <div className="fixed inset-x-0 bottom-0 z-[45] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
               <div className="max-w-3xl mx-auto bg-white/95 backdrop-blur rounded-2xl shadow-2xl border-2 border-sky-300 p-2">
@@ -4709,7 +4524,7 @@
                 <i className="fa-solid fa-calculator text-amber-300"></i>
                 <span className="font-bold text-sm truncate">{calcDisplay}</span>
               </button>
-              <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" className="w-7 h-7 rounded-full bg-white text-slate-500 hover:text-red-600 shadow border border-slate-200 text-xs">
+              <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" className="w-7 h-7 rounded-full bg-white text-slate-500 hover:text-brand-600 shadow border border-slate-200 text-xs">
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -4717,7 +4532,7 @@
           {showCalculatorModal && !calcMinimized && (
             <div
               ref={calcPanelRef}
-              className="fixed z-[55] w-[264px] max-w-[calc(100vw-16px)] bg-white rounded-3xl p-3 shadow-2xl border-2 border-red-200 flex flex-col"
+              className="fixed z-[55] w-[264px] max-w-[calc(100vw-16px)] bg-white rounded-3xl p-3 shadow-2xl border-2 border-brand-200 flex flex-col"
               style={calcPos ? { left: calcPos.x, top: calcPos.y } : { right: 12, bottom: 12 }}
               role="dialog"
               aria-label="計算機"
@@ -4732,14 +4547,14 @@
               >
                 <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
                   <i className="fa-solid fa-grip-vertical text-slate-300"></i>
-                  <i className="fa-solid fa-calculator text-red-500"></i>
+                  <i className="fa-solid fa-calculator text-brand-500"></i>
                   計算機
                 </h3>
                 <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
                   <button type="button" onClick={() => setCalcMinimized(true)} aria-label="縮小計算機" title="縮小" className="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
                     <i className="fa-solid fa-window-minimize text-sm"></i>
                   </button>
-                  <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" title="關閉" className="w-8 h-8 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                  <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" title="關閉" className="w-8 h-8 rounded-full text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
                     <i className="fa-solid fa-xmark text-base"></i>
                   </button>
                 </div>
@@ -4754,26 +4569,26 @@
                   <button onClick={calcClear} className="rounded-2xl font-bold text-base bg-slate-200 text-slate-700 hover:bg-slate-300 transition">C</button>
                   <button onClick={calcToggleSign} className="rounded-2xl font-bold text-base bg-slate-200 text-slate-700 hover:bg-slate-300 transition">+/-</button>
                   <button onClick={calcPercent} className="rounded-2xl font-bold text-base bg-slate-200 text-slate-700 hover:bg-slate-300 transition">%</button>
-                  <button onClick={() => calcInputOperator('÷')} className="rounded-2xl font-bold text-lg bg-red-400 text-white hover:bg-red-500 transition">÷</button>
+                  <button onClick={() => calcInputOperator('÷')} className="rounded-2xl font-bold text-lg bg-brand-400 text-white hover:bg-brand-500 transition">÷</button>
 
                   <button onClick={() => calcInputDigit('7')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">7</button>
                   <button onClick={() => calcInputDigit('8')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">8</button>
                   <button onClick={() => calcInputDigit('9')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">9</button>
-                  <button onClick={() => calcInputOperator('×')} className="rounded-2xl font-bold text-lg bg-red-400 text-white hover:bg-red-500 transition">×</button>
+                  <button onClick={() => calcInputOperator('×')} className="rounded-2xl font-bold text-lg bg-brand-400 text-white hover:bg-brand-500 transition">×</button>
 
                   <button onClick={() => calcInputDigit('4')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">4</button>
                   <button onClick={() => calcInputDigit('5')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">5</button>
                   <button onClick={() => calcInputDigit('6')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">6</button>
-                  <button onClick={() => calcInputOperator('-')} className="rounded-2xl font-bold text-lg bg-red-400 text-white hover:bg-red-500 transition">-</button>
+                  <button onClick={() => calcInputOperator('-')} className="rounded-2xl font-bold text-lg bg-brand-400 text-white hover:bg-brand-500 transition">-</button>
 
                   <button onClick={() => calcInputDigit('1')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">1</button>
                   <button onClick={() => calcInputDigit('2')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">2</button>
                   <button onClick={() => calcInputDigit('3')} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">3</button>
-                  <button onClick={() => calcInputOperator('+')} className="rounded-2xl font-bold text-lg bg-red-400 text-white hover:bg-red-500 transition">+</button>
+                  <button onClick={() => calcInputOperator('+')} className="rounded-2xl font-bold text-lg bg-brand-400 text-white hover:bg-brand-500 transition">+</button>
 
                   <button onClick={() => calcInputDigit('0')} className="col-span-2 rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">0</button>
                   <button onClick={calcInputDecimal} className="rounded-2xl font-bold text-lg bg-slate-50 hover:bg-slate-100 transition">.</button>
-                  <button onClick={calcEquals} className="rounded-2xl font-bold text-lg bg-red-500 text-white hover:bg-red-600 transition">=</button>
+                  <button onClick={calcEquals} className="rounded-2xl font-bold text-lg bg-brand-500 text-white hover:bg-brand-600 transition">=</button>
                 </div>
 
               <div className="flex items-center gap-2 mt-2 shrink-0">
@@ -4782,10 +4597,56 @@
                   倒退
                 </button>
                 {calcFillTarget && (
-                  <button type="button" onClick={fillAmountFromCalc} className="flex-[2] text-xs text-white font-bold py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 shadow transition">
+                  <button type="button" onClick={fillAmountFromCalc} className="flex-[2] text-xs text-white font-bold py-2 rounded-xl bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 shadow transition">
                     填入{calcFillTarget === 'expense' ? '採購' : '帳單'}金額
                   </button>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* 處理某一項提醒時，其他提醒先收在這裡 */}
+          {popupsPaused && !shiftMode && (showUnsettledModal || showRentReminderModal || (showEntryNotice && entryNoticeHasContent)) && (
+            <button
+              type="button"
+              data-reminder-chip
+              onClick={() => { setEventDetail(null); setPopupsPaused(false); }}
+              className="fixed left-4 bottom-4 z-40 bg-white border-2 border-brand-200 text-brand-700 font-bold text-xs px-4 py-2.5 rounded-full shadow-xl hover:bg-brand-50 transition"
+            >
+              🔔 還有其他提醒
+            </button>
+          )}
+
+          {/* Modal: 佈景 */}
+          {showThemeModal && (
+            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowThemeModal(false)}>
+              <div className="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                <div className="flex justify-between items-center">
+                  <h3 className="font-bold text-slate-800">🎨 選佈景</h3>
+                  <button type="button" onClick={() => setShowThemeModal(false)} aria-label="關閉" className="w-8 h-8 text-slate-400 hover:text-slate-600"><i className="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <p className="text-xs text-slate-500">只改你這台裝置，其他人不受影響。</p>
+                {[{ id: 'auto', name: '自動換季', note: `按日期切換，現在是「${window.ROOM204_THEME.themes[window.ROOM204_THEME.autoId()].name}」` }]
+                  .concat(Object.keys(window.ROOM204_THEME.themes).map(id => ({ id, ...window.ROOM204_THEME.themes[id] })))
+                  .map(t => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      data-theme-option={t.id}
+                      aria-pressed={themeState.pref === t.id}
+                      onClick={() => window.ROOM204_THEME.set(t.id)}
+                      className={`w-full flex items-center gap-3 p-3 rounded-2xl border-2 text-left transition ${themeState.pref === t.id ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:border-brand-200'}`}
+                    >
+                      <span className="flex -space-x-2 shrink-0" aria-hidden="true">
+                        {(t.swatch || ['#c81e1e', '#e0a526', '#85ced1']).map(c => <span key={c} className="w-6 h-6 rounded-full border-2 border-white ring-1 ring-slate-200" style={{ background: c }}></span>)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-slate-800">{t.name}</span>
+                        <span className="block text-[11px] text-slate-500">{t.note}</span>
+                      </span>
+                      {themeState.pref === t.id && <i className="fa-solid fa-check text-brand-600"></i>}
+                    </button>
+                  ))}
               </div>
             </div>
           )}
@@ -4794,13 +4655,13 @@
           {showWhatsNew && initialLoadDone && tourStep === null && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88vh]">
-                <div className="bg-gradient-to-r from-red-600 to-emerald-600 p-5 text-white shrink-0">
+                <div className="bg-gradient-to-r from-brand-600 to-accent-600 p-5 text-white shrink-0">
                   <div className="text-xs font-bold opacity-90">✨ {WHATS_NEW_VERSION.slice(5).replace('-', '月')}日更新</div>
-                  <h3 className="text-lg font-bold mt-0.5">🎄 小帳本有新功能！</h3>
+                  <h3 className="text-lg font-bold mt-0.5">{theme.icons.event} 小帳本有新功能！</h3>
                 </div>
                 <div className="p-5 space-y-2.5 overflow-y-auto">
                   {WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(item => (
-                    <div key={item.title} className="flex gap-3 p-3 rounded-2xl bg-red-50/50 border border-red-100">
+                    <div key={item.title} className="flex gap-3 p-3 rounded-2xl bg-brand-50/50 border border-brand-100">
                       <span className="text-xl leading-none shrink-0 mt-0.5">{item.emoji}</span>
                       <div className="min-w-0">
                         <div className="text-sm font-bold text-slate-800">{item.title}</div>
@@ -4812,9 +4673,9 @@
                 <div className="p-5 pt-3 shrink-0 border-t border-slate-100 space-y-2">
                   <div className="flex gap-2">
                     <button type="button" onClick={markWhatsNewSeen} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition">知道了</button>
-                    <button type="button" onClick={startTour} className="flex-[2] bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">🧭 帶我看看（約 30 秒）</button>
+                    <button type="button" onClick={startTour} className="flex-[2] bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">🧭 帶我看看（約 30 秒）</button>
                   </div>
-                  <button type="button" onClick={() => { markWhatsNewSeen(); setShowChangelogModal(true); }} className="w-full text-[11px] text-slate-400 hover:text-red-600 font-bold transition">
+                  <button type="button" onClick={() => { markWhatsNewSeen(); setShowChangelogModal(true); }} className="w-full text-[11px] text-slate-400 hover:text-brand-600 font-bold transition">
                     看完整更新日誌 ›
                   </button>
                 </div>
@@ -4846,9 +4707,9 @@
                   <div className="absolute inset-0 bg-slate-900/60"></div>
                 )}
                 <div className={`absolute left-0 right-0 px-4 flex justify-center ${cardPos}`}>
-                  <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-red-100 p-5">
+                  <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-brand-100 p-5">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">🧭 導覽 {tourStep + 1} / {total}</span>
+                      <span className="text-[10px] font-bold text-brand-600 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-full">🧭 導覽 {tourStep + 1} / {total}</span>
                       {!isLast && <button type="button" onClick={endTour} className="text-xs text-slate-400 hover:text-slate-600 font-bold">跳過</button>}
                     </div>
                     <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
@@ -4859,7 +4720,7 @@
                     <div className="flex items-center gap-2 mt-4">
                       <div className="flex gap-1 mr-auto">
                         {TOUR_STEPS.map((_, i) => (
-                          <span key={i} className={`h-1.5 rounded-full transition-all ${i === tourStep ? 'w-4 bg-red-500' : 'w-1.5 bg-slate-200'}`}></span>
+                          <span key={i} className={`h-1.5 rounded-full transition-all ${i === tourStep ? 'w-4 bg-brand-500' : 'w-1.5 bg-slate-200'}`}></span>
                         ))}
                       </div>
                       {tourStep > 0 && (
@@ -4868,7 +4729,7 @@
                       <button
                         type="button"
                         onClick={() => (isLast ? endTour() : setTourStep(tourStep + 1))}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md transition"
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white text-xs font-bold shadow-md transition"
                       >
                         {isLast ? '完成 🎉' : '下一步'}
                       </button>
@@ -4882,10 +4743,10 @@
           {/* Modal: 更新日誌 */}
           {showChangelogModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-red-100 space-y-4 max-h-[85vh] overflow-y-auto">
+              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-brand-100 space-y-4 max-h-[85vh] overflow-y-auto">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-clipboard-list text-red-500"></i>
+                    <i className="fa-solid fa-clipboard-list text-brand-500"></i>
                     更新日誌
                   </h3>
                   <button onClick={() => setShowChangelogModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -4896,16 +4757,16 @@
                 <button
                   type="button"
                   onClick={startTour}
-                  className="w-full bg-gradient-to-r from-red-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2"
+                  className="w-full bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2"
                 >
                   🧭 看新功能導覽
                 </button>
 
                 <div className="space-y-4">
                   {CHANGELOG.map((entry, idx) => (
-                    <div key={idx} className="bg-red-50/40 border-2 border-red-100 rounded-2xl p-4">
+                    <div key={idx} className="bg-brand-50/40 border-2 border-brand-100 rounded-2xl p-4">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-[10px] font-bold text-red-500 bg-red-100 px-2 py-0.5 rounded-full">{entry.date}</span>
+                        <span className="text-[10px] font-bold text-brand-500 bg-brand-100 px-2 py-0.5 rounded-full">{entry.date}</span>
                         <span className="font-bold text-slate-800 text-sm">{entry.title}</span>
                       </div>
                       <ul className="space-y-1.5 text-xs text-slate-600 list-disc list-inside">
@@ -4923,10 +4784,10 @@
           {/* Modal: 數據備份 */}
           {showBackupModal && (
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-red-100 space-y-4">
+              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-brand-100 space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-database text-red-500"></i>
+                    <i className="fa-solid fa-database text-brand-500"></i>
                     數據備份與匯入
                   </h3>
                   <button onClick={() => setShowBackupModal(false)} className="text-slate-400 hover:text-slate-600">
@@ -4950,11 +4811,11 @@
                       value={backupJsonInput}
                       onChange={(e) => setBackupJsonInput(e.target.value)}
                       placeholder='貼上包含 {"expenses": [...]} 的備份文字'
-                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 text-xs font-mono focus:outline-none focus:border-red-400"
+                      className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-2.5 text-xs font-mono focus:outline-none focus:border-brand-400"
                     ></textarea>
                     <button
                       onClick={handleImportBackup}
-                      className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-2 rounded-2xl shadow transition text-xs mt-2"
+                      className="w-full bg-brand-500 hover:bg-brand-600 text-white font-bold py-2 rounded-2xl shadow transition text-xs mt-2"
                     >
                       確認匯入數據
                     </button>
