@@ -37,6 +37,8 @@
     :root { --brand-50: 254 242 242; --brand-100: 254 226 226; --brand-200: 254 202 202; --brand-300: 252 165 165; --brand-400: 248 113 113; --brand-500: 239 68 68; --brand-600: 220 38 38; --brand-700: 185 28 28; --brand-800: 153 27 27; --brand-900: 127 29 29; --accent-600: 5 150 105; --accent-700: 4 120 87; --trim: 16 185 129; --page: 255 255 255; }
     :root[data-theme="newyear"] { --brand-50: 255 246 240; --brand-100: 253 230 218; --brand-200: 248 203 182; --brand-300: 238 159 128; --brand-400: 221 106 76; --brand-500: 201 58 38; --brand-600: 171 31 23; --brand-700: 140 21 18; --brand-800: 111 17 15; --brand-900: 86 13 12; --accent-600: 165 100 12; --accent-700: 138 82 9; --trim: 217 154 43; --page: 255 243 214; }
     :root[data-theme="spring"] { --brand-50: 240 250 250; --brand-100: 220 242 243; --brand-200: 185 228 230; --brand-300: 133 206 209; --brand-400: 79 176 181; --brand-500: 35 125 131; --brand-600: 29 118 124; --brand-700: 24 95 101; --brand-800: 22 77 82; --brand-900: 18 63 67; --accent-600: 47 127 92; --accent-700: 39 105 76; --trim: 239 143 174; --page: 18 63 67; }
+    :root[data-theme="summer"] { --brand-50: 239 248 255; --brand-100: 219 239 253; --brand-200: 185 224 250; --brand-300: 132 201 244; --brand-400: 63 166 228; --brand-500: 21 119 189; --brand-600: 15 100 159; --brand-700: 13 82 131; --brand-800: 14 68 108; --brand-900: 12 52 81; --accent-600: 194 71 58; --accent-700: 163 56 45; --trim: 255 197 49; --page: 255 255 255; }
+    :root[data-theme="autumn"] { --brand-50: 255 248 237; --brand-100: 254 236 208; --brand-200: 251 214 160; --brand-300: 242 178 102; --brand-400: 224 138 53; --brand-500: 180 90 19; --brand-600: 153 74 16; --brand-700: 123 58 17; --brand-800: 99 48 18; --brand-900: 77 37 15; --accent-600: 102 112 31; --accent-700: 82 90 25; --trim: 224 160 46; --page: 255 244 223; }
 
     .festive-bg {
       background-color: #b91c1c;
@@ -60,8 +62,24 @@
         linear-gradient(170deg, #85ced1 0%, #b4e2e1 38%, #eef8f4 68%, #fde3ea 100%);
       background-size: 150px 150px, 100% 100%;
     }
+    [data-theme="summer"] .festive-bg {
+      background-color: #146ba9;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='56'%3E%3Cpath d='M0 14c15 -9 30 -9 45 0s30 9 45 0' fill='none' stroke='%23fff' stroke-opacity='0.2' stroke-width='2.5' stroke-linecap='round'/%3E%3Cg transform='translate%28-45 28%29'%3E%3Cpath d='M0 14c15 -9 30 -9 45 0s30 9 45 0' fill='none' stroke='%23fff' stroke-opacity='0.13' stroke-width='2.5' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate%2845 28%29'%3E%3Cpath d='M0 14c15 -9 30 -9 45 0s30 9 45 0' fill='none' stroke='%23fff' stroke-opacity='0.13' stroke-width='2.5' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, #1c82c6 0%, #146ba9 50%, #0b4c7d 100%);
+      background-size: 90px 56px, 100% 100%;
+    }
+    [data-theme="autumn"] .festive-bg {
+      background-color: #a54a1c;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg transform='translate%2830 34%29 rotate%2835%29 scale%281.1%29' fill='%23ffd98a' fill-opacity='0.2'%3E%3Cpath d='M0 -14c9 5 10 16 0 25c-10 -9 -9 -20 0 -25z'/%3E%3Cpath d='M0 -6v24' stroke='%236f2f17' stroke-opacity='0.2' stroke-width='1.3'/%3E%3C/g%3E%3Cg transform='translate%28108 92%29 rotate%28-40%29 scale%281.45%29' fill='%23ffd98a' fill-opacity='0.16'%3E%3Cpath d='M0 -14c9 5 10 16 0 25c-10 -9 -9 -20 0 -25z'/%3E%3Cpath d='M0 -6v24' stroke='%236f2f17' stroke-opacity='0.16' stroke-width='1.3'/%3E%3C/g%3E%3Cg transform='translate%28112 24%29 rotate%28110%29 scale%280.75%29' fill='%23ffd98a' fill-opacity='0.24'%3E%3Cpath d='M0 -14c9 5 10 16 0 25c-10 -9 -9 -20 0 -25z'/%3E%3Cpath d='M0 -6v24' stroke='%236f2f17' stroke-opacity='0.24' stroke-width='1.3'/%3E%3C/g%3E%3Cg transform='translate%2844 116%29 rotate%28-110%29 scale%280.85%29' fill='%23ffd98a' fill-opacity='0.2'%3E%3Cpath d='M0 -14c9 5 10 16 0 25c-10 -9 -9 -20 0 -25z'/%3E%3Cpath d='M0 -6v24' stroke='%236f2f17' stroke-opacity='0.2' stroke-width='1.3'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(165deg, #b35c18 0%, #994417 50%, #6f2f17 100%);
+      background-size: 150px 150px, 100% 100%;
+    }
     [data-theme="newyear"] .theme-hero { background-image: linear-gradient(120deg, #ffffff 45%, #fff0cf 100%); }
     [data-theme="spring"] .theme-hero { background-image: linear-gradient(120deg, #ffffff 40%, #dcf2f3 75%, #fde8ee 100%); }
+    [data-theme="summer"] .theme-hero { background-image: linear-gradient(120deg, #ffffff 40%, #e2f3fe 72%, #fff1c4 100%); }
+    [data-theme="autumn"] .theme-hero { background-image: linear-gradient(120deg, #ffffff 40%, #fff3dc 72%, #fbdcb4 100%); }
 
     .festive-candy-strip {
       height: 12px;
@@ -69,6 +87,8 @@
     }
     [data-theme="newyear"] .festive-candy-strip { height: 8px; background: linear-gradient(90deg, #b8791a, #ffe39a 25%, #d99a2b 50%, #ffe39a 75%, #b8791a); }
     [data-theme="spring"] .festive-candy-strip { height: 8px; background: repeating-linear-gradient(90deg, #ffffff 0 24px, #f4a9c0 24px 48px, #ffffff 48px 72px, #ffe08a 72px 96px); }
+    [data-theme="summer"] .festive-candy-strip { height: 8px; background: repeating-linear-gradient(90deg, #ffffff 0 24px, #ff7a66 24px 48px, #ffffff 48px 72px, #ffc531 72px 96px); }
+    [data-theme="autumn"] .festive-candy-strip { height: 8px; background: repeating-linear-gradient(90deg, #e0a02e 0 24px, #fff4df 24px 48px, #66701f 48px 72px, #fff4df 72px 96px); }
 
     .festive-garland { display: flex; padding: 0 4px; overflow: hidden; }
     .festive-garland > span { position: relative; flex: 1; }
@@ -84,22 +104,26 @@
       background: var(--bulb); box-shadow: 0 0 10px 3px var(--bulb);
       animation: festive-twinkle var(--dur, 1.4s) ease-in-out var(--delay, 0s) infinite alternate;
     }
-    /* 新年燈籠、春日花串 */
-    .g-lantern { height: 66px; }
-    .g-bloom { height: 40px; }
-    .g-lantern svg, .g-bloom svg {
-      position: absolute; left: 50%; top: 0; transform-origin: top center;
+    /* 新年燈籠和爆竹；其他季節的掛飾共用 .g-charm */
+    .g-lantern, .g-cracker { height: 68px; }
+    .festive-garland > .g-cracker { flex: 0 0 18px; }
+    .g-charm { height: 42px; }
+    .festive-garland svg {
+      position: absolute; left: 0; right: 0; top: 0; margin: 0 auto; transform-origin: top center;
       animation: festive-swing 3.2s ease-in-out var(--delay, 0s) infinite alternate;
     }
-    .g-lantern svg { width: 40px; margin-left: -20px; filter: drop-shadow(0 3px 7px rgba(255, 190, 80, 0.45)); }
-    .g-bloom svg { width: 28px; margin-left: -14px; }
-    .g-bloom::before {
+    .g-lantern svg { width: min(40px, 100%); filter: drop-shadow(0 3px 7px rgba(255, 190, 80, 0.45)); }
+    .g-cracker svg { width: 18px; overflow: visible; }
+    .g-cracker .spark { transform-box: fill-box; transform-origin: center; animation: cracker-spark 0.5s steps(2) infinite alternate; }
+    @keyframes cracker-spark { from { transform: scale(0.65) rotate(0deg); opacity: 0.7; } to { transform: scale(1.25) rotate(30deg); opacity: 1; } }
+    .g-charm svg { width: 28px; }
+    .g-charm::before {
       content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 18px;
-      border-bottom: 2px solid #4b9a72; border-radius: 0 0 50% 50%;
+      border-bottom: 2px solid var(--vine, #4b9a72); border-radius: 0 0 50% 50%;
     }
     @keyframes festive-swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
     @media (max-width: 640px) {
-      .festive-garland .g-bulb:nth-child(n+13), .festive-garland .g-bloom:nth-child(n+10), .festive-garland .g-lantern:nth-child(n+9) { display: none; }
+      .festive-garland .g-bulb:nth-child(n+13), .festive-garland .g-charm:nth-child(n+10) { display: none; }
     }
 
     /* z-index -1 讓燈光畫在 body 背景之上、所有內容之下 */
@@ -126,6 +150,9 @@
     /* 花瓣：春日的飄落和撒花共用 */
     .petal { width: 12px; height: 12px; border-radius: 90% 10% 90% 40%; background: linear-gradient(135deg, #ffe3ec, #f08fae); }
 
+    /* 夏日的水泡 */
+    .bubble { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.95); background: radial-gradient(circle at 32% 30%, #ffffff 0 14%, rgba(132, 201, 244, 0.45) 22% 100%); }
+
     .festive-badge-pulse { animation: festive-badge-pulse 1.8s ease-in-out infinite; }
     @keyframes festive-badge-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
@@ -134,7 +161,7 @@
     @keyframes jump-flash { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--brand-500) / 0); } 50% { box-shadow: 0 0 0 5px rgb(var(--brand-500) / 0.65); } }
 
     @media (prefers-reduced-motion: reduce) {
-      .g-bulb::after, .festive-garland svg, .festive-bokeh > *, .festive-badge-pulse { animation: none; }
+      .g-bulb::after, .festive-garland svg, .g-cracker .spark, .festive-bokeh > *, .festive-badge-pulse { animation: none; }
       .festive-snow { display: none; }
       .jump-flash { animation: none; box-shadow: 0 0 0 4px rgb(var(--brand-500) / 0.65); }
     }
@@ -147,41 +174,51 @@
   <div class="festive-snow" id="festive-snow" aria-hidden="true"></div>
   <script>
     // ===== 佈景：畫面出來前就套好，避免先閃一下舊顏色 =====
-    // 加新佈景：themes 加一筆、autoId 加日期、<style> 加 [data-theme="..."] 的顏色
+    // 全部按日期自動換。加新佈景：themes 加一筆、autoId 加日期、<style> 加 [data-theme="..."] 的顏色
+    // 新年佈景的燈籠字和 🐐 是 2027 羊年專用，2028 年要改
     window.ROOM204_THEME = (function () {
-      var KEY = 'ROOM204_THEME_PREF';
       var themes = {
         christmas: {
-          name: '聖誕', note: '12 月 1 日 – 12 月 30 日', badge: '聖誕限定版 🎅', badgeIcon: 'fa-snowflake',
-          swatch: ['#c81e1e', '#ffffff', '#15803d'],
+          badge: '聖誕限定版 🎅', badgeIcon: 'fa-snowflake',
           icons: { hero: '🎄', expenses: '🎁', dinner: '🦃', settle: '🎅', bills: '🔔', billForm: '🧦', event: '🎄', overview: '⭐' },
           glow: ['#ef4444', '#facc15', '#22c55e', '#38bdf8'], fall: ['❄️', '🎁', '❄️', '⭐', '❄️'],
           paper: ['#dc2626', '#16a34a', '#facc15', '#ffffff'], party: ['🎁', '⭐', '❄️', '🎄', '🔔']
         },
         newyear: {
-          name: '新年', note: '12 月 31 日 – 2 月 20 日（元宵）', badge: '2027 新年限定版 🐐', badgeIcon: 'fa-star',
-          swatch: ['#94140f', '#e8b445', '#fff0cf'],
+          badge: '2027 新年限定版 🐐', badgeIcon: 'fa-star',
           icons: { hero: '🧧', expenses: '🍊', dinner: '🥟', settle: '🧧', bills: '🏮', billForm: '🐐', event: '🎆', overview: '✨' },
           glow: ['#ffd36b', '#ffb03b', '#fff0c2'], fall: ['✨', '🧧', '✨', '🍊', '✨'],
-          paper: ['#ffd36b', '#e8b445', '#d62b1f', '#fff0c2'], party: ['🧧', '🎆', '🐐', '🍊', '🏮']
+          paper: ['#ffd36b', '#e8b445', '#d62b1f', '#fff0c2'], party: ['🧨', '🧧', '🐐', '🍊', '🏮']
         },
         spring: {
-          name: '2027 春日', note: '2 月 21 日起，主色 Pantone Aqua Splash', badge: '2027 春日限定版 🌸', badgeIcon: 'fa-seedling',
-          swatch: ['#85ced1', '#f4a9c0', '#ffe08a'],
+          badge: '2027 春日限定版 🌸', badgeIcon: 'fa-seedling',
           icons: { hero: '🌷', expenses: '🧺', dinner: '🥗', settle: '🦋', bills: '🐝', billForm: '🌱', event: '🌷', overview: '🌼' },
-          glow: ['#ffffff', '#fbd3df', '#fff1bf'], fall: null,
+          glow: ['#ffffff', '#fbd3df', '#fff1bf'], drop: 'petal',
           paper: ['#85ced1', '#ffffff', '#ffe08a', '#f4a9c0'], party: ['🌸', '🌷', '🦋', '🌼', '🍃']
+        },
+        summer: {
+          badge: '夏日限定版 🍉', badgeIcon: 'fa-sun',
+          icons: { hero: '🍉', expenses: '🍋', dinner: '🍦', settle: '🐬', bills: '🐚', billForm: '⛱️', event: '🏖️', overview: '🌻' },
+          glow: ['#ffffff', '#ffe58a', '#bfe9ff'], drop: 'bubble',
+          paper: ['#ffc531', '#ffffff', '#ff7a66', '#84c9f4'], party: ['🍉', '🍋', '🐚', '🌻', '🍦']
+        },
+        autumn: {
+          badge: '秋日限定版 🍁', badgeIcon: 'fa-leaf',
+          icons: { hero: '🍁', expenses: '🌰', dinner: '🍲', settle: '🦔', bills: '🍄', billForm: '🌾', event: '🍂', overview: '🥮' },
+          glow: ['#ffd98a', '#ffb35c', '#fff0cf'], fall: ['🍁', '🍂', '🍁', '🍂', '🌰'],
+          paper: ['#e0a02e', '#d9622b', '#fff4df', '#8a9433'], party: ['🍁', '🍂', '🌰', '🍄', '🎃']
         }
       };
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var pref = 'auto', current = null;
-      try { pref = localStorage.getItem(KEY) || 'auto'; } catch (e) {}
-      if (!themes[pref]) pref = 'auto';
+      var current = null;
+      try { localStorage.removeItem('ROOM204_THEME_PREF'); } catch (e) {} // 舊版手動選的佈景，現在一律按日期
 
       function autoId() {
         var d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
         if (md >= 1231 || md <= 220) return 'newyear';
-        return md >= 1201 ? 'christmas' : 'spring';
+        if (md >= 1201) return 'christmas';
+        if (md >= 901) return 'autumn';
+        return md >= 601 ? 'summer' : 'spring';
       }
       function el(tag, cls, css) {
         var x = document.createElement(tag);
@@ -202,6 +239,41 @@
         for (var a = 0; a < 360; a += 72) p += '<ellipse cx="16" cy="17" rx="5.4" ry="7.4" transform="rotate(' + a + ' 16 24)" fill="' + c + '"/>';
         return '<svg viewBox="0 0 32 38"><path d="M16 4v10" stroke="#4b9a72" stroke-width="1.8"/><path d="M16 8c4-4 8-4 10-2-2 4-6 5-10 2z" fill="#6bb58c"/>' + p + '<circle cx="16" cy="24" r="4" fill="' + mid + '"/></svg>';
       };
+      // 一串爆竹：左右交錯的紅炮仗，尾端有火花
+      var cracker = function () {
+        var g = '';
+        for (var i = 0; i < 6; i++) {
+          var y = 9 + i * 7.4;
+          [[-1, 32], [1, -32]].forEach(function (d) {
+            g += '<g transform="translate(' + (9 + d[0] * 3.6) + ' ' + (y + (d[0] > 0 ? 3 : 0)) + ') rotate(' + d[1] + ')"><rect x="-2.3" y="-1" width="4.6" height="9" rx="1.2" fill="#e8281c" stroke="#8f100b" stroke-width=".5"/><rect x="-2.3" y="-1" width="4.6" height="2" rx=".8" fill="#ffd36b"/></g>';
+          });
+        }
+        return '<svg viewBox="0 0 18 68"><path d="M9 0v56" stroke="#e8b445" stroke-width="1.2"/><rect x="4" y="3" width="10" height="4" rx="1.4" fill="#e8b445"/>' + g
+          + '<path class="spark" d="M9 53l1.6 4 4.2-1.4-2.4 3.6 3.6 2.4-4.4.2.4 4.6-3-3.4-3 3.4.4-4.6-4.4-.2 3.6-2.4-2.4-3.6 4.2 1.4z" fill="#ffe39a" stroke="#ff9d2e" stroke-width=".7"/></svg>';
+      };
+      var melon = function () {
+        return '<svg viewBox="0 0 32 40"><path d="M16 4v11" stroke="#fff" stroke-width="1.4"/><path d="M3 16h26a13 13 0 0 1-26 0z" fill="#2f9e5b"/><path d="M5 16h22a11 11 0 0 1-22 0z" fill="#eaf7d5"/><path d="M6.6 16h18.8a9.4 9.4 0 0 1-18.8 0z" fill="#ff5f57"/><path d="M12 18.500v2M16 20v2M20 18.500v2" stroke="#4a1c1c" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      };
+      var lemon = function () {
+        var g = '';
+        for (var a = 0; a < 360; a += 45) g += '<path d="M16 24V16.500" transform="rotate(' + a + ' 16 24)"/>';
+        return '<svg viewBox="0 0 32 40"><path d="M16 4v10" stroke="#fff" stroke-width="1.4"/><circle cx="16" cy="24" r="11" fill="#ffc531"/><circle cx="16" cy="24" r="9" fill="#fff6cf"/><circle cx="16" cy="24" r="7.800" fill="#ffdd57"/><g stroke="#fff6cf" stroke-width="1.3">' + g + '</g></svg>';
+      };
+      var shell = function () {
+        return '<svg viewBox="0 0 32 40"><path d="M16 4v10" stroke="#fff" stroke-width="1.4"/><path d="M16 34L5 23c-1-6 5-10 11-10s12 4 11 10z" fill="#ffb3a1"/><path d="M16 34L9 17M16 34V13.500M16 34l7-17" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/><rect x="12" y="32" width="8" height="3.500" rx="1.500" fill="#ff8f7a"/></svg>';
+      };
+      var maple = function (c) {
+        return '<svg viewBox="0 0 32 40"><path d="M16 4v32" stroke="#4d250f" stroke-width="1.4"/><path d="M16 9l3 6 4-2-1 6 7-1-3 4 3 2-7 4 1 3-7-1-7 1 1-3-7-4 3-2-3-4 7 1-1-6 4 2z" fill="' + c + '"/><path d="M16 14v16M16 26l-6-5M16 26l6-5" stroke="#fff" stroke-opacity=".45" stroke-width="1" fill="none"/></svg>';
+      };
+      var acorn = function () {
+        return '<svg viewBox="0 0 32 40"><path d="M16 4v11" stroke="#4d250f" stroke-width="1.6"/><path d="M8 21h16c0 7-4 11-8 14-4-3-8-7-8-14z" fill="#e0a02e"/><path d="M6 21c0-5 5-7 10-7s10 2 10 7c0 1.500-20 1.500-20 0z" fill="#5a2c12"/><path d="M12 24c0 3 1 5 2 6" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>';
+      };
+      var charms = {
+        spring: [function () { return bloom('#f4a9c0', '#f6c244'); }, function () { return bloom('#ffffff', '#f6c244'); }, function () { return bloom('#ffe08a', '#ffffff'); }],
+        summer: [melon, lemon, shell],
+        autumn: [function () { return maple('#f0862e'); }, acorn, function () { return maple('#f2c14a'); }]
+      };
+      var vines = { spring: '#4b9a72', summer: '#ffffff', autumn: '#4d250f' };
       var burst = function (c) {
         var l = '';
         for (var a = 0; a < 360; a += 24) l += '<path d="M50 ' + (a % 48 ? 26 : 34) + 'V' + (a % 48 ? 12 : 4) + '" transform="rotate(' + a + ' 50 50)"/><circle cx="50" cy="' + (a % 48 ? 7 : 0.5) + '" r="1.6" fill="' + c + '" stroke="none" transform="rotate(' + a + ' 50 50)"/>';
@@ -212,13 +284,24 @@
         var t = themes[id], i, x, c;
         var garland = document.getElementById('festive-garland'), bokeh = document.getElementById('festive-bokeh'), snow = document.getElementById('festive-snow');
         garland.innerHTML = bokeh.innerHTML = snow.innerHTML = '';
-        var kinds = { christmas: ['g-bulb', 32], newyear: ['g-lantern', 16], spring: ['g-bloom', 26] }[id];
-        var words = '新年快樂萬事如意', flowers = ['#f4a9c0', '#ffffff', '#ffe08a'];
-        for (i = 0; i < kinds[1]; i++) {
-          x = el('span', kinds[0], { '--delay': -rnd(0, 3).toFixed(2) + 's' });
-          if (id === 'christmas') { x.style.setProperty('--bulb', t.glow[i % 4]); x.style.setProperty('--dur', rnd(1.1, 1.9).toFixed(2) + 's'); }
-          else x.innerHTML = id === 'newyear' ? lantern(words[i % 8]) : bloom(flowers[i % 3], i % 3 === 2 ? '#ffffff' : '#f6c244');
+        var hang = function (cls, html) {
+          x = el('span', cls, { '--delay': -rnd(0, 3).toFixed(2) + 's' });
+          x.innerHTML = html || '';
           garland.appendChild(x);
+          return x;
+        };
+        if (id === 'christmas') {
+          for (i = 0; i < 32; i++) {
+            hang('g-bulb');
+            x.style.setProperty('--bulb', t.glow[i % 4]); x.style.setProperty('--dur', rnd(1.1, 1.9).toFixed(2) + 's');
+          }
+        } else if (id === 'newyear') {
+          // 爆竹隔開兩句吉祥話，兩邊也各掛一串
+          '|丁未羊年迪吉|常樂無憂|'.split('').forEach(function (ch) {
+            if (ch === '|') hang('g-cracker', cracker()); else hang('g-lantern', lantern(ch));
+          });
+        } else {
+          for (i = 0; i < 26; i++) hang('g-charm', charms[id][i % 3]()).style.setProperty('--vine', vines[id]);
         }
         for (i = 0; i < 26; i++) {
           var size = rnd(6, 16); c = t.glow[i % t.glow.length];
@@ -230,7 +313,7 @@
           x.innerHTML = burst(n % 2 ? '#ffb03b' : '#ffd36b'); bokeh.appendChild(x);
         });
         for (i = 0; i < 10; i++) {
-          x = el('span', t.fall ? '' : 'petal', { left: (4 + i * 9.6) + '%', animationDuration: rnd(9, 14).toFixed(1) + 's', animationDelay: -rnd(0, 12).toFixed(1) + 's', '--drift': rnd(-30, 30).toFixed(0) + 'px' });
+          x = el('span', t.drop || '', { left: (4 + i * 9.6) + '%', animationDuration: rnd(9, 14).toFixed(1) + 's', animationDelay: -rnd(0, 12).toFixed(1) + 's', '--drift': rnd(-30, 30).toFixed(0) + 'px' });
           if (t.fall) { x.textContent = t.fall[i % t.fall.length]; x.style.fontSize = rnd(0.8, 1.25).toFixed(2) + 'rem'; }
           else x.style.setProperty('--spin', rnd(200, 700).toFixed(0) + 'deg');
           snow.appendChild(x);
@@ -244,7 +327,7 @@
         for (var i = 0; i < 90; i++) {
           var p = el('span', '', { left: rnd(0, 100) + 'vw', '--dx': rnd(-80, 80) + 'px', '--rot': rnd(-450, 450) + 'deg', animationDuration: rnd(2.6, 4.4) + 's', animationDelay: rnd(0, 0.8) + 's' });
           if (i % 6 === 0) { p.textContent = t.party[(i / 6) % t.party.length]; p.style.fontSize = rnd(16, 28) + 'px'; }
-          else if (current === 'spring' && i % 3) p.className = 'petal';
+          else if (t.drop && i % 3) p.className = t.drop;
           else { p.style.background = t.paper[i % t.paper.length]; p.style.width = rnd(7, 13) + 'px'; p.style.height = rnd(11, 19) + 'px'; if (Math.random() < 0.3) p.style.borderRadius = '50%'; }
           box.appendChild(p);
         }
@@ -253,17 +336,16 @@
       }
 
       function apply() {
-        var id = pref === 'auto' ? autoId() : pref;
+        var id = autoId();
         if (id === current) return false;
         current = id;
         document.documentElement.setAttribute('data-theme', id);
         decorate(id);
         return true;
       }
-      function notify() { window.dispatchEvent(new Event('room204-theme')); }
       apply();
       // 頁面一直開著跨過換季那天，回到頁面時補換
-      document.addEventListener('visibilitychange', function () { if (!document.hidden && apply()) notify(); });
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && apply()) window.dispatchEvent(new Event('room204-theme')); });
 
       // 等 React 畫面真的出現才撒花，否則會在編譯 JSX 的空白頁上就播完
       document.addEventListener('DOMContentLoaded', function () {
@@ -273,16 +355,7 @@
         obs.observe(root, { childList: true });
       });
 
-      return {
-        themes: themes, autoId: autoId,
-        get: function () { return { pref: pref, id: current }; },
-        set: function (next) {
-          pref = themes[next] ? next : 'auto';
-          try { localStorage.setItem(KEY, pref); } catch (e) {}
-          if (apply()) party();
-          notify();
-        }
-      };
+      return { get: function () { return themes[current]; } };
     })();
   </script>
   <div id="root"></div>
@@ -358,9 +431,8 @@
     const WHATS_NEW_VERSION = '2026-12-27';
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 3;
+    const WHATS_NEW_NEW_COUNT = 2;
     const WHATS_NEW_ITEMS = [
-      { emoji: '🎨', title: '會換季的佈景', text: '12 月 31 日自動換成新年佈景，2 月 21 日換成 2027 春日佈景（主色是 Pantone 2027 年度色 Aqua Splash）。想先看，按頂部的「佈景」。' },
       { emoji: '👉', title: '提醒可以直接點進去', text: '提醒視窗的每一項都可以點，會跳到要處理的那一格並閃一下。其他提醒先收在左下角，按「還有其他提醒」再看。' },
       { emoji: '📊', title: '每月採購', text: '「日曆和數據」頁改成一個月一行，直接看每個月花了多少；點月份看類別。上傳相片的功能已經拿掉。' },
       { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
@@ -379,7 +451,6 @@
     // tab：這一步要切到哪個分頁（null＝不切換）；target：要高亮的 data-tour 元素（null＝置中說明）
     // 導覽只介紹這次的新功能
     const TOUR_STEPS = [
-      { tab: null, target: 'theme-button', emoji: '🎨', title: '會換季的佈景', text: '小帳本會按日期自動換佈景。想先看新年或春日的樣子，按這裡選，只會改你這台裝置。' },
       { tab: 'analytics', target: 'monthly-purchases', emoji: '📊', title: '每月採購', text: '一個月一行，直接看每個月花了多少。點月份可以看那個月買了什麼類別、各人付了多少。' },
       { tab: null, target: null, emoji: '👉', title: '提醒可以直接點進去', text: '打開時跳出的提醒，每一項都可以點，會帶你到要處理的那一格。想再看一次導覽，按頂部的「新功能」。' }
     ];
@@ -387,7 +458,7 @@
     const CHANGELOG = [
       {
         date: WHATS_NEW_VERSION,
-        title: '換季佈景、提醒直達',
+        title: '提醒直達、每月採購',
         items: WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
@@ -1017,11 +1088,9 @@
       const [showEntryNotice, setShowEntryNotice] = useState(false);
 
       // 佈景由頁首的 script 管理（畫面出來前就要套好），這裡只跟著它更新 emoji 和文字
-      const [showThemeModal, setShowThemeModal] = useState(false);
-      const [themeState, setThemeState] = useState(() => window.ROOM204_THEME.get());
-      const theme = window.ROOM204_THEME.themes[themeState.id];
+      const [theme, setTheme] = useState(() => window.ROOM204_THEME.get());
       useEffect(() => {
-        const sync = () => setThemeState(window.ROOM204_THEME.get());
+        const sync = () => setTheme(window.ROOM204_THEME.get());
         window.addEventListener('room204-theme', sync);
         return () => window.removeEventListener('room204-theme', sync);
       }, []);
@@ -2541,11 +2610,11 @@
                 <span className="text-2xl">{theme.icons.hero}</span>
                 <h1 className="text-2xl font-bold text-slate-800 tracking-tight">204室小帳本</h1>
 
-                {/* 佈景標籤：點一下可以換佈景 */}
-                <button type="button" onClick={() => setShowThemeModal(true)} className="festive-badge-pulse text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm">
+                {/* 佈景標籤 */}
+                <span className="festive-badge-pulse text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-sm">
                   <i className={`fa-solid ${theme.badgeIcon}`}></i>
                   <span>{theme.badge}</span>
-                </button>
+                </span>
 
                 {/* Supabase 實時燈號 */}
                 <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 transition shadow-sm ${
@@ -2584,15 +2653,6 @@
                   title="計算機"
                 >
                   <i className="fa-solid fa-calculator"></i>
-                </button>
-
-                <button
-                  data-tour="theme-button"
-                  onClick={() => setShowThemeModal(true)}
-                  className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 font-bold px-3 py-1.5 rounded-full text-xs transition flex items-center gap-1.5"
-                >
-                  <i className="fa-solid fa-palette"></i>
-                  <span>佈景</span>
                 </button>
 
                 <button
@@ -4615,40 +4675,6 @@
             >
               🔔 還有其他提醒
             </button>
-          )}
-
-          {/* Modal: 佈景 */}
-          {showThemeModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setShowThemeModal(false)}>
-              <div className="bg-white rounded-3xl p-5 max-w-sm w-full shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800">🎨 選佈景</h3>
-                  <button type="button" onClick={() => setShowThemeModal(false)} aria-label="關閉" className="w-8 h-8 text-slate-400 hover:text-slate-600"><i className="fa-solid fa-xmark text-lg"></i></button>
-                </div>
-                <p className="text-xs text-slate-500">只改你這台裝置，其他人不受影響。</p>
-                {[{ id: 'auto', name: '自動換季', note: `按日期切換，現在是「${window.ROOM204_THEME.themes[window.ROOM204_THEME.autoId()].name}」` }]
-                  .concat(Object.keys(window.ROOM204_THEME.themes).map(id => ({ id, ...window.ROOM204_THEME.themes[id] })))
-                  .map(t => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      data-theme-option={t.id}
-                      aria-pressed={themeState.pref === t.id}
-                      onClick={() => window.ROOM204_THEME.set(t.id)}
-                      className={`w-full flex items-center gap-3 p-3 rounded-2xl border-2 text-left transition ${themeState.pref === t.id ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:border-brand-200'}`}
-                    >
-                      <span className="flex -space-x-2 shrink-0" aria-hidden="true">
-                        {(t.swatch || ['#c81e1e', '#e0a526', '#85ced1']).map(c => <span key={c} className="w-6 h-6 rounded-full border-2 border-white ring-1 ring-slate-200" style={{ background: c }}></span>)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-slate-800">{t.name}</span>
-                        <span className="block text-[11px] text-slate-500">{t.note}</span>
-                      </span>
-                      {themeState.pref === t.id && <i className="fa-solid fa-check text-brand-600"></i>}
-                    </button>
-                  ))}
-              </div>
-            </div>
           )}
 
           {/* Modal: 新功能公告 */}
