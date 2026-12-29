@@ -431,7 +431,7 @@
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
     const WHATS_NEW_NEW_COUNT = 4;
     const WHATS_NEW_ITEMS = [
-      { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
+      { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
       { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
       { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：點室友還沒做的圖案，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
       { emoji: '🔍', title: '圖案多了，還可以搜尋', text: 'Bingo、日曆和頭像都可以用。打「跑步」、「開心」或 cake，就會找到相關的圖案；也會看你打的名字，先猜你想要哪個。' },
@@ -973,6 +973,8 @@
 洗碗 dishes=🍽️ 🧽 🫧
 倒垃圾 垃圾 trash bin=🗑️ 🚮 ♻️
 環保 回收 recycle eco=♻️ 🌍 🌱 🌳
+pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
+升級 等級 練等 練級 level up=🎮 📈 🆙 ⭐ 🏆 🚀
 維修 修理 裝修 工具 repair fix tools=🔧 🛠️ 🔨 🪛 🧰
 搬屋 搬家 新家 家 屋企 房子 home house move=🏠 🏡 📦 🔑 🚚 🛋️
 快遞 包裹 收件 parcel delivery=📦 🚚 📬 📮
@@ -1329,8 +1331,9 @@
     // ===== 2027 Bingo：一起走回家，互相提醒 =====
     // 不計分、不排名。每個目標像一棵植物：做得越多，由種子 → 發芽 → 開花 → 結果。發芽就可以連線
     // 存在 data.bingo2027：
-    //   goals  [{ id, title, emoji, every: 'day'|'week'|'month'|'year', times, avg: 是否看全年平均, who: [人], pos: { 人: 第幾格 }, by, createdAt }]
-    //   marks  { 目標id: [{ id: 'MMDD', by }] }　同一個目標一天只記一次；id 刻意寫短，全年下來才不會太大
+    //   goals  [{ id, title, emoji, every: 'day'|'week'|'month'|'year', times, avg: 是否看全年平均, who: [人], pos: { 人: 第幾格 }, by, createdAt,
+    //            level: { from, to, unit } }]　有 level 就是「由 92 升到 130」這種，every 照存 'year'，舊版本看到也不會出錯
+    //   marks  { 目標id: [{ id: 'MMDD', by, v: 升級目標那天的數字 }] }　同一個目標一天只記一次；id 刻意寫短，全年下來才不會太大
     //   nudges [{ id, kind: 'remind'|'cheer', from, to, goalId, date }]
     const BINGO_YEAR = 2027;
     const BINGO_KEY = 'bingo2027';
@@ -1359,11 +1362,17 @@
     const markDate = (id) => `${BINGO_YEAR}-${id.slice(0, 2)}-${id.slice(2)}`;
 
     const bingoTimes = (g) => g.every === 'day' ? 1 : Math.max(1, g.times || 1);
-    const everyText = (g) => g.every === 'day' ? '每天' : `${g.avg ? '平均' : ''}${BINGO_EVERY[g.every].name} ${bingoTimes(g)} 次`;
-    const everyShort = (g) => { const n = bingoTimes(g); return g.every === 'day' ? '每天' : g.every === 'year' ? `${n} 次` : (g.avg ? '平均' : '') + (g.every === 'week' ? '每週' : '每月') + (n > 1 || g.avg ? ` ${n} 次` : ''); };
+    // 升級目標：unit 是 LV、£ 就放前面，其他放後面
+    const lvNum = (v) => Number.isFinite(v) ? v.toLocaleString('en-GB', { maximumFractionDigits: 2 }) : '？';
+    const lvText = (L, v) => /^(lv|£|\$|€)/i.test(L.unit || '') ? `${L.unit}${/^lv/i.test(L.unit) ? ' ' : ''}${lvNum(v)}` : `${lvNum(v)}${L.unit ? ' ' + L.unit : ''}`;
+    const lvSpan = (L) => Math.abs(L.to - L.from);
+    const lvGone = (L, v) => Math.min(lvSpan(L), Math.max(0, (v - L.from) * (L.to < L.from ? -1 : 1)));
+    const lvReady = (g) => !g.level || (Number.isFinite(g.level.from) && Number.isFinite(g.level.to) && g.level.from !== g.level.to);
+    const everyText = (g) => g.level ? `${lvText(g.level, g.level.from)} → ${lvNum(g.level.to)}` : g.every === 'day' ? '每天' : `${g.avg ? '平均' : ''}${BINGO_EVERY[g.every].name} ${bingoTimes(g)} 次`;
+    const everyShort = (g) => { const n = bingoTimes(g); if (g.level) { const t = `${lvNum(g.level.from)}→${lvNum(g.level.to)}`; return t.length > 7 ? `→${lvNum(g.level.to)}` : t; } return g.every === 'day' ? '每天' : g.every === 'year' ? `${n} 次` : (g.avg ? '平均' : '') + (g.every === 'week' ? '每週' : '每月') + (n > 1 || g.avg ? ` ${n} 次` : ''); };
     const bingoSlot = (every, iso) => every === 'day' ? iso : every === 'week' ? isoWeek(iso) : every === 'month' ? iso.slice(0, 7) : iso.slice(0, 4);
     // 發芽、開花、結果各要做多少次：定期的看一年下來的幾成，今年幾次的做滿就結果；看全年平均的，做夠全年的次數才結果
-    const bingoGrow = (g) => { const t = BINGO_EVERY[g.every].periods * bingoTimes(g); return (g.every === 'year' ? [.25, .6, 1] : [.15, .42, g.avg ? 1 : .72]).map(f => Math.ceil(t * f)); };
+    const bingoGrow = (g) => { if (g.level) { const L = lvSpan(g.level); return [.15, .5, 1].map(f => Number.isInteger(L) ? Math.ceil(L * f) : L * f); } const t = BINGO_EVERY[g.every].periods * bingoTimes(g); return (g.every === 'year' ? [.25, .6, 1] : [.15, .42, g.avg ? 1 : .72]).map(f => Math.ceil(t * f)); };
 
     // 某人的 25 格。位置撞到（兩台裝置同時加）就排去下一個空格，每台裝置算出來都一樣
     function bingoCard(goals, person) {
@@ -1383,6 +1392,17 @@
       ids.forEach(id => {
         const g = goalMap[id], n = bingoTimes(g), grow = bingoGrow(g), worth = g.every === 'week' ? Math.min(7, 2 + n) / n : g.every === 'day' ? 1 : 3;
         const cell = cells[id] = { count: 0, stage: 0, dates: new Map(), slot: {}, grown: [] };
+        if (g.level) { // 記的是「去到哪裡」：一天一個數字，同一天以最後那個為準；長大了就不會縮回去
+          const byDay = new Map(); (marks[id] || []).forEach(m => { const d = markDate(m.id); if (Number.isFinite(m.v) && d <= today) byDay.set(d, m); });
+          cell.value = g.level.from; cell.log = [];
+          [...byDay.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).forEach(([date, m]) => {
+            if (date >= week && lvGone(g.level, m.v) > lvGone(g.level, cell.value)) steps += worth;
+            cell.dates.set(date, m.by); cell.value = m.v; cell.log.push({ date, v: m.v, by: m.by }); cell.count = Math.max(cell.count, lvGone(g.level, m.v));
+            const st = grow.filter(t => cell.count >= t - 1e-9).length;
+            if (st > cell.stage) { cell.stage = st; cell.grown.push({ stage: st, date }); }
+          });
+          return;
+        }
         if (g.every === 'day') full += 7; else if (g.every === 'week') full += Math.min(7, 2 + n);
         [...(marks[id] || [])].sort((a, b) => a.id < b.id ? -1 : 1).forEach(m => {
           const date = markDate(m.id), key = bingoSlot(g.every, date);
@@ -1409,14 +1429,15 @@
       const value = total / periods(day);
       return { value, covered: total >= n * periods(last > BINGO_END ? BINGO_END : last) - .001, word: !total ? '還沒開始' : value >= n - .05 ? '平均夠了' : value >= n * .8 ? '平均差一點點' : '慢慢補回來' };
     }
-    const bingoFull = (g, cell, date) => bingoNowCount(g, cell, date) >= bingoTimes(g) || (!!g.avg && bingoAverage(g, cell, date).covered);
+    const bingoFull = (g, cell, date) => g.level ? cell.stage === 3 : bingoNowCount(g, cell, date) >= bingoTimes(g) || (!!g.avg && bingoAverage(g, cell, date).covered);
 
     // 用一句話說明長到哪裡，不報數字
     const growWord = (goal, cell) => {
       const g = bingoGrow(goal), year = goal.every === 'year';
+      if (goal.level && cell.stage < 3 && cell.count && g[2] - cell.count <= Math.min(1, g[2] / 10)) return '差一點點就結果了';
       if (cell.stage === 3) return year || goal.avg ? '結果了，今年完成' : '結果了，繼續保持就好';
       if (!cell.count) return year ? '種子還在等你' : '剛種下，做一次就有動靜';
-      if (year && g[2] - cell.count === 1) return '再一次就結果了';
+      if (year && !goal.level && g[2] - cell.count === 1) return '再一次就結果了';
       const from = cell.stage ? g[cell.stage - 1] : 0, f = (cell.count - from) / (g[cell.stage] - from), next = BINGO_STAGE[cell.stage + 1];
       return f > .75 ? `就快${next}了` : f > .4 ? `長得不錯，慢慢會${next}` : cell.stage ? `剛${BINGO_STAGE[cell.stage]}，繼續澆水` : '泥土裡有動靜了';
     };
@@ -1494,10 +1515,28 @@
     const GOAL_EMOJI_MOD = '(?:\\uFE0F|[\\u{1F3FB}-\\u{1F3FF}]|[\\u{E0020}-\\u{E007F}])*';
     const GOAL_EMOJI_RE = `(?:\\p{Extended_Pictographic}${GOAL_EMOJI_MOD}(?:\\u200D\\p{Extended_Pictographic}${GOAL_EMOJI_MOD})*|[\\u{1F1E6}-\\u{1F1FF}]{2}|[0-9#*]\\uFE0F?\\u20E3)`;
     const lastEmoji = (text) => (text.match(new RegExp(GOAL_EMOJI_RE, 'gu')) || []).pop() || '';
+    // 「由 92 升到 130」「升到 130LV，現在 92LV」：認出起點、終點和單位
+    const LV_SIDE = '(lv\\.?|level|等級|£)?\\s*(\\d{1,7}(?:\\.\\d{1,2})?)\\s*(lv\\.?(?![a-z])|level|等級|級|级|kg|公斤|磅|斤|£|英鎊|鎊|镑|元|蚊|km|公里|%)?(?![\\d次天日點点月年週周])';
+    const LV_RANGE = new RegExp(`(?:由|從|从)?\\s*${LV_SIDE}\\s*(→|⇒|->|=>|升到|升上|升至|加到|去到|減到|减到|到|至|to)\\s*${LV_SIDE}`, 'i');
+    const LV_TO = new RegExp(`(?:升到|升上|升至|去到|達到|达到|加到|減到|减到|儲到|储到|存到)\\s*${LV_SIDE}`, 'i');
+    const LV_NOW = new RegExp(`[，,、。；(（]?\\s*我?(?:現在|现在|目前|依家|而家|now)\\s*我?(?:是|係|喺|有|[:：])?\\s*${LV_SIDE}\\s*[)）]?`, 'i');
+    function parseLevel(t) {
+      if (/每/.test(t)) return null;
+      let from, to, units, rest;
+      const now = t.match(LV_NOW), body = now ? t.replace(now[0], ' ') : t, goal = now && body.match(LV_TO), m = !goal && t.match(LV_RANGE);
+      if (goal) { from = Number(now[2]); to = Number(goal[2]); units = [goal[1], goal[3], now[1], now[3]]; rest = body.replace(goal[0], ' '); }
+      else if (m) { units = [m[1], m[3], m[5], m[7]]; if (/^(到|至|to)$/i.test(m[4]) && !units.some(Boolean)) return null; from = Number(m[2]); to = Number(m[6]); rest = t.replace(m[0], ' '); }
+      else return null;
+      if (from === to) return null;
+      const u = (units.find(Boolean) || '').toLowerCase();
+      const unit = /^(lv|level|等級)/.test(u) || !u ? 'LV' : /級|级/.test(u) ? '級' : /£|鎊|镑/.test(u) ? '£' : u === '公斤' ? 'kg' : u === '公里' ? 'km' : u;
+      return { title: goalClean(rest.replace(/^\s*我?(?:還|也)?有一個(?:目標)?(?:是|係)?/, '').replace(/^\s*我?(?:想|要)(?:把|將)?/, '').replace(/我\s*$/, '')) || '升級', set: { ...goalInterval('year', 1), level: { from, to, unit } } };
+    }
     function parseGoalLine(raw) {
-      let t = raw.trim().replace(/^(?:[-•*·▪●○□☐✅✔☑]\uFE0F?|\d{1,2}[.、)）](?!\d))\s*/u, '');
+      let t = raw.trim().replace(/➡\uFE0F?/g, '→').replace(/^(?:[-•*·▪●○□☐✅✔☑]\uFE0F?|\d{1,2}[.、)）](?!\d))\s*/u, '');
       const em = t.match(new RegExp(GOAL_EMOJI_RE, 'u'));
       if (em) t = t.replace(em[0], ' ');
+      const level = parseLevel(t); if (level) return { ...level, emoji: em && em[0] };
       const avg = GOAL_AVG_RE.test(t); if (avg) t = t.replace(GOAL_AVG_RE, ' ');
       const timesRe = new RegExp(`${GOAL_NUM}\\s*次`);
       const wd = t.match(new RegExp(`每個?${GOAL_WEEK}([一二三四五六日天])(?![次個回起本部道餐頓套])`)); // 「每週日大掃除」
@@ -1767,13 +1806,15 @@
     // 多久做幾次：先選區間，再選次數
     function BingoInterval({ value, onChange }) {
       const { every, times } = value, max = BINGO_EVERY[every].max;
-      const step = (n) => onChange({ every, avg: !!value.avg, times: Math.min(max, Math.max(1, bingoTimes(value) + n)) });
+      const level = !!value.level, emit = (v) => onChange({ level: null, ...v });
+      const step = (n) => emit({ every, avg: !!value.avg, times: Math.min(max, Math.max(1, bingoTimes(value) + n)) });
       return (
         <div>
-          <div className="grid grid-cols-4 gap-1 bg-slate-100 rounded-2xl p-1">
-            {Object.entries(BINGO_EVERY).map(([id, e]) => <button key={id} type="button" data-every={id} aria-pressed={every === id} onClick={() => onChange(goalInterval(id, id === 'day' ? 1 : times, value.avg))} className={`min-h-[44px] rounded-xl text-sm font-bold transition ${every === id ? 'bg-white shadow text-brand-700' : 'text-slate-500'}`}>{e.name}</button>)}
+          <div className="grid grid-cols-5 gap-1 bg-slate-100 rounded-2xl p-1">
+            {[...Object.entries(BINGO_EVERY), ['level', { name: '升級' }]].map(([id, e]) => <button key={id} type="button" data-every={id} aria-pressed={level ? id === 'level' : every === id} onClick={() => id === 'level' ? !level && onChange({ ...goalInterval('year', 1), level: { from: 1, to: 10, unit: 'LV' } }) : emit(goalInterval(id, id === 'day' ? 1 : times, value.avg))} className={`min-h-[44px] rounded-xl text-sm font-bold transition ${(level ? id === 'level' : every === id) ? 'bg-white shadow text-brand-700' : 'text-slate-500'}`}>{e.name}</button>)}
           </div>
-          {every !== 'day' && (
+          {level && <BingoLevelSet value={value} onChange={onChange} />}
+          {every !== 'day' && !level && (
             <div className="flex items-center justify-center gap-4 mt-3">
               <button type="button" aria-label="少一次" disabled={bingoTimes(value) <= 1} onClick={() => step(-1)} className="w-12 h-12 rounded-full border-2 border-slate-200 text-slate-700 disabled:opacity-30"><i className="fa-solid fa-minus"></i></button>
               <span data-times className="min-w-[8.5rem] text-center text-base font-bold text-slate-800">{everyText(value)}</span>
@@ -1781,7 +1822,7 @@
             </div>
           )}
           {(every === 'week' || every === 'month') && (
-            <button type="button" data-avg role="switch" aria-checked={!!value.avg} onClick={() => onChange({ every, times: bingoTimes(value), avg: !value.avg })} className={`w-full mt-3 flex items-center gap-3 text-left rounded-2xl border-2 px-3 py-2.5 ${value.avg ? 'bg-brand-50 border-brand-400' : 'border-slate-200'}`}>
+            <button type="button" data-avg role="switch" aria-checked={!!value.avg} onClick={() => emit({ every, times: bingoTimes(value), avg: !value.avg })} className={`w-full mt-3 flex items-center gap-3 text-left rounded-2xl border-2 px-3 py-2.5 ${value.avg ? 'bg-brand-50 border-brand-400' : 'border-slate-200'}`}>
               <span className={`w-6 h-6 shrink-0 rounded-lg border-2 flex items-center justify-center text-[11px] ${value.avg ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300'}`}>{value.avg && <i className="fa-solid fa-check"></i>}</span>
               <span><span className="block text-sm font-bold text-slate-800">看全年平均</span><span className="block text-[13px] text-slate-600">{every === 'week' ? '有些星期' : '有些月'}多做、有些少做也可以，多做的會補回來。</span></span>
             </button>
@@ -1821,6 +1862,7 @@
               </div>
               <h4 className={h + ' mt-2'}>🌱 目標會開花結果</h4>
               <p className={p}>每個目標是一棵植物。每天、每星期或每月做的，一直有做的話，大約兩個月發芽、五個月開花、九個月結果。今年做幾次的，做滿就結果。選了全年平均的，有些星期多做、有些少做都可以，做夠全年的次數就結果。花的顏色跟著季節變。</p>
+              <p className={p}>遊戲等級、儲錢這些，選「升級」，填現在和目標。每升一級，就有一個小苗伙伴由泥土跳出來。</p>
             </section>
             <section>
               <div className="rounded-2xl bg-slate-50 p-3 grid grid-cols-5 gap-1.5">{[0, 1, 2, 3, 4].map(i => <span key={i} className={`h-14 rounded-xl border-2 flex items-end justify-center pb-1 ${i === 2 ? 'bg-brand-600 text-xl' : BINGO_CELL[[1, 2, 0, 1, 3][i]]} bingo-line`}>{i === 2 ? <span className="self-center">🏡</span> : <PixelPlant stage={[1, 2, 0, 1, 3][i]} season={season} scale={2} />}</span>)}</div>
@@ -1834,11 +1876,78 @@
       );
     }
 
+    // 小苗隊：每升一級，就有一個小苗伙伴由泥土跳出來；相差超過 40 就按比例
+    const PIX_SPROUT = {
+      leaf: ['.gg.gg.', '..gGg..', '...G...'], flower: ['..f.f..', '.ffyff.', '..fGf..'], crown: ['.y.y.y.', '.yyyyy.', '...G...'],
+      body: ['..bbb..', '.bbbbb.', '.bkbkb.', '.bbbbb.', '..bbb..', '..k.k..']
+    };
+    const sproutCache = {};
+    function sproutSprite(top, tone, season) {
+      const key = top + tone + season; if (sproutCache[key]) return sproutCache[key];
+      ['#f6e3b4', '#f4c3a1', '#cfe3a4', '#e3cdf0'].forEach((c, i) => { PIX['sprout' + i] = c; }); PIX['f_' + season] = SEASON_FLOWER[season]; PIX.sproutGold = '#ffcf3f';
+      return (sproutCache[key] = pixSprite(tone < 0 ? PIX_SPROUT[top] : [...PIX_SPROUT[top], ...PIX_SPROUT.body], { b: 'sprout' + Math.max(0, tone), f: 'f_' + season, y: 'sproutGold' }));
+    }
+    function SproutTeam({ level, value, season }) {
+      const ref = React.useRef(null), [beat, setBeat] = useState(0);
+      const span = lvSpan(level), n = Math.min(40, Math.max(1, Math.ceil(span))), got = Math.floor(lvGone(level, value) / span * n + 1e-9);
+      const cols = 10, W = 11, H = 16, w = cols * W + 4, h = Math.ceil(n / cols) * H + 3;
+      useEffect(() => { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t = setInterval(() => setBeat(b => b + 1), 420); return () => clearInterval(t); }, []);
+      useEffect(() => {
+        const g = ref.current.getContext('2d'); g.fillStyle = '#e6f4f5'; g.fillRect(0, 0, w, h);
+        for (let r = 0; r * cols < n; r++) { g.fillStyle = '#7c5231'; g.fillRect(0, r * H + 14, w, 1); g.fillStyle = '#9a6b43'; g.fillRect(0, r * H + 15, w, 4); }
+        for (let i = 0; i < n; i++) {
+          const x = (i % cols) * W + 3, y = Math.floor(i / cols) * H + 14, top = i === n - 1 ? 'crown' : i % 5 === 4 ? 'flower' : 'leaf';
+          if (i < got) g.drawImage(sproutSprite(top, i % 4, season), x, y - 11 + ((beat + i) % 4 === 0 ? 0 : 1));
+          else { g.globalAlpha = .55; g.drawImage(sproutSprite(i === n - 1 ? 'crown' : 'leaf', -1, season), x, y - 4); g.globalAlpha = 1; }
+        }
+      }, [beat, got, n, season]);
+      return <canvas ref={ref} data-team={got} width={w} height={h} role="img" aria-label={`小苗隊，${n} 個之中出來了 ${got} 個`} className="w-full block rounded-2xl border-2 border-slate-200" style={{ imageRendering: 'pixelated' }}></canvas>;
+    }
+
+    // 升級目標：現在、目標和單位
+    function BingoLevelSet({ value, onChange }) {
+      const L = value.level, num = (t) => t.trim() === '' ? NaN : Number(t), show = (v) => Number.isFinite(v) ? String(v) : '';
+      const [from, setFrom] = useState(show(L.from)), [to, setTo] = useState(show(L.to));
+      const send = (f, t, unit) => onChange({ ...goalInterval('year', 1), level: { from: num(f), to: num(t), unit } });
+      const box = 'w-full h-12 rounded-2xl border-2 border-slate-200 bg-white px-2 text-center text-lg font-bold text-slate-800 focus:outline-none focus:border-brand-400', name = 'block text-[13px] font-bold text-slate-600 mb-1';
+      const clean = (v) => v.replace(/[^\d.]/g, '').slice(0, 9), per = lvSpan(L) / 12, unit = /^lv/i.test(L.unit) ? '級' : L.unit;
+      return (
+        <div className="mt-3">
+          <div className="flex items-end gap-2">
+            <label className="flex-1 min-w-0"><span className={name}>現在</span><input data-from type="text" inputMode="decimal" value={from} onChange={e => { const v = clean(e.target.value); setFrom(v); send(v, to, L.unit); }} className={box} /></label>
+            <span aria-hidden="true" className="h-12 flex items-center text-slate-400"><i className="fa-solid fa-arrow-right"></i></span>
+            <label className="flex-1 min-w-0"><span className={name}>目標</span><input data-to type="text" inputMode="decimal" value={to} onChange={e => { const v = clean(e.target.value); setTo(v); send(from, v, L.unit); }} className={box} /></label>
+            <label className="w-16 shrink-0"><span className={name}>單位</span><input data-unit type="text" value={L.unit} maxLength={6} onChange={e => send(from, to, e.target.value)} className={box} /></label>
+          </div>
+          <p data-pace className="text-[13px] text-slate-600 mt-2 leading-relaxed">{lvReady(value) ? `一年來說，${per >= 1 ? `大約每個月 ${lvNum(Math.round(per * 10) / 10)} ${unit}` : `大約 ${Math.max(1, Math.round(1 / per))} 個月 1 ${unit}`}。之後隨時可以改。` : '填好現在和目標，兩個數字要不同。'}</p>
+        </div>
+      );
+    }
+
+    // 升級目標的詳情：記下現在去到哪裡
+    function BingoLevelLog({ goal, cell, onSet, onDrop }) {
+      const L = goal.level, dir = L.to < L.from ? -1 : 1, next = cell.value + dir, [text, setText] = useState('');
+      const v = text === '' ? NaN : Number(text), easy = lvSpan(L) <= 200 && Number.isInteger(cell.value) && (L.to - cell.value) * dir >= 1;
+      return (
+        <div className="space-y-3">
+          {easy && <button type="button" data-up onClick={() => onSet(next)} className={bingoBtnMain + ' w-full'}>去到 {lvText(L, next)} 了</button>}
+          <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (Number.isFinite(v)) { onSet(v); setText(''); } }}>
+            <input data-now type="text" inputMode="decimal" aria-label="現在的數字" value={text} onChange={e => setText(e.target.value.replace(/[^\d.]/g, '').slice(0, 9))} placeholder={`或直接填，例如 ${lvNum(cell.value + dir * Math.max(1, Math.round(lvSpan(L) / 10)))}`} className="flex-1 min-w-0 h-12 rounded-2xl border-2 border-slate-200 px-3 text-base text-slate-800 focus:outline-none focus:border-brand-400" />
+            <button type="submit" data-set disabled={!Number.isFinite(v)} className={bingoBtn + ' shrink-0 px-5 border-2 border-brand-300 text-brand-700 disabled:opacity-40'}>記下</button>
+          </form>
+          {cell.log.length > 0 && <div>
+            <p className="text-[13px] text-slate-600 mb-1">最近記下的，記錯了可以拿走</p>
+            <ul className="divide-y divide-slate-100">{cell.log.slice(-4).reverse().map(x => <li key={x.date} className="flex items-center text-sm text-slate-700"><span className="w-24 text-slate-500">{Number(x.date.slice(5, 7))} 月 {Number(x.date.slice(8))} 日</span><b className="flex-1">{lvText(L, x.v)}</b><button type="button" data-drop={x.date} aria-label={`拿走 ${x.date} 的紀錄`} onClick={() => onDrop(x)} className="w-11 h-10 text-slate-400"><i className="fa-solid fa-xmark"></i></button></li>)}</ul>
+          </div>}
+        </div>
+      );
+    }
+
     // 新增或修改一個目標。cards：每人目前的 25 格，用來看誰還有空格
     function BingoGoalForm({ goal, spot, me, people, cards, onSave, onRemove, onClose }) {
       const [title, setTitle] = useState(goal ? goal.title : '');
       const [emoji, setEmoji] = useState(goal ? goal.emoji : '');
-      const [set, setSet] = useState(goal ? { every: goal.every, times: bingoTimes(goal), avg: !!goal.avg } : { every: 'week', times: 1, avg: false });
+      const [set, setSet] = useState(goal ? { every: goal.every, times: bingoTimes(goal), avg: !!goal.avg, level: goal.level || null } : { every: 'week', times: 1, avg: false, level: null });
       const [who, setWho] = useState(goal ? goal.who : [me]);
       const [sure, setSure] = useState(false);
       const [picking, setPicking] = useState(false);
@@ -1849,7 +1958,7 @@
       const save = () => {
         const pos = {};
         who.forEach(id => { const kept = goal && goal.pos ? goal.pos[id] : undefined; pos[id] = Number.isInteger(kept) ? kept : id === me && Number.isInteger(spot) ? spot : bingoFreeSpot(cards[id], set.every); });
-        onSave({ title: title.trim(), emoji: shown, every: set.every, times: set.times, avg: !!set.avg, who, pos });
+        onSave({ title: title.trim(), emoji: shown, every: set.every, times: set.times, avg: !!set.avg, level: set.level || null, who, pos });
       };
       return (
         <BingoSheet label={goal ? '修改目標' : '新目標'} onClose={onClose}>
@@ -1863,7 +1972,7 @@
             <textarea id="bingo-title" ref={titleRef} rows={1} value={title} onChange={e => setTitle(e.target.value.replace(/\s*\n\s*/g, ' '))} placeholder="例如：游泳" className="flex-1 min-w-0 min-h-[52px] rounded-2xl border-2 border-slate-200 px-3 py-3 text-base leading-6 font-bold text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
           </div>
           {picking && <div className="mt-2"><EmojiPick value={shown} onChange={setEmoji} hint={title} first={EMOJI_GOAL} firstName="目標常用" /></div>}
-          <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">多久做幾次？</p>
+          <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">{set.level ? '由哪裡升到哪裡？' : '多久做幾次？'}</p>
           <BingoInterval value={set} onChange={setSet} />
           <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">和誰一起做？</p>
           <div className="flex flex-wrap gap-2">
@@ -1871,7 +1980,7 @@
               <button key={p.id} type="button" data-who={p.id} aria-pressed={on} disabled={fixed || no} onClick={() => setWho(on ? who.filter(x => x !== p.id) : [...who, p.id])} className={`min-h-[44px] px-3.5 rounded-full border-2 text-sm font-bold ${on ? 'bg-brand-50 border-brand-400 text-brand-700' : 'border-slate-200 text-slate-500'} ${no ? 'opacity-40' : ''}`}>{p.emoji} {fixed ? '我' : p.name}{no ? '（滿了）' : ''}</button>); })}
           </div>
           {who.length > 1 && <p className="text-[13px] text-slate-600 mt-2">{who.filter(x => x !== me).map(nameOf).join('、')} 的花園也會有這一格，誰打卡都算。</p>}
-          <button type="button" data-save disabled={!title.trim()} onClick={save} className={bingoBtnMain + ' w-full mt-5'}>{goal ? '儲存' : `種下去：${everyText(set)}`}</button>
+          <button type="button" data-save disabled={!title.trim() || !lvReady(set)} onClick={save} className={bingoBtnMain + ' w-full mt-5'}>{goal ? '儲存' : `種下去：${everyText(set)}`}</button>
           {goal && <button type="button" data-remove onClick={() => sure ? onRemove() : setSure(true)} className={bingoBtn + ` w-full mt-2 ${sure ? 'bg-red-50 text-red-700 border-2 border-red-200' : 'text-slate-500'}`}>{sure ? (goal.who.length > 1 ? '確定拿走？大家的花園都會少這一格' : '確定拿走？打過的卡也會不見') : '拿走這個目標'}</button>}
         </BingoSheet>
       );
@@ -1889,7 +1998,7 @@
         <BingoSheet label="一次貼上清單" onClose={onClose}>
           <div className="flex items-center justify-between"><h3 className="text-lg font-bold text-slate-800">一次貼上清單</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
           <p className="text-sm text-slate-600 mb-3 leading-relaxed">一行一個目標，寫上多久做幾次，我會自己分好。沒有寫的當作今年做 1 次。圖案和次數都可以點一下再改。</p>
-          <textarea aria-label="目標清單" value={text} rows={rows.length ? 4 : 7} onChange={e => { setText(e.target.value); setOpen(null); }} placeholder={'喝夠水 每天\n游泳 每星期2次\n運動 每星期4次 全年平均\n看一齣戲 每月\n洗牙 一年2次\n去新國家'} className="w-full rounded-2xl border-2 border-slate-200 p-3 text-base leading-relaxed text-slate-800 focus:outline-none focus:border-brand-400"></textarea>
+          <textarea aria-label="目標清單" value={text} rows={rows.length ? 4 : 7} onChange={e => { setText(e.target.value); setOpen(null); }} placeholder={'喝夠水 每天\n游泳 每星期2次\n運動 每星期4次 全年平均\n看一齣戲 每月\n洗牙 一年2次\n遊戲 由LV10升到LV50\n去新國家'} className="w-full rounded-2xl border-2 border-slate-200 p-3 text-base leading-relaxed text-slate-800 focus:outline-none focus:border-brand-400"></textarea>
           {rows.length > 0 && (
             <div className="mt-3 space-y-1.5">
               {rows.map((r, i) => (
@@ -1905,7 +2014,7 @@
               ))}
             </div>
           )}
-          <button type="button" data-save disabled={!fit.length} onClick={() => onAdd(fit)} className={bingoBtnMain + ' w-full mt-4'}>{fit.length ? `種下這 ${fit.length} 個` : '種下去'}</button>
+          <button type="button" data-save disabled={!fit.length || !fit.every(lvReady)} onClick={() => onAdd(fit)} className={bingoBtnMain + ' w-full mt-4'}>{fit.length ? `種下這 ${fit.length} 個` : '種下去'}</button>
         </BingoSheet>
       );
     }
@@ -1972,10 +2081,34 @@
         const after = bingoState(cards[me], goalMap, { ...marks, [g.id]: [...(marks[g.id] || []), mark] }, day);
         onOp('add', ['marks', g.id], mark.id, mark);
         notes.filter(n => n.goal && n.goal.id === g.id && date === today).forEach(n => n.ids.forEach(id => onOp('remove', ['nudges'], id)));
+        celebrate(g, cell, after, bingoTimes(g) - bingoNowCount(g, after.cells[g.id], date) > 0 ? '記下了' : '做好了');
+      };
+      const celebrate = (g, cell, after, plain) => {
         const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
-        const left = bingoTimes(g) - bingoNowCount(g, after.cells[g.id], date);
-        setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${goalShort(g)}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${left > 0 ? '記下了' : '做好了'}`, big: line || up || home });
+        setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${goalShort(g)}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${plain}`, big: line || up || home });
         setBurst({ id: me, key: Date.now(), big: line || up || home });
+      };
+      // 升級目標：記下今天去到哪裡。同一天再記就改同一筆
+      const setLevel = (g, v) => {
+        const cell = my.cells[g.id], id = markId(day), list = marks[g.id] || [], had = list.some(m => m.id === id), mark = g.who.length > 1 ? { id, v, by: me } : { id, v };
+        if (v === cell.value) { setNote({ text: `${g.emoji} 現在就是 ${lvText(g.level, v)}` }); return; }
+        const after = bingoState(cards[me], goalMap, { ...marks, [g.id]: [...list.filter(m => m.id !== id), mark] }, day);
+        if (had) onOp('update', ['marks', g.id], id, mark); else onOp('add', ['marks', g.id], id, mark);
+        celebrate(g, cell, after, lvGone(g.level, v) > lvGone(g.level, cell.value) ? `${lvText(g.level, v)}，多了小苗伙伴` : `記下了 ${lvText(g.level, v)}`);
+      };
+      const dropLevel = (g, x) => { if (x.by && x.by !== me) { setNote({ text: `這次是 ${nameOf(x.by)} 記的` }); return; } onOp('remove', ['marks', g.id], markId(x.date)); setNote({ text: '拿走了這筆紀錄' }); };
+      const levelButton = (g) => {
+        const c = my.cells[g.id];
+        return (
+          <button key={g.id} type="button" data-level={g.id} onClick={() => { setViewing(me); setOpenId(g.id); }} className="w-full flex items-center gap-3 text-left rounded-2xl border-2 border-slate-200 bg-white px-3 py-2.5 min-h-[52px] active:scale-[.98] transition">
+            <span className="text-xl leading-none">{g.emoji}</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[13px] font-bold leading-tight text-slate-700 break-words">{g.title}</span>
+              <span className="flex items-center gap-2 mt-1.5"><span className="text-[13px] font-bold text-slate-800 whitespace-nowrap">{lvText(g.level, c.value)}</span><span className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><span className="block h-full rounded-full bg-emerald-500" style={{ width: lvGone(g.level, c.value) / lvSpan(g.level) * 100 + '%' }}></span></span><span className="text-[13px] text-slate-500 whitespace-nowrap">{lvNum(g.level.to)}</span></span>
+            </span>
+            <span className="shrink-0 text-[13px] font-bold text-brand-700">{c.stage === 3 ? '🍎' : '更新'}</span>
+          </button>
+        );
       };
       const send = (p, g) => {
         const sent = nudges.some(n => n.from === me && n.to === p.id && n.date === today && (g ? n.goalId === g.id : n.kind === 'cheer'));
@@ -1996,7 +2129,7 @@
       };
       const addMany = (rows) => {
         const card = [...cards[me]], at = new Date().toISOString();
-        onAddGoals(rows.map((r, i) => { const p = bingoFreeSpot(card, r.every), id = bingoId(i); card[p] = id; return { id, title: r.title, emoji: r.emoji, every: r.every, times: r.times, avg: !!r.avg, who: [me], pos: { [me]: p }, by: me, createdAt: at }; }));
+        onAddGoals(rows.map((r, i) => { const p = bingoFreeSpot(card, r.every), id = bingoId(i); card[p] = id; return { id, title: r.title, emoji: r.emoji, every: r.every, times: r.times, avg: !!r.avg, level: r.level || null, who: [me], pos: { [me]: p }, by: me, createdAt: at }; }));
         setForm(null); setNote({ text: `🌱 ${rows.length} 個目標種下了`, big: true });
       };
 
@@ -2054,7 +2187,11 @@
                 <h2 className={h2 + ' mt-4 mb-2'}>{{ day: '☀️', week: '🗓️', month: '🌙' }[every]} {BINGO_EVERY[every].now}</h2>
                 <div className="grid grid-flow-dense grid-cols-2 sm:grid-cols-3 gap-2">{list.map(taskButton)}</div>
               </div>); })}
-            {me && phase === 'on' && listOf(me, 'year').length > 0 && <p className="mt-3 text-[13px] text-slate-600">今年做幾次的目標在下面的花園，點那一格打卡。</p>}
+            {me && phase === 'on' && listOf(me, 'year').some(g => g.level) && <div>
+              <h2 className={h2 + ' mt-4 mb-2'}>📈 慢慢升上去</h2>
+              <div className="space-y-2">{listOf(me, 'year').filter(g => g.level).map(levelButton)}</div>
+            </div>}
+            {me && phase === 'on' && listOf(me, 'year').some(g => !g.level) && <p className="mt-3 text-[13px] text-slate-600">今年做幾次的目標在下面的花園，點那一格打卡。</p>}
           </section>
 
           {me && phase === 'on' && <section className={card}>
@@ -2100,7 +2237,8 @@
                 return (
                   <button key={i} type="button" data-cell={id} onClick={() => setOpenId(id)} aria-label={`${g.title}，${everyText(g)}${phase === 'before' ? '' : '，' + BINGO_STAGE[c.stage]}`} className={`${box} pt-1.5 active:scale-95 transition ${BINGO_CELL[c.stage]}`}>
                     <span className="text-base sm:text-2xl leading-none">{g.emoji}</span>
-                    <span className={`mt-1 w-full px-0.5 text-[11px] sm:text-[13px] font-bold leading-[1.15] text-slate-800 text-center break-words sm:line-clamp-2 ${g.avg && phase === 'before' ? 'line-clamp-2' : 'line-clamp-3'}`}>{g.title}</span>
+                    <span className={`mt-1 w-full px-0.5 text-[11px] sm:text-[13px] font-bold leading-[1.15] text-slate-800 text-center break-words sm:line-clamp-2 ${g.level && phase !== 'before' ? 'line-clamp-1' : g.avg && phase === 'before' ? 'line-clamp-2' : 'line-clamp-3'}`}>{g.title}</span>
+                    {g.level && phase !== 'before' && <span data-value className="text-[11px] sm:text-[13px] leading-tight text-brand-700 whitespace-nowrap">{lvText(g.level, c.value).replace(' ', '')}</span>}
                     {phase === 'before' ? <span className="absolute inset-x-0 bottom-1 text-[11px] leading-tight text-brand-700 text-center whitespace-nowrap">{g.avg ? <React.Fragment>平均<br />{everyShort(g).slice(2).replace(/ /g, '')}</React.Fragment> : everyShort(g).replace(/ /g, '')}</span> : <React.Fragment>
                       <span className="absolute inset-x-0 bottom-0 h-2 sm:h-3" style={{ background: '#9a6b43', borderTop: '2px solid #7c5231' }}></span>
                       <span className="absolute left-1/2 -translate-x-1/2 bottom-1 sm:bottom-2"><PixelPlant stage={plantLook(g, c)} season={lastSeason(c)} scale={big ? 3 : 2} /></span>
@@ -2126,7 +2264,12 @@
                   <div className="flex-1 min-w-0"><h3 className="text-lg font-bold text-slate-800 leading-tight break-words">{open.title}</h3><p className="text-sm text-slate-500">{everyText(open)}{open.who.length > 1 ? `，${open.who.map(nameOf).join('、')} 一起` : ''}</p></div>
                   <button type="button" aria-label="關閉" onClick={() => setOpenId(null)} className="w-11 h-11 -mr-2 -mt-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button>
                 </div>
-                {phase === 'before' ? <p className="text-sm text-slate-600">1 月 1 日開始打卡。</p> : <React.Fragment>
+                {open.level ? <div>
+                  <SproutTeam level={open.level} value={openCell.value} season={season} />
+                  <p data-value-now className="mt-3 text-center text-lg font-bold text-slate-800">現在 {lvText(open.level, openCell.value)}</p>
+                  <p className="text-sm text-slate-600 text-center mt-0.5">{phase === 'before' ? '1 月 1 日開始記。到時的數字不同了，按下面改一改就好。' : growWord(open, openCell)}</p>
+                  <p className="text-[13px] text-slate-500 text-center mt-1">{lvSpan(open.level) <= 40 && Number.isInteger(lvSpan(open.level)) && /^(lv|級)/i.test(open.level.unit) ? '每升一級，就有一個小苗伙伴跳出來。' : '越近目標，跳出來的小苗伙伴越多。'}</p>
+                </div> : phase === 'before' ? <p className="text-sm text-slate-600">1 月 1 日開始打卡。</p> : <React.Fragment>
                   <div className="rounded-2xl overflow-hidden border-2 border-slate-200">
                     <div className="grid grid-cols-4 items-end bg-[#e6f4f5] pt-3 h-28">
                       {BINGO_STAGE.map((w, i) => <span key={w} className={`flex justify-center ${i > openCell.stage ? 'plant-later' : ''}`}><PixelPlant stage={i === openCell.stage ? plantLook(open, openCell) : i} season={i === openCell.stage ? lastSeason(openCell) : season} scale={i === openCell.stage ? 5 : 3} className="max-w-full" /></span>)}
@@ -2136,9 +2279,10 @@
                   <p className="text-sm font-bold text-slate-700 text-center">{growWord(open, openCell)}</p>
                   {open.avg && (() => { const a = bingoAverage(open, openCell, day); return <p data-average className="rounded-2xl bg-brand-50 px-3 py-2.5 text-sm text-slate-700 text-center">{a.word === '還沒開始' ? '做一次就開始計平均。' : <React.Fragment>現在平均{BINGO_EVERY[open.every].name} <b>{a.value.toFixed(1).replace('.0', '')} 次</b>，{a.word === '平均夠了' ? '夠了。' : '之後多做幾次就補回來。'}</React.Fragment>}</p>; })()}
                 </React.Fragment>}
-                {mineOpen && phase === 'on' && open.every !== 'day' && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
+                {mineOpen && phase === 'on' && open.level && <BingoLevelLog key={open.id} goal={open} cell={openCell} onSet={v => setLevel(open, v)} onDrop={x => dropLevel(open, x)} />}
+                {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
                   <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
-                {mineOpen && phase === 'on' && (
+                {mineOpen && phase === 'on' && !open.level && (
                   <div>
                     <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
                     <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(n => { const d = isoAdd(day, -n), on = openCell.dates.has(d), off = d < BINGO_START; return <button key={d} type="button" data-day={d} disabled={off} aria-pressed={on} aria-label={d} onClick={() => tap(open, d, true)} className={`h-12 rounded-xl border-2 text-sm font-bold ${off ? 'opacity-30' : ''} ${on ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 text-slate-600'}`}>{n ? '一二三四五六日'[isoDow(d)] : '今'}</button>; })}</div>
