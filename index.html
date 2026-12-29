@@ -418,13 +418,6 @@
       { group: '網購', stores: ['Amazon'] }
     ];
 
-    const EMOJI_CATEGORIES = [
-      { name: '表情角色', emojis: ['👩🏻‍🍳', '👩🏼‍🌾', '👨🏻‍🍳', '🤴🏻', '👸🏻', '🥷🏻', '🧙🏻‍♀️', '🧑‍🍳', '🕵🏻‍♂️', '💃🏻', '🕺🏻'] },
-      { name: '可愛動物', emojis: ['🐱', '🐶', '🐰', '🦊', '🐻', '🐼', '🐨', '🦁', '🐯', '🐸', '🐧', '🐥', '🦄', '🦦'] },
-      { name: '美味食物', emojis: ['🥑', '🥦', '🥩', '🍞', '🥐', '🥞', '🍕', '🍔', '🍟', '🍣', '🍱', '🍦', '🍰', '🧋', '☕️', '🍓'] },
-      { name: '生活日常', emojis: ['💖', '🌟', '🌸', '🧸', '🎮', '⚽️', '🏀', '🎨', '✈️', '🚀', '💡', '🎧', '🍷', '🍺'] }
-    ];
-
     const INITIAL_ROOMMATES = [
       { id: 'Janice', name: 'Janice', emoji: '👩🏻‍🍳', pin: null },
       { id: 'Carrie', name: 'Carrie', emoji: '👩🏼‍🌾', pin: null },
@@ -436,11 +429,12 @@
     const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-2'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 3;
+    const WHATS_NEW_NEW_COUNT = 4;
     const WHATS_NEW_ITEMS = [
       { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
       { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
       { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：點室友還沒做的圖案，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
+      { emoji: '🔍', title: '圖案多了，還可以搜尋', text: 'Bingo、日曆和頭像都可以用。打「跑步」、「開心」或 cake，就會找到相關的圖案；也會看你打的名字，先猜你想要哪個。' },
       { emoji: '👉', title: '提醒可以直接點進去', text: '提醒視窗的每一項都可以點，會跳到要處理的那一格並閃一下。其他提醒先收在左下角，按「還有其他提醒」再看。' },
       { emoji: '📊', title: '每月採購', text: '「日曆和數據」頁改成一個月一行，直接看每個月花了多少；點月份看類別。上傳相片的功能已經拿掉。' },
       { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
@@ -841,7 +835,312 @@
       const isLegacy = !SHIFT_TYPES.includes(t);
       return isLegacy && sh.start && sh.end ? `${t.name} ${sh.start}–${sh.end}` : t.name;
     }
-    const EVENT_EMOJI_OPTIONS = ['🎄', '🎁', '🎂', '🎉', '🍽️', '🍲', '🍻', '🛒', '🧹', '🗑️', '🧺', '✈️', '🏠', '🚗', '💡', '🔧', '📦', '💊', '📚', '💼', '🎬', '⚽', '❤️', '⭐'];
+    // ===== Emoji：分類、聯想搜尋 =====
+    // 最多人用：前十個跟 Google 鍵盤 2025 年的全球統計
+    const EMOJI_HOT = '😭 🤣 😂 ❤️ 🙏 😘 🥰 👍 😍 😁 😊 🎉 💕 🥺 😅 🔥 ✨ 🤔 👏 😆 🤗 😉 🎂 🥳 😎 👌 💪 💖 👀 😋 💯 🌹 🎈 😳 🤪 😴 🙌 🤩 🌸 ☀️ ✅ 👑 🎁 🦋 🚀 👋 💀 😡'.split(' ');
+    const EMOJI_GOAL = '💧 🏃 🚶 🏊 💪 🏋️ 🧘 🚴 ⛰️ 🤸 ⚽ 🏀 🎾 🏸 ⛷️ 🏕️ 💃 🥾 🎯 📖 📚 📝 ✍️ 🗣️ 🎓 💼 💻 📈 💰 🏦 🧾 🎨 🎵 🎸 🎹 🎤 🎬 🎭 🎮 🎲 📷 🧶 🧩 🪴 🌅 🌙 ⏰ 📵 😴 💊 🦷 🪥 🩺 🧴 💅 ✂️ ⚖️ 🍳 🥦 🍎 🥗 🍱 🍲 🥟 🍰 ☕ 🧋 🍵 🍷 🍺 🚭 🧹 🧺 🗑️ 🛠️ ♻️ 🏠 ✈️ 🧳 🏖️ 🚗 🚆 🗺️ 🎢 🌌 ❄️ 📞 🧑‍🤝‍🧑 👨‍👩‍👧 💌 🐶 🐱 🐐 🐑 ⭐ 🏆 🌱'.split(' ');
+    const EMOJI_EVENT = '🎂 🎁 🎉 🎈 🍽️ 🍲 🍱 🥟 ☕ 🧋 🍻 🍷 🛒 🛍️ 🧹 🗑️ 🧺 ✈️ 🧳 🏠 🔑 📦 🚚 🚗 🚆 🚌 🏨 🏖️ 💡 🔧 🚿 📶 🧾 💰 💷 💊 🩺 🦷 💇 💅 📚 🎓 💼 💻 🗓️ 📞 🎬 🎭 🎤 🎫 🎮 🎲 ⚽ 🏸 💪 🏃 ⛰️ 🏕️ 📷 🧑‍🤝‍🧑 👨‍👩‍👧 💍 🐶 🐱 🎄 🎅 🧧 🏮 🥮 🎃 🎆 ❤️ ⭐ ⚠️ 📌 😴'.split(' ');
+    const EMOJI_AVATAR = '👩🏻‍🍳 👩🏼‍🌾 👨🏻‍🍳 🤴🏻 👸🏻 🥷🏻 🧙🏻‍♀️ 🧑‍🍳 🕵🏻‍♂️ 💃🏻 🕺🏻 🧚 🧜‍♀️ 🧛 🧝 🦸 🧑‍🚀 🧑‍🎨 🧑‍🎤 🧑‍💻 🐱 🐶 🐰 🦊 🐻 🐼 🐨 🦁 🐯 🐮 🐷 🐸 🐵 🐔 🐧 🐥 🦉 🦄 🐝 🦋 🐢 🐙 🐳 🐬 🦦 🦥 🐹 🐐 🐑 🐲 🥑 🍓 🍑 🍋 🥦 🍞 🥐 🥞 🍕 🍔 🍣 🍱 🍦 🍰 🧋 ☕ 💖 🌟 🌸 🌻 🌈 🌙 ☀️ ❄️ 🔥 🧸 🎮 ⚽ 🏀 🎨 🎧 🚀 👑 💎 🎀 👻 🤖 👽 😎 🤓 😴 😇 🤩'.split(' ');
+    // 分類：數字是完整清單裡的組別，後面是排在最前的
+    const EMOJI_TABS = [
+      ['表情', 0, '😭 🤣 😂 😘 🥰 😍 😁 😊 🥺 😅 🤔 😆 🤗 😉 🥳 😎 😋 😳 🤪 😴 🤩 😡 😢 😱 😇 🙄 😌 😏 😜 🤤 🥱 🤯 😤 🤓 🥲 🫠 🤭 😷 🤒 💀 👻 🤖 😺 💩'],
+      ['手和人', 1, '🙏 👍 👏 👌 💪 🙌 👋 🤞 ✌️ 🫶 🤝 🤙 👊 ✍️ 👀 💃 🕺 🏃 🚶 🏊 🚴 🧘 🏋️ 🤸 🧗 🏄 🏌️ 🛌 🛀 💆 💇 🙋 🤷 🤦 👯 🧑‍🤝‍🧑 👨‍👩‍👧 👶 👵 👴 🧑‍🍳 🧑‍💻 🧑‍🎓 🧑‍⚕️ 🎅 🥷'],
+      ['動植物', 3, '🦋 🐶 🐱 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐥 🐐 🐑 🐴 🦄 🐝 🐢 🐠 🐬 🐳 🐾 🌹 🌸 🌻 🌷 💐 🌺 🪴 🌱 🌿 🍀 🍁 🍂 🌲 🌳 🌴 🌵'],
+      ['食物', 4, '🎂 🍰 🍕 🍔 🍟 🍜 🍲 🍚 🍣 🍱 🥟 🍛 🍝 🥘 🍳 🥞 🥐 🍞 🥗 🥦 🥬 🥕 🍅 🌽 🍎 🍌 🍓 🍇 🍊 🍉 🥭 🍑 🥑 🥩 🍗 🦐 🍦 🍩 🍪 🍫 ☕ 🍵 🧋 🥤 🍺 🍻 🍷 🥂 🍾 🍽️'],
+      ['玩樂', 6, '🎉 🎁 🎈 🎊 🎄 🧧 🎆 ⚽ 🏀 🎾 🏸 🏐 🏓 🥊 ⛷️ 🎿 ⛸️ ⛳ 🎣 🎯 🎮 🎲 🧩 ♟️ 🎨 🧵 🧶 🎭 🎫 🏆 🥇 🏅 🎀 🎃 🧸 🀄'],
+      ['旅行', 5, '✈️ 🧳 🗺️ 🌍 🏖️ 🏝️ 🏕️ ⛰️ 🏔️ 🌋 🚗 🚕 🚌 🚆 🚇 🚲 🚢 🚀 🏠 🏡 🏢 🏥 🏦 🏨 🏫 🏰 ⛪ 🎡 🎢 🎠 🌅 🌄 🌃 🌌 ☀️ 🌙 ⭐ 🌟 🌈 🔥 💧 🌊 ❄️ ☃️ ⚡ 🌧️ ☔ ⏰'],
+      ['物品', 7, '📖 📚 📝 ✏️ 🎓 💼 💻 📱 📷 🎬 📺 🎵 🎧 🎤 🎸 🎹 🥁 💰 💳 💷 🧾 📈 📅 🗓️ 📌 📦 ✉️ 💌 💡 🔧 🛠️ 🔑 🧹 🧺 🧽 🧴 🪥 🧼 🚿 🛁 🛏️ 🛋️ 💊 💉 🩺 🩹 👓 👗 👕 👟 👑 💍 💄 🛒 🛍️ 🗑️ 🔔 🔋'],
+      ['愛心符號', 8, '✅ 💯 ❗ ❓ ⚠️ 🚭 📵 ♻️ ❌ ⭕ ➕ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 1️⃣ 2️⃣ 3️⃣ 🆕 🆗 🆒 🔝 ▶️ 🔁 🎶 ☯️ ☮️ ♀️ ♂️'],
+      ['國旗', 9, '🇬🇧 🇭🇰 🇲🇾 🇹🇼 🇨🇳 🇯🇵 🇰🇷 🇸🇬 🇹🇭 🇻🇳 🇮🇩 🇵🇭 🇦🇺 🇳🇿 🇺🇸 🇨🇦 🇫🇷 🇮🇹 🇪🇸 🇵🇹 🇩🇪 🇳🇱 🇧🇪 🇨🇭 🇦🇹 🇮🇪 🇮🇸 🇳🇴 🇸🇪 🇩🇰 🇫🇮 🇬🇷 🇹🇷 🇪🇺 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿 🏁 🏳️‍🌈']
+    ].map(([name, group, first]) => ({ name, group, first: first.split(' ') }));
+    // 聯想：左邊任何一個詞，都會找到右邊的圖案
+    const EMOJI_LINKS = `
+運動 做運動 健身 鍛鍊 gym workout fitness exercise 操肌=💪 🏋️ 🏃 🤸 🏊 🚴 🧘 👟 ⚽ 🏀 🎾 🏸 🥊 🏅
+跑步 慢跑 跑 馬拉松 半馬 緩跑 run running jog marathon=🏃 👟 🏅 🏁 💨 🎽
+走路 散步 步行 萬步 一萬步 行街 walk steps=🚶 👣 👟 🌳 🐕 🛍️
+游泳 游水 swim swimming 泳=🏊 🩱 🩳 🥽 🌊 🤿 💦
+瑜伽 瑜珈 拉筋 伸展 普拉提 冥想 靜坐 正念 yoga stretch pilates meditation=🧘 🤸 🪷 🕯️ 😌 ☮️
+重訓 舉重 掌上壓 伏地挺身 深蹲 肌肉 引體上升 push up weights=🏋️ 💪 🦾 🦵 🥩
+單車 騎車 踩車 自行車 腳踏車 bike cycling=🚴 🚲 🚵 ⛑️
+行山 爬山 登山 遠足 遠行 徒步 hike hiking=⛰️ 🥾 🏔️ 🧗 🗻 🎒 🌲 🧭
+攀石 攀岩 抱石 climbing=🧗 🪨 🧗‍♀️ 🧗‍♂️
+足球 踢波 football soccer=⚽ 🥅 🏟️
+籃球 打籃球 basketball=🏀 ⛹️ 🏟️
+羽毛球 打羽毛球 badminton=🏸
+網球 壁球 匹克球 tennis squash=🎾
+乒乓球 桌球 table tennis ping pong=🏓
+排球 volleyball=🏐
+高爾夫 golf=⛳ 🏌️
+滑雪 雪地 ski skiing snowboard=⛷️ 🏂 🎿 ❄️ 🏔️ ☃️
+溜冰 滑冰 skating=⛸️ 🛼 🧊
+滑板 skateboard=🛹 🛼
+拳擊 打拳 泰拳 搏擊 boxing=🥊 🥋 💥
+武術 功夫 跆拳道 空手道 柔道 太極=🥋 🥷 ☯️
+跳舞 舞蹈 街舞 芭蕾 dance dancing ballet=💃 🕺 🩰 👯 🪩
+衝浪 潛水 浮潛 surf diving snorkel=🏄 🤿 🌊 🐠 🐬
+划船 獨木舟 kayak rowing=🚣 🛶 ⛵
+釣魚 fishing=🎣 🐟 🐠
+露營 野營 camping=🏕️ ⛺ 🔥 🌲 🔦 🎒
+體操 翻筋斗 gymnastics=🤸
+減肥 瘦身 減重 體重 磅重 weight diet=⚖️ 🏃 🥗 💪 📉 🥦
+步數 計步 健康 health healthy=❤️ 💪 🥗 🍎 🏃 😴 💧
+喝水 飲水 多喝水 水 water hydrate=💧 🥤 🚰 🫗 🧊 💦
+睡覺 早睡 瞓覺 瞓 睡眠 午睡 休息 sleep nap rest=😴 🌙 🛌 🛏️ 💤 🥱 🌃
+早起 起床 鬧鐘 wake up early=⏰ 🌅 🌞 ☕ 🐓
+戒煙 戒菸 不抽煙 quit smoking=🚭 🙅 🫁
+戒酒 不喝酒 sober=🚱 🙅 🧃 🥛
+戒糖 無糖 少糖 sugar free=🍬 🙅 🍭 🧂
+少用手機 戒手機 螢幕時間 screen time=📵 📱 🙅 🌿
+維他命 補充劑 保健品 吃藥 食藥 藥 vitamin medicine=💊 🩹 🧪 🍊
+體檢 身體檢查 醫生 覆診 看病 睇醫生 醫院 doctor checkup hospital=🩺 🏥 👩‍⚕️ 💉 🩸 ❤️‍🩹
+打針 疫苗 vaccine=💉 🩹 🏥
+牙 洗牙 牙醫 刷牙 牙線 dentist teeth=🦷 🪥 😁
+眼 驗眼 配眼鏡 眼鏡 eye glasses=👀 👓 👁️ 🕶️
+護膚 敷面膜 面膜 防曬 skincare sunscreen=🧴 🧖 🧼 ✨ ☀️ 💆
+化妝 口紅 美妝 makeup=💄 💅 💋 🪞
+美甲 指甲 nails=💅 ✨
+剪頭髮 剪髮 頭髮 髮型 染髮 理髮 haircut hair=✂️ 💇 💈 💁 🪮
+按摩 水療 spa massage=💆 🧖 🛀 🕯️
+洗澡 沖涼 泡澡 浸浴 shower bath=🚿 🛁 🛀 🧼 🧖
+閱讀 看書 睇書 讀書 書 小說 read reading book=📖 📚 📕 🔖 🤓 👓
+寫作 寫日記 日記 寫字 手帳 write writing journal diary=📝 📔 ✍️ 🖊️ ✒️ 📓
+學習 溫書 上課 課程 進修 study learn course=📚 🎓 ✏️ 📝 🧠 💡 🏫
+考試 證書 考牌 畢業 exam degree graduate=🎓 📝 📜 💯 🏫 🤞
+學語言 語言 英文 英語 日文 日語 韓文 法文 西班牙文 德文 單字 生字 duolingo language=🗣️ 💬 🔤 📖 🦉 🌍
+上班 返工 工作 開工 辦公 work office job=💼 💻 🏢 👔 📈 ☕
+面試 找工作 見工 轉工 升職 加薪 interview promotion=💼 🤝 📈 👔 📄 🤞
+開會 會議 meeting=🗓️ 💬 📊 👥 📞
+寫程式 編程 coding code programming=💻 👩‍💻 🧑‍💻 ⌨️ 🤖
+電腦 筆電 computer laptop=💻 🖥️ ⌨️ 🖱️
+創業 副業 生意 business startup=🚀 💼 📈 💡 💰
+存錢 儲錢 省錢 慳錢 錢 儲蓄 理財 save money savings=💰 🐷 💵 💷 🏦 🪙 💳
+投資 股票 基金 invest stocks=📈 💹 🏦 💰
+記帳 記賬 預算 帳單 賬單 交租 房租 budget bill rent=🧾 💷 💳 📊 🏠 📅
+電費 電力 electricity=⚡ 💡 🔌 🧾
+水費 water bill=🚰 💧 🧾
+暖氣 煤氣 熱 heating gas=🔥 ♨️ 🌡️ 🧣
+網絡 上網 wifi internet=🛜 📶 🌐 💻
+稅 報稅 tax=🧾 🏛️ 💷 📄
+畫畫 繪畫 水彩 素描 draw drawing paint art=🎨 🖌️ 🖍️ ✏️ 🖼️
+手工 手作 編織 織 縫 頸巾 毛線 craft knit crochet sew=🧶 🧵 🪡 🧣 ✂️
+陶瓷 陶藝 pottery=🏺 🎨 ☕
+樂器 音樂 聽歌 練琴 music=🎵 🎶 🎧 🎹 🎸 🎻 🎼
+鋼琴 彈琴 piano=🎹 🎼 🎵
+吉他 結他 guitar=🎸 🎵
+小提琴 violin=🎻 🎼
+打鼓 鼓 drum=🥁 🪘
+唱歌 唱k 卡拉ok sing singing karaoke=🎤 🎶 🎵 🎙️
+演唱會 音樂節 concert festival=🎤 🎫 🎸 🎶 🙌
+電影 戲院 睇戲 看電影 追劇 煲劇 movie film cinema netflix=🎬 🍿 🎞️ 📺 🎫 🎥
+音樂劇 舞台劇 劇場 話劇 musical theatre=🎭 🎫 🎟️ 🎶
+博物館 展覽 美術館 museum gallery=🏛️ 🖼️ 🎨 🎫
+打機 遊戲 電玩 game gaming=🎮 🕹️ 👾 🎲
+桌遊 棋 下棋 麻雀 麻將 打牌 board game chess mahjong=🎲 ♟️ 🀄 🃏 🧩
+拼圖 puzzle=🧩
+拍照 攝影 影相 相機 照片 相 photo photography camera=📷 📸 🖼️ 🤳 🎞️
+拍片 影片 youtube video vlog=🎥 📹 🎬 ▶️
+播客 podcast=🎙️ 🎧
+種花 種植 植物 盆栽 花 園藝 plant garden flower=🪴 🌱 🌸 🌻 🌷 💐 🌵 🌿
+煮飯 煮食 下廚 料理 新菜 食譜 做飯 煮餸 cook cooking recipe=🍳 👨‍🍳 👩‍🍳 🥘 🍲 🔪 🧂
+帶飯 便當 飯盒 午餐 lunch bento=🍱 🥪 🥡 🍙
+晚餐 晚飯 食飯 吃飯 聚餐 dinner=🍽️ 🍲 🍚 🥘 🥂
+早餐 breakfast brunch=🥞 🍳 🥐 🥯 ☕ 🥣
+火鍋 打邊爐 邊爐 hotpot=🍲 🥘 🔥 🥬 🦐
+燒烤 bbq 烤肉=🍖 🔥 🍢 🥩 🌽
+點心 飲茶 早茶 餃子 小籠包 dim sum dumpling=🥟 🫖 🍵 🥢 🥠
+麵 拉麵 米粉 意粉 noodles ramen pasta=🍜 🍝 🥢
+飯 米 rice=🍚 🍙 🍛 🌾
+壽司 日本菜 刺身 sushi=🍣 🍱 🍙 🍤 🍶
+薄餅 披薩 pizza=🍕
+漢堡 薯條 快餐 burger fries fast food=🍔 🍟 🌭 🥤
+素食 無肉 吃素 蔬菜 菜 沙律 vegetarian vegan salad=🥗 🥦 🥬 🥕 🌱 🍅
+水果 食生果 生果 fruit=🍎 🍌 🍓 🍇 🍊 🥝 🍉 🥭
+肉 牛 雞 豬 meat=🥩 🍗 🍖 🥓 🐄
+海鮮 蝦 蟹 魚 龍蝦 seafood=🦐 🦀 🐟 🦞 🦪
+蛋糕 烘焙 焗蛋糕 甜品 cake bake baking dessert=🎂 🍰 🧁 🥧 🍮 🍩
+麵包 bread=🍞 🥖 🥐 🥯
+雪糕 冰淇淋 ice cream=🍦 🍨 🍧
+朱古力 巧克力 糖 零食 chocolate candy snack=🍫 🍬 🍭 🍿 🍪
+咖啡 coffee cafe=☕ 🥐 🧋
+奶茶 珍珠奶茶 手搖 bubble tea boba=🧋 🥛 🍵
+茶 泡茶 tea=🍵 🫖 ☕
+酒 喝酒 飲酒 啤酒 pub beer wine drink=🍻 🍺 🍷 🍸 🥂 🍾 🥃
+買菜 超市 買餸 購物 grocery supermarket shopping=🛒 🛍️ 🥬 🧾 🥚
+買衣服 衣服 衫 穿搭 clothes outfit=👗 👕 👖 🧥 👚 👠 🛍️
+鞋 shoes=👟 👞 👠 🥾 🩴
+打掃 清潔 大掃除 掃地 拖地 執屋 整理 斷捨離 clean cleaning tidy=🧹 🧽 🧼 🪣 🧺 🗑️ ✨
+洗衣 洗衫 晾衫 laundry=🧺 👕 🧼 🫧
+洗碗 dishes=🍽️ 🧽 🫧
+倒垃圾 垃圾 trash bin=🗑️ 🚮 ♻️
+環保 回收 recycle eco=♻️ 🌍 🌱 🌳
+維修 修理 裝修 工具 repair fix tools=🔧 🛠️ 🔨 🪛 🧰
+搬屋 搬家 新家 家 屋企 房子 home house move=🏠 🏡 📦 🔑 🚚 🛋️
+快遞 包裹 收件 parcel delivery=📦 🚚 📬 📮
+寄信 信 明信片 letter postcard mail=💌 ✉️ 📮 🖋️
+打電話 電話 視像 call phone=📞 📱 ☎️ 🤙
+家人 父母 爸爸 媽媽 爸 媽 陪家人 family parents=👨‍👩‍👧 👪 🏠 ❤️ 📞 👵 👴
+朋友 聚會 見朋友 識朋友 室友 friends party=🧑‍🤝‍🧑 👯 🥳 🍻 🤗 🎉 👋
+情侶 約會 拍拖 戀愛 愛 love date=❤️ 😍 🥰 💑 💕 🌹 💋 💘
+結婚 婚禮 wedding=💍 👰 🤵 💒 🥂 💐
+寶寶 小朋友 baby kids=👶 🍼 🧸 🎠
+生日 birthday=🎂 🎉 🎁 🎈 🥳 🍰
+禮物 送禮 gift present=🎁 🎀 🛍️ 💝
+慶祝 恭喜 派對 celebrate congratulations=🎉 🥳 🎊 🍾 🥂 👏 🙌
+貓 cat=🐱 🐈 🐾 😺
+狗 遛狗 dog=🐶 🐕 🐾 🦮 🦴
+寵物 pet=🐾 🐶 🐱 🐹 🐰 🐠
+羊 小羊 sheep goat=🐑 🐐 🐏
+做義工 義工 志願 捐血 捐款 volunteer donate=🤝 ❤️ 🩸 🙋 🫶
+感恩 感謝 多謝 謝謝 祈禱 thanks grateful pray=🙏 🥰 💖 😇 ⛪
+開心 快樂 高興 happy joy=😊 😄 😁 🥰 🥳 😆 🎉
+大笑 好笑 笑 哈哈 lol funny laugh=😂 🤣 😆 😹 😄
+傷心 哭 喊 難過 sad cry=😭 😢 🥺 😞 💔
+嬲 生氣 憤怒 angry=😡 🤬 😤 💢
+攰 累 疲倦 tired=😩 😫 🥱 😴 😮‍💨
+驚 害怕 可怕 scared=😱 😨 👻 😰
+加油 努力 堅持 你得 目標 goal keep going=💪 🔥 🎯 🙌 🚀 ✊ 🏆
+完成 做好 搞掂 done check complete=✅ ☑️ 💯 🎯 🏁 👏
+勝利 冠軍 贏 獎 win champion trophy=🏆 🥇 🏅 🎖️ 👑
+重要 注意 提醒 important remind=❗ ⚠️ 📌 🔔 ⭐
+日曆 日程 預約 計劃 calendar plan booking=📅 🗓️ 📌 📝 ⏰
+旅行 旅遊 出國 去旅行 放假 度假 假期 travel trip holiday vacation=✈️ 🧳 🗺️ 🏖️ 🏝️ 📸 🌍
+飛機 搭飛機 機場 回香港 flight airport=✈️ 🛫 🛬 🧳 🛂 🎫
+火車 地鐵 搭車 高鐵 train tube underground=🚆 🚇 🚄 🚉 🎫
+巴士 公車 bus=🚌 🚍 🚏
+開車 揸車 駕照 學車 車 自駕 drive car=🚗 🚙 🚦 🛣️ ⛽
+的士 計程車 taxi=🚕 🚖
+船 郵輪 遊船 boat cruise ferry=🚢 ⛴️ 🛥️ ⛵ ⚓
+酒店 住宿 hotel=🏨 🛎️ 🛏️ 🔑
+海灘 沙灘 海邊 海 曬太陽 beach sea=🏖️ 🌊 🏝️ 🐚 ☀️ 🩴
+日出 日落 看日出 sunrise sunset=🌅 🌄 🌇 ☀️
+星星 觀星 極光 銀河 stars aurora=🌌 ⭐ 🌠 🔭 ✨ 🌃
+遊樂場 樂園 迪士尼 過山車 theme park disney=🎢 🎡 🎠 🏰 🎈
+動物園 水族館 zoo aquarium=🦁 🐼 🦒 🐘 🐧 🐠 🦓
+英國 倫敦 uk britain london england=🇬🇧 💂 🎡 ☕ 🚇 👑
+蘇格蘭 高地 scotland=🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏰 ⛰️ 🐄
+香港 hong kong hk=🇭🇰 🌃 🥟 🧋 🚋 🏙️
+馬來西亞 大馬 吉隆坡 檳城 malaysia=🇲🇾 🐯 🌴 🍛 🌺
+台灣 臺灣 台北 taiwan=🇹🇼 🧋 🏮 🍍
+日本 東京 大阪 京都 北海道 japan tokyo=🇯🇵 🗾 🗼 ⛩️ 🍣 🌸 🗻
+韓國 首爾 korea seoul=🇰🇷 🥘 🍜 🎤
+泰國 曼谷 thailand=🇹🇭 🐘 🌴 🥭 🛕
+法國 巴黎 france paris=🇫🇷 🥐 🗼 🍷 🥖
+意大利 義大利 羅馬 italy rome=🇮🇹 🍝 🍕 🏛️ 🛵
+西班牙 巴塞隆拿 spain barcelona=🇪🇸 💃 🥘 ⚽
+冰島 iceland=🇮🇸 🌌 🌋 🧊 ♨️ 🐧
+瑞士 switzerland=🇨🇭 🏔️ 🧀 🍫 ⛷️
+聖誕 聖誕節 christmas xmas=🎄 🎅 🎁 ☃️ 🦌 🔔 ❄️
+新年 農曆新年 過年 春節 利是 紅包 拜年 new year=🧧 🎆 🏮 🧨 🐐 🍊 🎇 🥟
+中秋 月餅 moon cake=🥮 🌕 🏮 🐇
+萬聖節 halloween=🎃 👻 🦇 🕸️ 🍬
+復活節 easter=🐰 🥚 🐣 🌷 🍫
+煙花 放煙花 firework=🎆 🎇 ✨
+下雨 落雨 雨 rain=🌧️ ☔ ☂️ 🌂 ⛈️
+下雪 落雪 雪 snow=❄️ ☃️ 🌨️ ⛄
+太陽 晴天 天氣 夏天 sunny summer weather=☀️ 🌞 🌤️ 🌈 😎 🌻
+春天 spring=🌸 🌷 🌱 🦋 🐝
+秋天 紅葉 autumn fall=🍁 🍂 🎃 🌰
+冬天 冷 winter cold=❄️ 🧣 🧤 ☃️ 🥶
+`.trim().split('\n').map(l => { const [k, e] = l.split('='); return { keys: k.split(' '), raw: k.split(' '), emojis: e.split(' ') }; });
+    const emojiKey = (e) => e.replace(/\uFE0F/g, '');
+    const EMOJI_RANK = new Map([...EMOJI_HOT, ...EMOJI_GOAL, ...EMOJI_EVENT, ...EMOJI_TABS.flatMap(t => t.first)].reverse().map((e, i, a) => [emojiKey(e), a.length - i]));
+    // 完整清單（emoji.txt，一千多個，繁簡英關鍵字）打開選單才下載；拿不到也能用上面的聯想
+    // 關鍵字整理自 emojibase-data（MIT，見 emoji-LICENSE.txt）
+    let emojiFull = null, emojiLoading = null, emojiMap = new Map();
+    const emojiNorm = (t) => Array.from(String(t || '').toLowerCase()).map(c => emojiMap.get(c) || c).join('');
+    function loadEmojiFull() {
+      if (emojiFull) return Promise.resolve(emojiFull);
+      if (!emojiLoading) emojiLoading = fetch('emoji.txt?v=1').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(text => {
+        if (text[0] !== '=') throw new Error('format');
+        const [pairs, ...lines] = text.trim().split('\n'), chars = Array.from(pairs.slice(1)), list = []; let group = 0;
+        for (let i = 0; i + 1 < chars.length; i += 2) emojiMap.set(chars[i], chars[i + 1]); // 繁 → 簡，兩種寫法都找得到
+        lines.forEach(l => { if (l[0] === '@') { group = Number(l.slice(1)); return; } const [em, ...keys] = l.split(' '); list.push({ em, keys, group }); });
+        EMOJI_LINKS.forEach(l => { l.keys = l.raw.map(emojiNorm); });
+        emojiFull = list; return list;
+      }).catch(() => { emojiLoading = null; return null; });
+      return emojiLoading;
+    }
+    const isLatin = (t) => /^[\x00-\x7F]+$/.test(t);
+    function searchEmoji(text, limit = 56) {
+      const words = emojiNorm(text).trim().split(/\s+/).filter(Boolean); if (!words.length) return [];
+      const one = (w) => {
+        const got = new Map(), add = (em, n) => { const k = emojiKey(em), old = got.get(k); if (!old || old.n < n) got.set(k, { em, n }); };
+        const rate = (key, exact, starts, has, inside) => key === w ? exact : key.startsWith(w) && (!isLatin(w) || w.length > 1) ? starts : !isLatin(w) && key.includes(w) ? (/[不没沒无無]/.test(key[key.indexOf(w) - 1] || '') ? 0 : has) : !isLatin(key) && key.length > 1 && w.includes(key) ? inside : 0;
+        EMOJI_LINKS.forEach(l => { const n = Math.max(...l.keys.map(k => rate(k, 100, 80, 72, 70))); if (n) l.emojis.forEach((em, i) => add(em, n - i * .8)); });
+        (emojiFull || []).forEach(x => { let n = 0; x.keys.forEach((k, i) => { n = Math.max(n, i ? rate(k, 86, 62, 56, 48) : rate(k, 96, 70, 60, 50)); }); if (n) add(x.em, n + (EMOJI_RANK.has(emojiKey(x.em)) ? 3 : 0)); });
+        if (!got.size && !isLatin(w) && w.length > 1) Array.from(w).forEach(c => { // 整個詞找不到，就逐個字找
+          EMOJI_LINKS.forEach(l => { if (l.keys.some(k => k.includes(c))) add(l.emojis[0], 20); });
+          (emojiFull || []).forEach(x => { if (x.keys.some(k => k === c)) add(x.em, 18); });
+        });
+        return got;
+      };
+      const maps = words.map(one), all = new Map();
+      maps.forEach(m => m.forEach((v, k) => { const o = all.get(k) || { em: v.em, n: 0, hit: 0 }; all.set(k, { em: o.em, n: o.n + v.n, hit: o.hit + 1 }); }));
+      return [...all.entries()].sort((a, b) => b[1].hit - a[1].hit || b[1].n - a[1].n || (EMOJI_RANK.get(a[0]) || 9999) - (EMOJI_RANK.get(b[0]) || 9999)).slice(0, limit).map(([, v]) => v.em);
+    }
+    // 找到的不多時，再給同一類的：例如「跑步」之外的其他運動
+    function relatedEmoji(found, limit = 21) {
+      const have = new Set(found.map(emojiKey)), out = [];
+      if (found.length < 18) found.slice(0, 3).forEach(f => EMOJI_LINKS.filter(l => l.emojis.slice(0, 8).some(e => emojiKey(e) === emojiKey(f))).forEach(l => l.emojis.forEach(e => { if (!have.has(emojiKey(e))) { have.add(emojiKey(e)); out.push(e); } })));
+      return out.slice(0, limit);
+    }
+    // 從一句話（目標或行程的名字）聯想：先看最長的詞
+    function emojiHints(title, limit = 8) {
+      const t = emojiNorm(title), out = [], put = (em) => { if (!out.some(x => emojiKey(x) === emojiKey(em))) out.push(em); }; if (!t.trim()) return out;
+      const latin = t.split(/[^a-z]+/), found = (k) => isLatin(k) ? latin.includes(k) : k.length > 1 && t.includes(k);
+      const guess = guessGoalEmoji(title); if (guess !== '🌱') put(guess);
+      const hits = EMOJI_LINKS.map(l => ({ l, n: Math.max(0, ...l.keys.filter(found).map(k => k.length)) })).filter(x => x.n).sort((a, b) => b.n - a.n);
+      hits.forEach(({ l }) => l.emojis.slice(0, hits.length > 1 ? 4 : 8).forEach(put));
+      if (!hits.length && guess !== '🌱') { const l = EMOJI_LINKS.find(x => x.emojis[0] === guess); if (l) l.emojis.forEach(put); }
+      (emojiFull || []).forEach(x => { if (out.length < limit && x.group !== 9 && x.keys.some(k => !isLatin(k) && found(k))) put(x.em); });
+      return out.slice(0, limit);
+    }
+    // 選圖案：搜尋、聯想、分類；用鍵盤直接打 emoji 也可以。first：這個畫面常用的
+    function EmojiPick({ value, onChange, hint = '', first, firstName }) {
+      const [q, setQ] = useState(''), [tab, setTab] = useState(-1), [, setReady] = useState(!!emojiFull);
+      const box = React.useRef(null);
+      useEffect(() => { let on = true; loadEmojiFull().then(d => { if (on && d) setReady(true); }); return () => { on = false; }; }, []);
+      useEffect(() => { if (box.current) box.current.scrollTop = 0; }, [q, tab]);
+      const type = (v) => { const em = lastEmoji(v); if (em) { onChange(em); setQ(''); } else setQ(v); };
+      const cell = (em, i) => { const on = !!value && emojiKey(value) === emojiKey(em); return <button key={em + i} type="button" aria-label={`用 ${em}`} aria-pressed={on} onClick={() => onChange(em)} className={`h-10 rounded-xl text-2xl leading-none border-2 ${on ? 'bg-brand-50 border-brand-400' : 'border-transparent'}`}>{em}</button>; };
+      const part = (name, list) => list.length > 0 && <div key={name}><p className="text-[13px] font-bold text-slate-500 mt-2 mb-1">{name}</p><div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(42px, 1fr))' }}>{list.map(cell)}</div></div>;
+      const t = EMOJI_TABS[tab], rest = t ? (emojiFull || []).filter(x => x.group === t.group && !t.first.some(e => emojiKey(e) === emojiKey(x.em))).map(x => x.em) : [];
+      const query = q.trim(), found = query ? searchEmoji(query) : [], hints = query ? [] : emojiHints(hint, 7);
+      return (
+        <div data-emoji-pick>
+          <div className="relative">
+            <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input type="text" aria-label="搜尋 emoji" value={q} onChange={e => type(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (found[0]) onChange(found[0]); } }} placeholder="搜尋，例如：跑步、開心" className="w-full h-12 rounded-2xl border-2 border-slate-200 bg-white pl-10 pr-11 text-base text-slate-800 focus:outline-none focus:border-brand-400" />
+            {q && <button type="button" aria-label="清除搜尋" onClick={() => setQ('')} className="absolute right-0 top-0 w-11 h-12 text-slate-400"><i className="fa-solid fa-xmark"></i></button>}
+          </div>
+          {!query && <div role="tablist" aria-label="分類" className="flex gap-1.5 overflow-x-auto mt-2 pb-1">
+            {['常用', ...EMOJI_TABS.map(x => x.name)].map((name, i) => <button key={name} type="button" role="tab" aria-selected={tab === i - 1} onClick={() => setTab(i - 1)} className={`shrink-0 min-h-[36px] px-3 rounded-full text-[13px] font-bold ${tab === i - 1 ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{name}</button>)}
+          </div>}
+          <div ref={box} data-emoji-list className="h-64 overflow-y-auto overscroll-contain mt-1">
+            {query ? (found.length ? <React.Fragment>{part('找到這些', found)}{part('相關的', relatedEmoji(found))}</React.Fragment> : <p className="text-sm text-slate-500 text-center py-8 leading-relaxed">找不到「{query}」<br />換個字試試，或用手機鍵盤直接打 emoji。</p>)
+              : t ? part(t.name, [...t.first, ...rest])
+              : <React.Fragment>{part('猜你想要', hints)}{part('最多人用', EMOJI_HOT)}{part(firstName, first)}</React.Fragment>}
+          </div>
+        </div>
+      );
+    }
+    // 行程的圖示：先給幾個聯想，按「更多」才打開整個選單
+    function EventEmojiField({ value, title, onChange }) {
+      const [open, setOpen] = useState(false);
+      const quick = [...new Set([...(value ? [value] : []), ...emojiHints(title, 6), ...EMOJI_EVENT])].filter((e, i, a) => a.findIndex(x => emojiKey(x) === emojiKey(e)) === i).slice(0, 6);
+      const btn = 'h-10 rounded-xl border-2 transition ';
+      return (
+        <div data-event-emoji>
+          <div className="text-[11px] font-bold text-slate-500 mb-1">圖示（可選）</div>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" aria-pressed={!value} onClick={() => onChange('')} className={btn + `px-2.5 text-[13px] font-bold ${!value ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-500'}`}>不用</button>
+            {quick.map(em => <button key={em} type="button" aria-label={`選擇 ${em}`} aria-pressed={value === em} onClick={() => onChange(em)} className={btn + `w-10 text-xl leading-none ${value === em ? 'bg-blue-50 border-blue-500' : 'bg-white border-slate-200'}`}>{em}</button>)}
+            <button type="button" data-more aria-expanded={open} onClick={() => setOpen(!open)} className={btn + 'px-3 text-[13px] font-bold bg-white border-slate-200 text-blue-700'}><i className={`fa-solid ${open ? 'fa-chevron-up' : 'fa-magnifying-glass'} mr-1`}></i>{open ? '收起' : '更多'}</button>
+          </div>
+          {open && <div className="mt-2 rounded-2xl border-2 border-slate-200 bg-white p-2.5"><EmojiPick value={value} onChange={onChange} hint={title} first={EMOJI_EVENT} firstName="行程常用" /></div>}
+        </div>
+      );
+    }
     // 只留第一個 emoji / 字（手機鍵盤輸入的組合 emoji 也算一個）
     function firstGrapheme(str) {
       const text = (str || '').trim();
@@ -1154,8 +1453,11 @@
     }
 
     // ---- 貼上清單：一行一個目標，自己認出多久做幾次 ----
-    const GOAL_EMOJI = [[/喝.*水|飲水/, '💧'], [/滑雪/, '⛷️'], [/邊爐|火鍋/, '🍲'], [/菜式|新菜|食譜/, '🍳'], [/剪.*髮|頭髮|髮型/, '✂️'], [/織|頸巾/, '🧶'], [/露營/, '🏕️'], [/游泳|游水/, '🏊'], [/瑜伽|瑜珈|拉筋|伸展|冥想|靜坐/, '🧘'], [/跑/, '🏃'], [/步|散步|走路/, '🚶'], [/gym|健身|重訓|舉重|掌上壓|運動/i, '💪'], [/單車|騎車|踩車/, '🚴'], [/行山|爬山|遠足|hik/i, '⛰️'], [/球|波/, '⚽'], [/書|閱讀|睇書/, '📖'], [/早睡|睡|瞓/, '🌙'], [/早起/, '⏰'], [/水果/, '🍎'], [/菜|素|無肉/, '🥦'], [/煮|煲|下廚|料理|做飯|帶飯/, '🍳'], [/蛋糕|烘焙|焗/, '🎂'], [/咖啡/, '☕'], [/酒/, '🍷'], [/旅行|出國|國家|飛/, '✈️'], [/海|沙灘/, '🏖️'], [/日出|日落/, '🌅'], [/極光/, '🌌'], [/家人|媽|爸|電話/, '📞'], [/朋友|聚會|見面/, '🧑‍🤝‍🧑'], [/日記|寫/, '📝'], [/語|英文|西班牙|日文|法文|德文|單字/, '🗣️'], [/存|儲|錢|記帳|投資/, '💰'], [/畫/, '🎨'], [/歌|唱|琴|結他|吉他|音樂/, '🎵'], [/電影|戲|劇|展/, '🎬'], [/打掃|掃|清潔|整理|執屋|斷捨離/, '🧹'], [/牙/, '🦷'], [/洗/, '🧺'], [/植物|花|種/, '🪴'], [/身體檢查|體檢|醫/, '🩺'], [/護膚|面膜|皮膚/, '🧴'], [/手機|螢幕/, '📵'], [/維他命|補充劑/, '💊'], [/相|照片|攝影/, '📷'], [/車牌|駕照/, '🚗'], [/考試|證書|課程|學/, '🎓'], [/工作|面試|升職/, '💼'], [/禮物|生日/, '🎁'], [/減肥|體重|瘦/, '⚖️'], [/^去/, '✈️']];
-    const guessGoalEmoji = (t) => { const hit = GOAL_EMOJI.find(([r]) => r.test(t)); return hit ? hit[1] : '🌱'; };
+    const GOAL_EMOJI = [[/喝.*水|飲水/, '💧'], [/滑雪/, '⛷️'], [/邊爐|火鍋/, '🍲'], [/菜式|新菜|食譜/, '🍳'], [/剪.*髮|頭髮|髮型/, '✂️'], [/織|頸巾/, '🧶'], [/露營/, '🏕️'], [/游泳|游水/, '🏊'], [/瑜伽|瑜珈|拉筋|伸展|冥想|靜坐/, '🧘'], [/跑/, '🏃'], [/步|散步|走路/, '🚶'], [/gym|健身|重訓|舉重|掌上壓|運動/i, '💪'], [/單車|騎車|踩車/, '🚴'], [/行山|爬山|遠足|hik/i, '⛰️'], [/球|波/, '⚽'], [/書|閱讀|睇書/, '📖'], [/早睡|睡|瞓/, '🌙'], [/早起/, '⏰'], [/水果/, '🍎'], [/菜|素|無肉/, '🥦'], [/煮|煲|下廚|料理|做飯|帶飯/, '🍳'], [/蛋糕|烘焙|焗/, '🎂'], [/咖啡/, '☕'], [/酒/, '🍷'], [/旅行|出國|國家|飛/, '✈️'], [/海|沙灘/, '🏖️'], [/日出|日落/, '🌅'], [/極光/, '🌌'], [/家人|媽|爸|電話/, '📞'], [/朋友|聚會|見面/, '🧑‍🤝‍🧑'], [/日記|寫/, '📝'], [/語|英文|西班牙|日文|法文|德文|單字/, '🗣️'], [/存|儲|錢|記帳|投資/, '💰'], [/畫/, '🎨'], [/歌|唱|琴|結他|吉他|音樂/, '🎵'], [/電影|戲|劇|展/, '🎬'], [/打掃|掃|清潔|整理|執屋|斷捨離/, '🧹'], [/牙/, '🦷'], [/洗/, '🧺'], [/植物|花|種/, '🪴'], [/身體檢查|體檢|醫/, '🩺'], [/護膚|面膜|皮膚/, '🧴'], [/手機|螢幕/, '📵'], [/維他命|補充劑/, '💊'], [/相|照片|攝影/, '📷'], [/車牌|駕照/, '🚗'], [/考試|證書|課程|學/, '🎓'], [/工作|面試|升職/, '💼'], [/生日/, '🎂'], [/禮物/, '🎁'], [/減肥|體重|瘦/, '⚖️'], [/^去/, '✈️']];
+    const guessGoalEmoji = (t) => { const hit = GOAL_EMOJI.find(([r]) => r.test(t)); if (hit) return hit[1];
+      const low = emojiNorm(t), words = low.split(/[^a-z]+/); let best = null, len = 0; // 上面沒有的，就用聯想表裡最長的詞
+      EMOJI_LINKS.forEach(l => l.keys.forEach(k => { if (k.length > len && (isLatin(k) ? words.includes(k) : k.length > 1 && low.includes(k))) { best = l.emojis[0]; len = k.length; } }));
+      return best || '🌱'; };
     const GOAL_NUM = '(\\d{1,2}|[一二兩两三四五六七八九十]{1,3})';
     const goalNum = (s) => {
       if (/^\d+$/.test(s)) return Number(s);
@@ -1436,7 +1738,6 @@
     }
 
     const BINGO_CELL = ['bg-white border-slate-200', 'bg-[#eef8e6] border-[#a9cf8f]', 'bg-[#fdeef4] border-[#eda9c4]', 'bg-[#fff5d9] border-[#e9bf55]'];
-    const BINGO_EMOJI = ['💧', '🏃', '🚶', '🏊', '💪', '🧘', '🚴', '⛰️', '⚽', '🏀', '🎾', '🏸', '⛷️', '🏕️', '💃', '🎯', '📖', '📝', '🗣️', '🎓', '💼', '💻', '💰', '🏦', '🎨', '🎵', '🎸', '🎹', '🎤', '🎬', '🎭', '🎮', '📷', '🧶', '🧩', '🪴', '🌸', '🌅', '🌙', '⏰', '📵', '🙏', '💊', '🦷', '🩺', '🧴', '✂️', '⚖️', '🍳', '🥦', '🍎', '🥗', '🍱', '🍲', '🎂', '☕', '🍷', '🍺', '🚭', '🧹', '🧺', '🛠️', '♻️', '🏠', '✈️', '🏖️', '🚗', '🚆', '🗺️', '🎢', '🌌', '❄️', '📞', '🧑‍🤝‍🧑', '👨‍👩‍👧', '💌', '🎁', '❤️', '😊', '😴', '🐶', '🐱', '🐐', '🐑', '⭐', '🏆', '🌱', '✅'];
     const goalWide = (g) => Array.from(g.title).reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : .55), 0) > 12; // 長名字的按鈕佔一整行
     const goalShort = (g) => { const c = Array.from(g.title); return c.length > 14 ? c.slice(0, 14).join('') + '…' : g.title; };
     const bingoId = (n = 0) => `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}${String(n).padStart(2, '0')}`;
@@ -1533,19 +1834,6 @@
       );
     }
 
-    // 選圖案：點一個，或用手機鍵盤打任何 emoji
-    function BingoEmojiPick({ value, onChange }) {
-      const own = value && !BINGO_EMOJI.includes(value) ? value : '';
-      return (
-        <div data-emoji-pick>
-          <input aria-label="自己輸入 emoji" value={own} onChange={e => onChange(lastEmoji(e.target.value))} placeholder="用鍵盤打任何 emoji 😀" className="w-full h-12 rounded-2xl border-2 border-slate-200 px-3 text-base text-slate-800 focus:outline-none focus:border-brand-400" />
-          <div className="grid grid-cols-8 gap-1 mt-2 max-h-48 overflow-y-auto">
-            {BINGO_EMOJI.map(em => <button key={em} type="button" aria-label={`用 ${em}`} aria-pressed={value === em} onClick={() => onChange(em)} className={`h-10 rounded-xl text-xl leading-none border-2 ${value === em ? 'bg-brand-50 border-brand-400' : 'border-transparent'}`}>{em}</button>)}
-          </div>
-        </div>
-      );
-    }
-
     // 新增或修改一個目標。cards：每人目前的 25 格，用來看誰還有空格
     function BingoGoalForm({ goal, spot, me, people, cards, onSave, onRemove, onClose }) {
       const [title, setTitle] = useState(goal ? goal.title : '');
@@ -1574,7 +1862,7 @@
             </button>
             <textarea id="bingo-title" ref={titleRef} rows={1} value={title} onChange={e => setTitle(e.target.value.replace(/\s*\n\s*/g, ' '))} placeholder="例如：游泳" className="flex-1 min-w-0 min-h-[52px] rounded-2xl border-2 border-slate-200 px-3 py-3 text-base leading-6 font-bold text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
           </div>
-          {picking && <div className="mt-2"><BingoEmojiPick value={shown} onChange={setEmoji} /></div>}
+          {picking && <div className="mt-2"><EmojiPick value={shown} onChange={setEmoji} hint={title} first={EMOJI_GOAL} firstName="目標常用" /></div>}
           <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">多久做幾次？</p>
           <BingoInterval value={set} onChange={setSet} />
           <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">和誰一起做？</p>
@@ -1612,7 +1900,7 @@
                     {i < room ? <button type="button" data-interval aria-expanded={open === r.key} onClick={() => setOpen(open === r.key ? null : r.key)} className="shrink-0 min-h-[36px] px-3 rounded-full bg-brand-50 border border-brand-200 text-[13px] font-bold text-brand-700">{everyText(r)} <i className="fa-solid fa-chevron-down text-[10px]"></i></button> : <span className="pr-2 text-[13px] text-slate-500">放不下</span>}
                   </div>
                   {open === r.key && i < room && <div className="p-3 pt-1"><BingoInterval value={r} onChange={v => setFix(f => ({ ...f, [r.key]: { ...f[r.key], ...v } }))} /></div>}
-                  {open === 'e' + r.key && i < room && <div className="p-3 pt-1"><BingoEmojiPick value={r.emoji} onChange={v => setFix(f => ({ ...f, [r.key]: { ...f[r.key], emoji: v || guessGoalEmoji(r.title) } }))} /></div>}
+                  {open === 'e' + r.key && i < room && <div className="p-3 pt-1"><EmojiPick value={r.emoji} hint={r.title} first={EMOJI_GOAL} firstName="目標常用" onChange={v => setFix(f => ({ ...f, [r.key]: { ...f[r.key], emoji: v } }))} /></div>}
                 </div>
               ))}
             </div>
@@ -1902,7 +2190,6 @@
       const [currentUser, setCurrentUser] = useState(null);
 
       const [showEmojiPickerFor, setShowEmojiPickerFor] = useState(null);
-      const [customEmojiInput, setCustomEmojiInput] = useState('');
 
       const [showLoginModal, setShowLoginModal] = useState(false);
       const [showBackupModal, setShowBackupModal] = useState(false);
@@ -2441,7 +2728,6 @@
         persistLocalSnapshot({ roommates: updated });
         updateLedgerItem(['roommates'], personId, { emoji: newEmoji });
         setShowEmojiPickerFor(null);
-        setCustomEmojiInput('');
       };
 
       const [itemTitle, setItemTitle] = useState('');
@@ -3626,40 +3912,10 @@
                   </button>
 
                   {showEmojiPickerFor === r.id && (
-                    <div className="absolute right-0 top-11 bg-white p-4 rounded-3xl shadow-2xl border-2 border-brand-200 z-50 w-72 max-h-80 overflow-y-auto space-y-3">
-                      <div className="flex gap-2 border-b border-brand-100 pb-2">
-                        <input
-                          type="text"
-                          placeholder="輸入/貼上任何 Emoji"
-                          value={customEmojiInput}
-                          onChange={(e) => setCustomEmojiInput(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs"
-                        />
-                        <button
-                          onClick={() => handleUpdateEmoji(r.id, customEmojiInput)}
-                          className="bg-brand-500 text-white px-3 py-1 rounded-xl text-xs font-bold shrink-0"
-                        >
-                          套用
-                        </button>
-                      </div>
-
-                      {EMOJI_CATEGORIES.map(cat => (
-                        <div key={cat.name}>
-                          <div className="text-[10px] font-bold text-slate-400 mb-1">{cat.name}</div>
-                          <div className="grid grid-cols-6 gap-1">
-                            {cat.emojis.map(emoji => (
-                              <button
-                                key={emoji}
-                                onClick={() => handleUpdateEmoji(r.id, emoji)}
-                                className="text-xl hover:scale-125 transition p-1 text-center"
-                              >
-                                {emoji}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <BingoSheet label={`換 ${r.name} 的頭像`} onClose={() => setShowEmojiPickerFor(null)}>
+                      <div className="flex items-center justify-between mb-3"><h3 className="text-lg font-bold text-slate-800">{r.emoji} 換 {r.name} 的頭像</h3><button type="button" aria-label="關閉" onClick={() => setShowEmojiPickerFor(null)} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+                      <EmojiPick value={r.emoji} onChange={(em) => handleUpdateEmoji(r.id, em)} first={EMOJI_AVATAR} firstName="頭像常用" />
+                    </BingoSheet>
                   )}
                 </div>
               ))}
@@ -4800,37 +5056,7 @@
                         maxLength={60}
                         className="w-full bg-white border-2 border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
                       />
-                      <div>
-                        <div className="text-[11px] font-bold text-slate-500 mb-1">圖示（可選）</div>
-                        <div className="flex flex-wrap gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setEventForm(f => ({ ...f, emoji: '' }))}
-                            className={`h-8 px-2 rounded-lg text-[11px] font-bold border-2 transition ${!eventForm.emoji ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-500 hover:border-blue-300'}`}
-                          >
-                            不用
-                          </button>
-                          {EVENT_EMOJI_OPTIONS.map(em => (
-                            <button
-                              key={em}
-                              type="button"
-                              aria-label={`選擇 ${em}`}
-                              onClick={() => setEventForm(f => ({ ...f, emoji: em }))}
-                              className={`w-8 h-8 rounded-lg text-base leading-none border-2 transition ${eventForm.emoji === em ? 'bg-blue-50 border-blue-500 scale-110' : 'bg-white border-slate-200 hover:border-blue-300'}`}
-                            >
-                              {em}
-                            </button>
-                          ))}
-                          <input
-                            type="text"
-                            value={eventForm.emoji && !EVENT_EMOJI_OPTIONS.includes(eventForm.emoji) ? eventForm.emoji : ''}
-                            onChange={(e) => { const v = firstGrapheme(e.target.value); setEventForm(f => ({ ...f, emoji: v })); }}
-                            placeholder="自己輸入"
-                            aria-label="自己輸入 emoji"
-                            className="h-8 w-20 bg-white border-2 border-slate-200 rounded-lg px-2 text-sm text-center focus:outline-none focus:border-blue-400"
-                          />
-                        </div>
-                      </div>
+                      <EventEmojiField key={eventForm.id || 'new'} value={eventForm.emoji} title={eventForm.title} onChange={(v) => setEventForm(f => ({ ...f, emoji: v }))} />
                       <div className="grid grid-cols-2 gap-2">
                         <label className="text-[11px] font-bold text-slate-500">開始日期
                           <input type="date" value={eventForm.startDate} onChange={(e) => { const v = e.target.value; setEventForm(f => ({ ...f, startDate: v, endDate: f.endDate < v ? v : f.endDate })); }} className="mt-1 w-full bg-white border-2 border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 font-normal focus:outline-none focus:border-blue-400" />
