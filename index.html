@@ -174,6 +174,9 @@
 
     /* Bingo：連成線的格子、還沒長到的植物剪影 */
     .bingo-line { border-color: #ec6f9c !important; box-shadow: 0 0 0 2px #ec6f9c; }
+    .log-paper { line-height: 28px; background-image: repeating-linear-gradient(transparent 0 27px, #eadfc8 27px 28px); }
+    .item-line { background: linear-gradient(#10b981, #10b981) no-repeat 0 55% / 0% 2px; transition: background-size .35s ease-out, color .35s; }
+    .item-line.off { background-size: 100% 2px; color: #64748b; }
     .plant-later { filter: brightness(0); opacity: .13; }
 
     /* 從提醒跳過去時，閃一下目標 */
@@ -442,11 +445,16 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-2'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-3'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
+    // 看過 '-2' 那份 Bingo 介紹的裝置，這次只推後來加的清單和日誌（最前面 WHATS_NEW_LATEST 筆，導覽是 latest 那幾步）
+    const WHATS_NEW_LATEST = 2;
+    const WHATS_NEW_SAW_INTRO = (() => { try { return localStorage.getItem(WHATS_NEW_SEEN_KEY) === WHATS_NEW_VERSION + '-2'; } catch (e) { return false; } })();
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 4;
+    const WHATS_NEW_NEW_COUNT = 6;
     const WHATS_NEW_ITEMS = [
+      { emoji: '📚', title: '目標可以加清單', text: '想看的書、想追的劇，點開 Bingo 的目標，一行一項貼進去。1 月 1 日開始，做完按一下就劃掉，書架上那本會有顏色，也算做了一次。' },
+      { emoji: '📖', title: '日誌', text: '在 Bingo 頁最下面，每個目標裡面也有。寫下的會自動記日期和時間，三個人都看得到，也可以在室友的目標留言。' },
       { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
       { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
       { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：點室友還沒做的圖案，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
@@ -472,8 +480,10 @@
       { tab: 'bingo', target: 'bingo-add', emoji: '🌱', title: '種下你的 2027 目標', text: '點空格加一個，或按「一次貼上清單」。三個人的目標和次數可以完全不同，不用一次填滿，之後也可以改。' },
       { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '一起走回家', text: '1 月 1 日開始，每做一件事，你的小人就走近 204 一點。這星期做到七成左右就到家，窗口會亮起你的燈。' },
       { tab: 'bingo', target: 'bingo-walk', emoji: '🐐', title: '小羊負責送信', text: '看到室友有事還沒做，點一下那個圖案，小羊就會跑過去提醒。對方打開小帳本就看到，做好了按一下就打卡。也可以請小羊去讚人。' },
-      { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' }
-    ];
+      { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' },
+      { latest: true, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '目標可以加清單', text: '想看的書、想追的劇，點開那個目標，一行一項貼進去。1 月 1 日開始，做完按一下就劃掉。' },
+      { latest: true, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '想記下甚麼就寫在這裡，會自動記日期和時間。三個人都看得到，也可以點開室友的目標留言。' }
+    ].filter(s => !WHATS_NEW_SAW_INTRO || s.latest);
 
     const CHANGELOG = [
       {
@@ -1350,6 +1360,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     //   goals  [{ id, title, emoji, every: 'day'|'week'|'month'|'year', times, avg: 是否看全年平均, who: [人], pos: { 人: 第幾格 }, by, createdAt,
     //            level: { from, to, unit } }]　有 level 就是「由 92 升到 130」這種，every 照存 'year'，舊版本看到也不會出錯
     //   marks  { 目標id: [{ id: 'MMDD', by, v: 升級目標那天的數字 }] }　同一個目標一天只記一次；id 刻意寫短，全年下來才不會太大
+    //   lists  { 目標id: [{ id, text, by, done: 'YYYY-MM-DD'|null, doneAt, doneBy }] }　書單、片單；劃掉一個就當做了一次，不另外寫 marks
+    //   logs   [{ id, goal: 目標id, itemId, item: 清單那項的名字, by, at, text, edited }]　日誌，goal 可以沒有
     //   nudges [{ id, kind: 'remind'|'cheer', from, to, goalId, date }]
     const BINGO_YEAR = 2027;
     const BINGO_KEY = 'bingo2027';
@@ -1390,6 +1402,27 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     // 發芽、開花、結果各要做多少次：定期的看一年下來的幾成，今年幾次的做滿就結果；看全年平均的，做夠全年的次數才結果
     const bingoGrow = (g) => { if (g.level) { const L = lvSpan(g.level); return [.15, .5, 1].map(f => Number.isInteger(L) ? Math.ceil(L * f) : L * f); } const t = BINGO_EVERY[g.every].periods * bingoTimes(g); return (g.every === 'year' ? [.25, .6, 1] : [.15, .42, g.avg ? 1 : .72]).map(f => Math.ceil(t * f)); };
 
+    // 清單：id 開頭是時間、尾是次序，照 id 排就是加入的先後
+    const bingoItems = (data, id) => [...((data.lists || {})[id] || [])].sort((a, b) => a.id < b.id ? -1 : 1);
+    const splitItems = (t) => t.split('\n').map(x => x.replace(/^\s*(?:[-*•·●○▪☐□]|\d{1,2}[.)、．](?!\d))\s*/, '').trim()).filter(Boolean);
+    // 把劃掉的項目併進打卡：n 是那天劃掉多少個，listed 表示那天是由清單來的
+    function bingoMarks(data) {
+      const out = { ...(data.marks || {}) };
+      Object.entries(data.lists || {}).forEach(([gid, items]) => {
+        const days = {}; items.forEach(it => { if (it.done) (days[markId(it.done)] = days[markId(it.done)] || []).push(it); });
+        if (Object.keys(days).length) out[gid] = [...(out[gid] || []).filter(m => !days[m.id]), ...Object.entries(days).map(([id, its]) => ({ id, by: its[0].doneBy, n: its.length, listed: true }))];
+      });
+      return out;
+    }
+    // 日誌：留言加上劃掉的項目，新的在前。劃掉之後自己寫了感想的，合成一則
+    function bingoFeed(data, goalMap) {
+      const logs = data.logs || [], out = [...logs];
+      Object.entries(data.lists || {}).forEach(([gid, items]) => goalMap[gid] && items.forEach(it => {
+        if (it.done && it.doneAt && !logs.some(l => l.itemId === it.id && l.by === it.doneBy)) out.push({ id: 'done' + it.id, goal: gid, item: it.text, by: it.doneBy, at: it.doneAt });
+      }));
+      return out.sort((a, b) => a.at < b.at ? 1 : -1);
+    }
+
     // 某人的 25 格。位置撞到（兩台裝置同時加）就排去下一個空格，每台裝置算出來都一樣
     function bingoCard(goals, person) {
       const card = Array(25).fill(null), late = [];
@@ -1407,7 +1440,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       let steps = 0, full = 0;
       ids.forEach(id => {
         const g = goalMap[id], n = bingoTimes(g), grow = bingoGrow(g), worth = g.every === 'week' ? Math.min(7, 2 + n) / n : g.every === 'day' ? 1 : 3;
-        const cell = cells[id] = { count: 0, stage: 0, dates: new Map(), slot: {}, grown: [] };
+        const cell = cells[id] = { count: 0, stage: 0, dates: new Map(), listed: new Set(), slot: {}, grown: [] };
         if (g.level) { // 記的是「去到哪裡」：一天一個數字，同一天以最後那個為準；長大了就不會縮回去
           const byDay = new Map(); (marks[id] || []).forEach(m => { const d = markDate(m.id); if (Number.isFinite(m.v) && d <= today) byDay.set(d, m); });
           cell.value = g.level.from; cell.log = [];
@@ -1423,13 +1456,16 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
         [...(marks[id] || [])].sort((a, b) => a.id < b.id ? -1 : 1).forEach(m => {
           const date = markDate(m.id), key = bingoSlot(g.every, date);
           if (cell.dates.has(date) || date > today) return;
-          cell.dates.set(date, m.by); cell.slot[key] = (cell.slot[key] || 0) + 1;
-          const extra = cell.slot[key] > n;
-          if (extra && !g.avg) return; // 看全年平均的，多做的也算，可以補回少做的星期
-          cell.count++;
-          if (date >= week && !extra) steps += worth;
-          const st = grow.filter(t => cell.count >= t).length;
-          if (st > cell.stage) { cell.stage = st; cell.grown.push({ stage: st, date }); }
+          cell.dates.set(date, m.by); if (m.listed) cell.listed.add(date);
+          for (let k = m.n || 1; k > 0; k--) {
+            cell.slot[key] = (cell.slot[key] || 0) + 1;
+            const extra = cell.slot[key] > n;
+            if (extra && !g.avg) break; // 看全年平均的，多做的也算，可以補回少做的星期
+            cell.count++;
+            if (date >= week && !extra) steps += worth;
+            const st = grow.filter(t => cell.count >= t).length;
+            if (st > cell.stage) { cell.stage = st; cell.grown.push({ stage: st, date }); }
+          }
         });
       });
       BINGO_LINES.forEach((l, i) => { if (l.every(p => p === 12 || (card[p] && cells[card[p]].stage > 0))) lines.add(i); });
@@ -1438,7 +1474,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     const bingoNowCount = (g, cell, date) => cell.slot[bingoSlot(g.every, date)] || 0;
     // 全年平均：由 1 月 1 日（之後才加的，由加的那天）算到今天。covered：連這星期（月）的份也夠了
     function bingoAverage(g, cell, day) {
-      const n = bingoTimes(g), unit = g.every === 'week' ? 7 : 365 / 12, made = (g.createdAt || '').slice(0, 10), total = cell.dates.size;
+      const n = bingoTimes(g), unit = g.every === 'week' ? 7 : 365 / 12, made = (g.createdAt || '').slice(0, 10), total = cell.count;
       const from = [...cell.dates.keys()].reduce((a, b) => (b < a ? b : a), made > BINGO_START ? made : BINGO_START);
       const periods = (to) => Math.max(1, (isoDayOfYear(to) - isoDayOfYear(from) + 1) / unit);
       const last = g.every === 'week' ? isoAdd(isoWeek(day), 6) : isoAdd(isoAdd(day.slice(0, 8) + '01', 31).slice(0, 8) + '01', -1);
@@ -1461,11 +1497,11 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     // 別人給我的提醒：做完了、或過了那一天／那星期就不再顯示；同一件事幾個人提，合成一條
     function bingoNotesFor(data, me, today) {
       if (!me || !data) return [];
-      const goals = Object.fromEntries((data.goals || []).map(g => [g.id, g])), out = {};
+      const goals = Object.fromEntries((data.goals || []).map(g => [g.id, g])), marks = bingoMarks(data), out = {};
       (data.nudges || []).filter(n => n.to === me && n.from !== me).forEach(n => {
         const cheer = n.kind === 'cheer', g = goals[n.goalId];
         if (cheer ? n.date < isoAdd(today, -3) : (!g || !(g.who || []).includes(me) || bingoSlot(g.every, n.date) !== bingoSlot(g.every, today))) return;
-        const done = cheer ? [] : [...new Set(((data.marks || {})[g.id] || []).map(m => markDate(m.id)))].filter(d => bingoSlot(g.every, d) === bingoSlot(g.every, today));
+        const done = cheer ? [] : [...new Set((marks[g.id] || []).map(m => markDate(m.id)))].filter(d => bingoSlot(g.every, d) === bingoSlot(g.every, today));
         if (!cheer && (done.some(d => d >= n.date) || done.length >= bingoTimes(g))) return; // 被提之後做過了，或已經做夠
         const key = cheer ? 'cheer' : g.id, o = out[key] = out[key] || { key, goal: cheer ? null : g, from: [], ids: [] };
         if (!o.from.includes(n.from)) o.from.push(n.from);
@@ -1484,7 +1520,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       ops.forEach(op => {
         const list = bingoList(out, op.sub), hit = list.some(x => x.id === op.id);
         const next = op.want === null ? list.filter(x => x.id !== op.id) : hit ? list.map(x => x.id === op.id ? { ...x, ...op.want } : x) : op.create ? [...list, op.want] : list;
-        if (op.sub[0] === 'marks') out.marks[op.sub[1]] = next; else out[op.sub[0]] = next;
+        if (op.sub.length > 1) out[op.sub[0]] = { ...(out[op.sub[0]] || {}), [op.sub[1]]: next }; else out[op.sub[0]] = next;
       });
       return out;
     }
@@ -1881,6 +1917,12 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <p className={p}>遊戲等級、儲錢這些，選「升級」，填現在和目標。每升一級，就有一個小苗伙伴由泥土跳出來。</p>
             </section>
             <section>
+              <BookShelf items={Array.from({ length: 12 }, (_, i) => ({ id: 'demo' + i * 7, done: i < 7 ? 'x' : null, doneAt: String(10 + i) }))} />
+              <h4 className={h + ' mt-2'}>📚 清單和日誌</h4>
+              <p className={p}>想看的書、想追的劇，點開目標就可以列成清單。做完按一下劃掉，書架上那本就有顏色，也當那天做了一次。</p>
+              <p className={p}>每個目標都可以寫日誌，會自動記下時間。三個人都看得到，也可以在室友的目標留言。</p>
+            </section>
+            <section>
               <div className="rounded-2xl bg-slate-50 p-3 grid grid-cols-5 gap-1.5">{[0, 1, 2, 3, 4].map(i => <span key={i} className={`h-14 rounded-xl border-2 flex items-end justify-center pb-1 ${i === 2 ? 'bg-brand-600 text-xl' : BINGO_CELL[[1, 2, 0, 1, 3][i]]} bingo-line`}>{i === 2 ? <span className="self-center">🏡</span> : <PixelPlant stage={[1, 2, 0, 1, 3][i]} season={season} scale={2} />}</span>)}</div>
               <h4 className={h + ' mt-2'}>🌸 連成花徑</h4>
               <p className={p}>橫、直或斜，五格都發芽就連成一條花徑。正中間的 204 是送的。</p>
@@ -1956,6 +1998,132 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <ul className="divide-y divide-slate-100">{cell.log.slice(-4).reverse().map(x => <li key={x.date} className="flex items-center text-sm text-slate-700"><span className="w-24 text-slate-500">{Number(x.date.slice(5, 7))} 月 {Number(x.date.slice(8))} 日</span><b className="flex-1">{lvText(L, x.v)}</b><button type="button" data-drop={x.date} aria-label={`拿走 ${x.date} 的紀錄`} onClick={() => onDrop(x)} className="w-11 h-10 text-slate-400"><i className="fa-solid fa-xmark"></i></button></li>)}</ul>
           </div>}
         </div>
+      );
+    }
+
+    // ---- 清單和日誌的畫面 ----
+    const bingoNow = () => new Date();
+    const dayText = (iso) => `${iso.slice(0, 4) === String(BINGO_YEAR) ? '' : iso.slice(0, 4) + ' 年 '}${Number(iso.slice(5, 7))} 月 ${Number(iso.slice(8, 10))} 日`;
+    const logTime = (at) => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const LIST_HINT = /書|书|讀|读|閱|阅|小說|漫畫|劇|剧|戲|戏|電影|电影|電視|电视|片|番|動畫|煲|追|睇|看|餐廳|景點|食譜|菜式|book|read|movie|film|drama|netflix/i;
+
+    // 書架：每項一本，劃掉的就有顏色。mini 只排一行
+    const SHELF_TONES = ['#d95f4b', '#3f8f86', '#e0a02e', '#5b7fc4', '#8a68b0', '#6d9c4a', '#cf6f93', '#3d6480'];
+    function BookShelf({ items, mini }) {
+      const ref = React.useRef(null), W = mini ? 88 : 116, H = 24;
+      const books = useMemo(() => {
+        let x = 4, row = 0; const out = [];
+        for (const it of [...items.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1), ...items.filter(i => !i.done)]) {
+          let h = 7; for (const c of it.id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ h >>> 15, 2246822507) >>> 5;
+          const w = 6 + h % 3, tall = 14 + (h >> 3) % 6; if (x + w > W - 3) { if (mini) break; x = 4; row++; }
+          out.push({ x, row, w, tall, on: !!it.done, tone: SHELF_TONES[(h >> 2) % SHELF_TONES.length], band: h % 3 }); x += w + 1;
+        }
+        return out;
+      }, [items, mini]);
+      const h = ((books.length ? books[books.length - 1].row : 0) + 1) * H, done = items.filter(i => i.done).length;
+      useEffect(() => {
+        const g = ref.current.getContext('2d'), box = (c, x, y, w, t) => { g.fillStyle = c; g.fillRect(x, y, w, t); };
+        box('#fbf1de', 0, 0, W, h);
+        for (let y = H - 3; y < h; y += H) { box('#b98253', 0, y, W, 1); box('#9a6b43', 0, y + 1, W, 2); }
+        books.forEach(b => {
+          const y = (b.row + 1) * H - 3 - b.tall;
+          box(b.on ? '#33201c' : '#cbbfa8', b.x, y, b.w, b.tall); box(b.on ? b.tone : '#f1e6d0', b.x + 1, y + 1, b.w - 2, b.tall - 1);
+          if (!b.on) return;
+          box('rgba(255,255,255,.35)', b.x + 1, y + 1, 1, b.tall - 1);
+          if (b.band !== 1) box('#fff3cf', b.x + 1, y + 3, b.w - 2, 1); if (b.band) box('#fff3cf', b.x + 1, y + b.tall - 4, b.w - 2, 2);
+        });
+      }, [books, h]);
+      return <canvas ref={ref} data-shelf={done} width={W} height={h} role="img" aria-label={`書架，${items.length} 項之中劃掉了 ${done} 項`} className={`block border-2 border-slate-200 ${mini ? 'rounded-lg w-[176px] max-w-full' : 'rounded-2xl w-full'}`} style={{ imageRendering: 'pixelated' }}></canvas>;
+    }
+
+    // 寫字的地方。沒寫完就關掉，草稿會留著
+    const bingoDrafts = {};
+    function BingoWrite({ id, hint, onSend, onSkip, children }) {
+      const [text, setText] = useState(bingoDrafts[id] || ''), ref = React.useRef(null);
+      const put = (t) => { setText(t); if (t) bingoDrafts[id] = t; else delete bingoDrafts[id]; };
+      useEffect(() => { const el = ref.current; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
+      return (
+        <div>
+          <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={hint} onChange={e => put(e.target.value)} className="w-full min-h-[68px] rounded-2xl border-2 border-slate-200 bg-white px-3 py-2 text-base leading-7 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
+          <div className="flex items-center gap-2 mt-1.5">
+            <div className="flex-1 min-w-0">{children}</div>
+            {onSkip && <button type="button" data-skip onClick={onSkip} className={bingoBtn + ' px-4 text-slate-500'}>不寫</button>}
+            <button type="button" data-send disabled={!text.trim()} onClick={() => { onSend(text.trim()); put(''); }} className={bingoBtnMain + ' px-6'}>寫下</button>
+          </div>
+        </div>
+      );
+    }
+
+    // 日誌：按日子分開，每則有時間。自己寫的可以改
+    function BingoLogs({ feed, goalMap, me, people, first, onOpen, onEdit, onRemove }) {
+      const [show, setShow] = useState(first), [edit, setEdit] = useState(null), [sure, setSure] = useState(false);
+      const who = (id) => people.find(p => p.id === id) || { name: id, emoji: '🙂' };
+      let last = '';
+      return (
+        <div>
+          {feed.slice(0, show).map(l => {
+            const day = formatLocalDate(new Date(l.at)), head = day !== last, g = goalMap[l.goal], mine = l.by === me && !!l.text; last = day;
+            return (
+              <React.Fragment key={l.id}>
+                {head && <h3 className="text-[13px] font-bold text-slate-500 mt-4 mb-2">{dayText(day)} 星期{'一二三四五六日'[isoDow(day)]}</h3>}
+                <article data-log={l.id} className="flex gap-2.5 mb-3">
+                  <span className="text-2xl leading-none mt-0.5">{who(l.by).emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="relative">
+                      <p className={`text-[13px] text-slate-500 leading-6 ${mine ? 'pr-9' : ''}`}><b className="text-slate-800">{who(l.by).name}</b> <time dateTime={l.at}>{logTime(l.at)}</time>{l.edited ? '，改過' : ''}
+                        {onOpen && g && <button type="button" onClick={() => onOpen(g)} className="ml-1.5 px-2 rounded-full bg-brand-50 border border-brand-200 text-brand-700 font-bold max-w-full truncate align-bottom">{g.emoji} {goalShort(g)}</button>}</p>
+                      {mine && edit === null && <button type="button" data-pen aria-label="改這則日誌" onClick={() => { setEdit(l.id); setSure(false); bingoDrafts['edit' + l.id] = l.text; }} className="absolute -top-2.5 -right-2 w-11 h-11 text-slate-400"><i className="fa-solid fa-pen text-xs"></i></button>}
+                    </div>
+                    {l.item && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : '劃掉了 '}{l.item}</p>}
+                    {edit === l.id ? <div className="mt-1">
+                      <BingoWrite id={'edit' + l.id} hint="改這則日誌" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
+                        <button type="button" data-tear onClick={() => { if (!sure) { setSure(true); return; } delete bingoDrafts['edit' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ` px-3 ${sure ? 'bg-red-50 text-red-700' : 'text-slate-500'}`}>{sure ? '確定刪除？' : '刪除'}</button>
+                      </BingoWrite>
+                    </div> : l.text && <p className="log-paper text-[15px] text-slate-800 whitespace-pre-wrap break-words">{l.text}</p>}
+                  </div>
+                </article>
+              </React.Fragment>
+            );
+          })}
+          {feed.length > show && <button type="button" data-more onClick={() => setShow(show + 20)} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-600'}>看更早的</button>}
+        </div>
+      );
+    }
+
+    // 目標裡的清單：按一下就劃掉。剛劃掉的留在原位，下次打開才排到後面
+    function BingoItems({ goal, items, mine, on, nameOf, onAdd, onCross, onDrop, onNote }) {
+      const [sunk] = useState(() => new Set(items.filter(i => i.done).map(i => i.id)));
+      const [text, setText] = useState(''), [open, setOpen] = useState(LIST_HINT.test(goal.title)), [ask, setAsk] = useState(null), [note, setNote] = useState(null), [old, setOld] = useState(false);
+      const rows = [...items.filter(i => !sunk.has(i.id)), ...(old ? items.filter(i => sunk.has(i.id)).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? 1 : -1) : [])], hidden = items.filter(i => sunk.has(i.id)).length;
+      const ref = React.useRef(null), many = splitItems(text);
+      useEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; } }, [text, open]);
+      if (!items.length && !mine) return null;
+      if (!items.length && !open) return <button type="button" data-list-open onClick={() => setOpen(true)} className={bingoBtn + ' w-full border-2 border-dashed border-slate-300 text-slate-600'}>＋ 加一張清單，做完可以劃掉</button>;
+      return (
+        <section data-list>
+          <h4 className="text-base font-bold text-slate-800 mb-2">📚 清單</h4>
+          {items.length > 0 && <BookShelf items={items} />}
+          <ul className="mt-1">{rows.map(it => (
+            <li key={it.id} data-item={it.id} className="border-b border-slate-100 last:border-0">
+              <div className="flex items-start gap-1">
+                <button type="button" data-cross aria-pressed={!!it.done} disabled={!mine || !on} onClick={() => { if (it.done) { setAsk(ask === it.id ? null : it.id); return; } setAsk(null); setNote(it.id); onCross(it, true); }} className="flex-1 min-w-0 flex items-start gap-3 py-2.5 min-h-[48px] text-left">
+                  <span className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] ${it.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}`}>{it.done && <i className="fa-solid fa-check"></i>}</span>
+                  <span className="flex-1 min-w-0"><span className={`item-line text-[15px] leading-6 text-slate-800 break-words ${it.done ? 'off' : ''}`}>{it.text}</span>
+                    {it.done && <span className="block text-[13px] text-slate-500">{dayText(it.done)}{goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}</span>}</span>
+                </button>
+                {mine && !it.done && <button type="button" data-item-drop aria-label={`拿走 ${it.text}`} onClick={() => { if (ask === it.id) { setAsk(null); onDrop(it); } else setAsk(it.id); }} className={`shrink-0 min-w-[44px] h-12 text-[13px] font-bold ${ask === it.id ? 'text-red-700' : 'text-slate-300'}`}>{ask === it.id ? '拿走？' : <i className="fa-solid fa-xmark"></i>}</button>}
+                {mine && on && it.done && note !== it.id && <button type="button" data-item-note onClick={() => setNote(it.id)} className="shrink-0 h-12 px-2 text-[13px] font-bold text-brand-700">寫感想</button>}
+              </div>
+              {ask === it.id && it.done && mine && on && <button type="button" data-item-back onClick={() => { setAsk(null); setNote(null); onCross(it, false); }} className={bingoBtn + ' w-full mb-2 bg-slate-100 text-slate-600'}>未做完，放回清單</button>}
+              {note === it.id && it.done && <div className="pb-3"><BingoWrite id={'item' + it.id} hint="寫句感想？會放進日誌" onSend={t => { onNote(it, t); setNote(null); }} onSkip={() => setNote(null)} /></div>}
+            </li>))}</ul>
+          {hidden > 0 && !old && <button type="button" data-old onClick={() => setOld(true)} className={bingoBtn + ' w-full text-slate-500'}>看之前劃掉的</button>}
+          {mine && <div className="flex items-end gap-2 mt-2">
+            <textarea ref={ref} data-item-text rows={1} value={text} aria-label="加到清單" placeholder="一行一項，可貼多行" onChange={e => setText(e.target.value)} className="flex-1 min-w-0 min-h-[48px] rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-base leading-6 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
+            <button type="button" data-item-add disabled={!many.length} onClick={() => { onAdd(many); setText(''); }} className={bingoBtn + ' shrink-0 px-5 border-2 border-brand-300 text-brand-700 disabled:opacity-40'}>{many.length > 1 ? `加 ${many.length} 項` : '加'}</button>
+          </div>}
+          {mine && <p className="text-[13px] text-slate-500 mt-2">{on ? (goal.every === 'year' && items.length ? '劃掉一項，就算做了一次。不在清單上的，加進去再劃掉。' : '劃掉一項，就當今天做了一次。') : '現在可以先列好，1 月 1 日開始劃掉。'}</p>}
+        </section>
       );
     }
 
@@ -2036,10 +2204,11 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     }
 
     // props：me（沒登入是 null）, people, data（bingo2027）, today, season, failed（剛剛沒存到）, onOp(kind, 路徑, id, 內容), onAddGoals, onLogin
-    function BingoBoard({ me, people, data, today, season, failed, onOp, onAddGoals, onLogin }) {
+    function BingoBoard({ me, people, data, today, season, failed, onOp, onOps, onAddGoals, onLogin }) {
       const phase = today < BINGO_START ? 'before' : today > BINGO_END ? 'after' : 'on';
       const day = phase === 'before' ? BINGO_START : phase === 'after' ? BINGO_END : today; // 只在 2027 年之內打卡
-      const goals = data.goals || [], marks = data.marks || {}, nudges = data.nudges || [];
+      const goals = data.goals || [], nudges = data.nudges || [], marks = useMemo(() => bingoMarks(data), [data]);
+      const [about, setAbout] = useState(''); // 日誌寫的是哪個目標
       const [mode, setMode] = useState('week');
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
@@ -2088,6 +2257,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
           if (fromStrip) { setNote({ text: `那段時間已經做夠了` }); return; }
           drop = [...cell.dates.keys()].filter(d => bingoSlot(g.every, d) === slot).sort().pop();
         }
+        if (drop && cell.listed.has(drop)) { setNote({ text: '那天劃掉了清單，要取消就到清單按一下' }); return; }
         if (drop) {
           const by = cell.dates.get(drop);
           if (by && by !== me) { setNote({ text: `這次是 ${nameOf(by)} 打的卡` }); return; }
@@ -2096,8 +2266,44 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
         const mark = g.who.length > 1 ? { id: markId(date), by: me } : { id: markId(date) };
         const after = bingoState(cards[me], goalMap, { ...marks, [g.id]: [...(marks[g.id] || []), mark] }, day);
         onOp('add', ['marks', g.id], mark.id, mark);
-        notes.filter(n => n.goal && n.goal.id === g.id && date === today).forEach(n => n.ids.forEach(id => onOp('remove', ['nudges'], id)));
+        if (date === today) answered(g);
         celebrate(g, cell, after, bingoTimes(g) - bingoNowCount(g, after.cells[g.id], date) > 0 ? '記下了' : '做好了');
+      };
+      const answered = (g) => notes.filter(n => n.goal && n.goal.id === g.id).forEach(n => n.ids.forEach(id => onOp('remove', ['nudges'], id)));
+      // 清單
+      const addItems = (g, texts) => {
+        const base = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        onOps(texts.map((text, i) => { const id = base + String(i).padStart(3, '0'); return { kind: 'add', sub: ['lists', g.id], id, value: { id, text, by: me } }; }));
+      };
+      const crossItem = (g, it, on) => {
+        const patch = on ? { done: day, doneAt: bingoNow().toISOString(), doneBy: me } : { done: null, doneAt: null, doneBy: null }, cell = my.cells[g.id];
+        const after = bingoState(cards[me], goalMap, bingoMarks({ ...data, lists: { ...(data.lists || {}), [g.id]: bingoItems(data, g.id).map(x => x.id === it.id ? { ...x, ...patch } : x) } }), day);
+        onOp('update', ['lists', g.id], it.id, patch);
+        if (!on) { setNote({ text: `「${it.text}」放回清單了` }); return; }
+        answered(g); celebrate(g, cell, after, `劃掉了「${it.text}」`);
+      };
+      // 日誌
+      const writeLog = (text, g, it) => {
+        const id = 'l' + bingoId();
+        onOp('add', ['logs'], id, { id, by: me, at: bingoNow().toISOString(), text, ...(g ? { goal: g.id } : {}), ...(it ? { itemId: it.id, item: it.text } : {}) });
+        setNote({ text: '📖 寫進日誌了' });
+      };
+      const logProps = { goalMap, me, people, onEdit: (l, text) => { onOp('update', ['logs'], l.id, { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 改好了' }); }, onRemove: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '刪除了這則日誌' }); } };
+      const feed = useMemo(() => bingoFeed(data, goalMap), [data]);
+      const openGoal = (g) => { const p = g.who.includes(me) ? me : g.who[0]; setViewing(p); setOpenId(g.id); };
+      const listButton = (g) => {
+        const items = bingoItems(data, g.id), next = items.find(i => !i.done);
+        return (
+          <button key={g.id} type="button" data-list-row={g.id} onClick={() => openGoal(g)} className="w-full flex items-center gap-3 text-left rounded-2xl border-2 border-slate-200 bg-white px-3 py-2.5 active:scale-[.98] transition">
+            <span className="text-xl leading-none">{g.emoji}</span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-[13px] font-bold leading-tight text-slate-700 break-words mb-1.5">{g.title}</span>
+              <BookShelf items={items} mini />
+              <span className="block mt-1.5 text-[13px] text-slate-600 truncate">{next ? `下一個：${next.text}` : '全部劃掉了 🎉'}</span>
+            </span>
+            <i className="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+          </button>
+        );
       };
       const celebrate = (g, cell, after, plain) => {
         const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
@@ -2140,7 +2346,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       const saveGoal = (v) => {
         const old = form.goal;
         if (old) { onOp('update', ['goals'], old.id, v); setNote({ text: `${v.emoji} 改好了` }); }
-        else { onAddGoals([{ id: bingoId(), ...v, by: me, createdAt: new Date().toISOString() }]); setNote({ text: `${v.emoji} 「${goalShort(v)}」種下了` }); }
+        else { onAddGoals([{ id: bingoId(), ...v, by: me, createdAt: new Date().toISOString() }]); setNote({ text: !v.level && LIST_HINT.test(v.title) ? `${v.emoji} 種下了，點那一格可以加清單` : `${v.emoji} 「${goalShort(v)}」種下了` }); }
         setForm(null); setOpenId(null);
       };
       const addMany = (rows) => {
@@ -2162,6 +2368,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       };
       const view = states[viewing], mineView = viewing === me, inLine = new Set([...view.lines].flatMap(i => BINGO_LINES[i]));
       const open = openId && goalMap[openId], openCell = open && view.cells[open.id], mineOpen = !!me && !!open && open.who.includes(me) && mineView;
+      const byList = !!open && open.every === 'year' && bingoItems(data, open.id).length > 0; // 今年幾次又有清單的，只用劃掉來計
       const lastSeason = (c) => c.grown.length ? seasonOf(c.grown[c.grown.length - 1].date) : season;
       const big = window.innerWidth >= 640;
       const card = 'bg-white rounded-3xl p-4 sm:p-6 border-2 border-brand-100 shadow-sm', h2 = 'text-base sm:text-lg font-bold text-slate-800';
@@ -2206,6 +2413,10 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             {me && phase === 'on' && listOf(me, 'year').some(g => g.level) && <div>
               <h2 className={h2 + ' mt-4 mb-2'}>📈 慢慢升上去</h2>
               <div className="space-y-2">{listOf(me, 'year').filter(g => g.level).map(levelButton)}</div>
+            </div>}
+            {me && phase === 'on' && cards[me].some(id => id && bingoItems(data, id).length) && <div>
+              <h2 className={h2 + ' mt-4 mb-2'}>📚 清單</h2>
+              <div className="space-y-2">{cards[me].filter(id => id && bingoItems(data, id).length).map(id => listButton(goalMap[id]))}</div>
             </div>}
             {me && phase === 'on' && listOf(me, 'year').some(g => !g.level) && <p className="mt-3 text-[13px] text-slate-600">今年做幾次的目標在下面的花園，點那一格打卡。</p>}
           </section>
@@ -2272,6 +2483,17 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               </React.Fragment>}
           </section>
 
+          <section data-journal data-tour="bingo-journal" className={card}>
+            <h2 className={h2}>📖 我們的日誌</h2>
+            {me && <div className="mt-3"><BingoWrite id="page" hint="今天有甚麼想記下？" onSend={t => { writeLog(t, goalMap[about]); setAbout(''); }}>
+              <select data-about aria-label="關於哪個目標" value={about} onChange={e => setAbout(e.target.value)} className="w-full h-12 rounded-2xl border-2 border-slate-200 bg-white px-2 text-sm text-slate-700">
+                <option value="">隨便寫寫</option>
+                {cards[me].filter(Boolean).map(id => <option key={id} value={id}>{goalMap[id].emoji} {goalMap[id].title}</option>)}
+              </select>
+            </BingoWrite></div>}
+            {feed.length ? <BingoLogs {...logProps} feed={feed} first={8} onOpen={openGoal} /> : <p className="mt-3 text-[13px] text-slate-600">還是空白的。寫下的每一句都會記下日期和時間，三個人都看得到。</p>}
+          </section>
+
           {open && openCell && !form && (
             <BingoSheet label={open.title} onClose={() => setOpenId(null)}>
               <div className="space-y-4">
@@ -2296,14 +2518,21 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
                   {open.avg && (() => { const a = bingoAverage(open, openCell, day); return <p data-average className="rounded-2xl bg-brand-50 px-3 py-2.5 text-sm text-slate-700 text-center">{a.word === '還沒開始' ? '做一次就開始計平均。' : <React.Fragment>現在平均{BINGO_EVERY[open.every].name} <b>{a.value.toFixed(1).replace('.0', '')} 次</b>，{a.word === '平均夠了' ? '夠了。' : '之後多做幾次就補回來。'}</React.Fragment>}</p>; })()}
                 </React.Fragment>}
                 {mineOpen && phase === 'on' && open.level && <BingoLevelLog key={open.id} goal={open} cell={openCell} onSet={v => setLevel(open, v)} onDrop={x => dropLevel(open, x)} />}
-                {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
+                {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && !byList && !openCell.listed.has(day) && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
                   <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
-                {mineOpen && phase === 'on' && !open.level && (
+                {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} nameOf={nameOf} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} onDrop={it => onOp('remove', ['lists', open.id], it.id)} onNote={(it, t) => writeLog(t, open, it)} />}
+                {mineOpen && phase === 'on' && !open.level && !byList && (
                   <div>
                     <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
                     <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(n => { const d = isoAdd(day, -n), on = openCell.dates.has(d), off = d < BINGO_START; return <button key={d} type="button" data-day={d} disabled={off} aria-pressed={on} aria-label={d} onClick={() => tap(open, d, true)} className={`h-12 rounded-xl border-2 text-sm font-bold ${off ? 'opacity-30' : ''} ${on ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 text-slate-600'}`}>{n ? '一二三四五六日'[isoDow(d)] : '今'}</button>; })}</div>
                   </div>
                 )}
+                {(() => { const list = (data.logs || []).filter(l => l.goal === open.id).sort((a, b) => a.at < b.at ? 1 : -1); return (me || list.length > 0) && (
+                  <section data-goal-logs>
+                    <h4 className="text-base font-bold text-slate-800 mb-2">📖 日誌</h4>
+                    {me && <BingoWrite key={'write' + open.id} id={'goal' + open.id} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={t => writeLog(t, open)} />}
+                    <BingoLogs key={'logs' + open.id} {...logProps} feed={list} first={4} />
+                  </section>); })()}
                 {mineOpen && <button type="button" data-edit onClick={() => setForm({ goal: open })} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-700'}>✏️ 改這個目標</button>}
                 {!mineOpen && <p className="text-sm text-slate-500 text-center">這是 {nameOf(viewing)} 的花園。</p>}
               </div>
@@ -4191,6 +4420,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               season={document.documentElement.getAttribute('data-theme') || 'spring'}
               failed={bingoFailed}
               onOp={bingoOp}
+              onOps={bingoOps}
               onAddGoals={list => bingoOps(list.map(g => ({ kind: 'add', sub: ['goals'], id: g.id, value: g })))}
               onLogin={() => setShowLoginModal(true)}
             />
@@ -6007,7 +6237,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
                   <h3 className="text-lg font-bold mt-0.5">{theme.icons.event} 小帳本有新功能！</h3>
                 </div>
                 <div className="p-5 space-y-2.5 overflow-y-auto">
-                  {WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(item => (
+                  {WHATS_NEW_ITEMS.slice(0, WHATS_NEW_SAW_INTRO ? WHATS_NEW_LATEST : WHATS_NEW_NEW_COUNT).map(item => (
                     <div key={item.title} className="flex gap-3 p-3 rounded-2xl bg-brand-50/50 border border-brand-100">
                       <span className="text-xl leading-none shrink-0 mt-0.5">{item.emoji}</span>
                       <div className="min-w-0">
