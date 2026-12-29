@@ -156,6 +156,10 @@
     .festive-badge-pulse { animation: festive-badge-pulse 1.8s ease-in-out infinite; }
     @keyframes festive-badge-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
+    /* Bingo：連成線的格子、還沒長到的植物剪影 */
+    .bingo-line { border-color: #ec6f9c !important; box-shadow: 0 0 0 2px #ec6f9c; }
+    .plant-later { filter: brightness(0); opacity: .13; }
+
     /* 從提醒跳過去時，閃一下目標 */
     .jump-flash { animation: jump-flash 0.8s ease-in-out 3; }
     @keyframes jump-flash { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--brand-500) / 0); } 50% { box-shadow: 0 0 0 5px rgb(var(--brand-500) / 0.65); } }
@@ -428,11 +432,13 @@
     ];
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
-    const WHATS_NEW_VERSION = '2026-12-27';
+    const WHATS_NEW_VERSION = '2026-12-29';
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
     const WHATS_NEW_NEW_COUNT = 2;
     const WHATS_NEW_ITEMS = [
+      { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次：每天、每星期幾次、每月幾次或今年幾次。可以一個一個加，也可以把整張清單貼上，會自動分好。' },
+      { emoji: '🐐', title: '一起走回家，互相提醒', text: '1 月 1 日開始打卡：做一件事就走近 204 一點，目標會由種子長到結果。點室友還沒做的圖案，小羊會幫你去提醒。' },
       { emoji: '👉', title: '提醒可以直接點進去', text: '提醒視窗的每一項都可以點，會跳到要處理的那一格並閃一下。其他提醒先收在左下角，按「還有其他提醒」再看。' },
       { emoji: '📊', title: '每月採購', text: '「日曆和數據」頁改成一個月一行，直接看每個月花了多少；點月份看類別。上傳相片的功能已經拿掉。' },
       { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
@@ -451,25 +457,30 @@
     // tab：這一步要切到哪個分頁（null＝不切換）；target：要高亮的 data-tour 元素（null＝置中說明）
     // 導覽只介紹這次的新功能
     const TOUR_STEPS = [
-      { tab: 'analytics', target: 'monthly-purchases', emoji: '📊', title: '每月採購', text: '一個月一行，直接看每個月花了多少。點月份可以看那個月買了什麼類別、各人付了多少。' },
-      { tab: null, target: null, emoji: '👉', title: '提醒可以直接點進去', text: '打開時跳出的提醒，每一項都可以點，會帶你到要處理的那一格。想再看一次導覽，按頂部的「新功能」。' }
+      { tab: 'bingo', target: 'bingo-add', emoji: '🌱', title: '種下你的 2027 目標', text: '點空格加一個，或按「一次貼上清單」。三個人的目標和次數可以完全不同，不用一次填滿，之後也可以改。' },
+      { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '1 月 1 日一起出發', text: '到時在這裡打卡，小人會慢慢走回 204，到家就亮一盞燈。想再看一次導覽，按頂部的「新功能」。' }
     ];
 
     const CHANGELOG = [
       {
         date: WHATS_NEW_VERSION,
-        title: '提醒直達、每月採購',
+        title: '2027 Bingo',
         items: WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
+      },
+      {
+        date: '2026-12-27',
+        title: '提醒直達、每月採購',
+        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT, WHATS_NEW_NEW_COUNT + 2).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
         date: '2026-12-24',
         title: '平安夜更新：更表、浮動計算機',
-        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT, WHATS_NEW_NEW_COUNT + 3).map(i => `${i.emoji} ${i.title}：${i.text}`)
+        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT + 2, WHATS_NEW_NEW_COUNT + 5).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
         date: '2026-12-21',
         title: '聖誕大更新',
-        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT + 3).map(i => `${i.emoji} ${i.title}：${i.text}`)
+        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT + 5).map(i => `${i.emoji} ${i.title}：${i.text}`)
       },
       {
         date: '2026-09-25',
@@ -1012,6 +1023,748 @@
       );
     }
 
+    // ===== 2027 Bingo：一起走回家，互相提醒 =====
+    // 不計分、不排名。每個目標像一棵植物：做得越多，由種子 → 發芽 → 開花 → 結果。發芽就可以連線
+    // 存在 data.bingo2027：
+    //   goals  [{ id, title, emoji, every: 'day'|'week'|'month'|'year', times, who: [人], pos: { 人: 第幾格 }, by, createdAt }]
+    //   marks  { 目標id: [{ id: 'MMDD', by }] }　同一個目標一天只記一次；id 刻意寫短，全年下來才不會太大
+    //   nudges [{ id, kind: 'remind'|'cheer', from, to, goalId, date }]
+    const BINGO_YEAR = 2027;
+    const BINGO_KEY = 'bingo2027';
+    const BINGO_START = `${BINGO_YEAR}-01-01`;
+    const BINGO_END = `${BINGO_YEAR}-12-31`;
+    const BINGO_EVERY = {
+      day:   { name: '每天',   now: '今天',   periods: 365, max: 1 },
+      week:  { name: '每星期', now: '這星期', periods: 52,  max: 6 },
+      month: { name: '每月',   now: '這個月', periods: 12,  max: 10 },
+      year:  { name: '今年',   now: '今年',   periods: 1,   max: 50 }
+    };
+    const BINGO_STAGE = ['種子', '發芽', '開花', '結果'];
+    const BINGO_LINES = (() => {
+      const r = [0, 1, 2, 3, 4];
+      return [...r.map(a => r.map(b => a * 5 + b)), ...r.map(a => r.map(b => b * 5 + a)), r.map(a => a * 6), r.map(a => 4 + a * 4)];
+    })();
+    // 自動排格子：常做的先放對角線和十字，今年幾次的由後面填，這樣年初就有機會連線
+    const BINGO_SPOTS = [0, 6, 18, 24, 4, 8, 16, 20, 2, 10, 14, 22, 7, 11, 13, 17, 1, 3, 5, 9, 15, 19, 21, 23];
+    const BINGO_HOME = 0.7; // 一星期做到七成左右就到家，不用全部做完
+
+    const isoAdd = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const t = new Date(y, m - 1, d + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+    const isoDow = (iso) => { const [y, m, d] = iso.split('-').map(Number); return (new Date(y, m - 1, d).getDay() + 6) % 7; }; // 週一 = 0
+    const isoWeek = (iso) => isoAdd(iso, -isoDow(iso));
+    const isoDayOfYear = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 864e5) + 1; };
+    const markId = (iso) => iso.slice(5, 7) + iso.slice(8);
+    const markDate = (id) => `${BINGO_YEAR}-${id.slice(0, 2)}-${id.slice(2)}`;
+
+    const bingoTimes = (g) => g.every === 'day' ? 1 : Math.max(1, g.times || 1);
+    const everyText = (g) => g.every === 'day' ? '每天' : `${BINGO_EVERY[g.every].name} ${bingoTimes(g)} 次`;
+    const everyShort = (g) => { const n = bingoTimes(g); return g.every === 'day' ? '每天' : g.every === 'year' ? `${n} 次` : (g.every === 'week' ? '每週' : '每月') + (n > 1 ? ` ${n} 次` : ''); };
+    const bingoSlot = (every, iso) => every === 'day' ? iso : every === 'week' ? isoWeek(iso) : every === 'month' ? iso.slice(0, 7) : iso.slice(0, 4);
+    // 發芽、開花、結果各要做多少次：定期的看一年下來的幾成，今年幾次的做滿就結果
+    const bingoGrow = (g) => { const t = BINGO_EVERY[g.every].periods * bingoTimes(g); return (g.every === 'year' ? [.25, .6, 1] : [.15, .42, .72]).map(f => Math.ceil(t * f)); };
+
+    // 某人的 25 格。位置撞到（兩台裝置同時加）就排去下一個空格，每台裝置算出來都一樣
+    function bingoCard(goals, person) {
+      const card = Array(25).fill(null), late = [];
+      goals.filter(g => (g.who || []).includes(person))
+        .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || '') || String(a.id).localeCompare(String(b.id)))
+        .forEach(g => { const p = g.pos ? g.pos[person] : undefined; if (Number.isInteger(p) && p >= 0 && p < 25 && p !== 12 && !card[p]) card[p] = g.id; else late.push(g.id); });
+      late.forEach(id => { const p = BINGO_SPOTS.find(x => !card[x]); if (p !== undefined) card[p] = id; });
+      return card;
+    }
+    const bingoFreeSpot = (card, every) => (every === 'year' ? [...BINGO_SPOTS].reverse() : BINGO_SPOTS).find(p => !card[p]);
+
+    // 把某人的打卡按日期重播一次：每格長到哪裡、哪天長大、連了哪些線、這星期走到哪裡
+    function bingoState(card, goalMap, marks, today) {
+      const ids = card.filter(Boolean), cells = {}, lines = new Set(), week = isoWeek(today);
+      let steps = 0, full = 0;
+      ids.forEach(id => {
+        const g = goalMap[id], n = bingoTimes(g), grow = bingoGrow(g), worth = g.every === 'week' ? Math.min(7, 2 + n) / n : g.every === 'day' ? 1 : 3;
+        const cell = cells[id] = { count: 0, stage: 0, dates: new Map(), slot: {}, grown: [] };
+        if (g.every === 'day') full += 7; else if (g.every === 'week') full += Math.min(7, 2 + n);
+        [...(marks[id] || [])].sort((a, b) => a.id < b.id ? -1 : 1).forEach(m => {
+          const date = markDate(m.id), key = bingoSlot(g.every, date);
+          if (cell.dates.has(date) || date > today) return;
+          cell.dates.set(date, m.by); cell.slot[key] = (cell.slot[key] || 0) + 1;
+          if (cell.slot[key] > n) return;
+          cell.count++;
+          if (date >= week) steps += worth;
+          const st = grow.filter(t => cell.count >= t).length;
+          if (st > cell.stage) { cell.stage = st; cell.grown.push({ stage: st, date }); }
+        });
+      });
+      BINGO_LINES.forEach((l, i) => { if (l.every(p => p === 12 || (card[p] && cells[card[p]].stage > 0))) lines.add(i); });
+      return { cells, lines, way: Math.min(1, steps / ((full || 3) * BINGO_HOME)) };
+    }
+    const bingoNowCount = (g, cell, date) => cell.slot[bingoSlot(g.every, date)] || 0;
+    const bingoFull = (g, cell, date) => bingoNowCount(g, cell, date) >= bingoTimes(g);
+
+    // 用一句話說明長到哪裡，不報數字
+    const growWord = (goal, cell) => {
+      const g = bingoGrow(goal), year = goal.every === 'year';
+      if (cell.stage === 3) return year ? '結果了，今年完成' : '結果了，繼續保持就好';
+      if (!cell.count) return year ? '種子還在等你' : '剛種下，做一次就有動靜';
+      if (year && g[2] - cell.count === 1) return '再一次就結果了';
+      const from = cell.stage ? g[cell.stage - 1] : 0, f = (cell.count - from) / (g[cell.stage] - from), next = BINGO_STAGE[cell.stage + 1];
+      return f > .75 ? `就快${next}了` : f > .4 ? `長得不錯，慢慢會${next}` : cell.stage ? `剛${BINGO_STAGE[cell.stage]}，繼續澆水` : '泥土裡有動靜了';
+    };
+
+    // 別人給我的提醒：做完了、或過了那一天／那星期就不再顯示；同一件事幾個人提，合成一條
+    function bingoNotesFor(data, me, today) {
+      if (!me || !data) return [];
+      const goals = Object.fromEntries((data.goals || []).map(g => [g.id, g])), out = {};
+      (data.nudges || []).filter(n => n.to === me && n.from !== me).forEach(n => {
+        const cheer = n.kind === 'cheer', g = goals[n.goalId];
+        if (cheer ? n.date < isoAdd(today, -3) : (!g || !(g.who || []).includes(me) || bingoSlot(g.every, n.date) !== bingoSlot(g.every, today))) return;
+        if (!cheer && new Set(((data.marks || {})[g.id] || []).map(m => m.id).filter(id => bingoSlot(g.every, markDate(id)) === bingoSlot(g.every, today))).size >= bingoTimes(g)) return;
+        const key = cheer ? 'cheer' : g.id, o = out[key] = out[key] || { key, goal: cheer ? null : g, from: [], ids: [] };
+        if (!o.from.includes(n.from)) o.from.push(n.from);
+        o.ids.push(n.id);
+      });
+      return Object.values(out);
+    }
+
+    // ---- 還沒存到雲端的改動先疊在畫面上，連續打卡時才不會閃回去 ----
+    const sameValue = (a, b) => a === b || (!!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => sameValue(a[k], b[k])));
+    const bingoList = (data, sub) => sub.reduce((o, k) => (o ? o[k] : undefined), data) || [];
+    const bingoArrived = (data, op) => { const it = bingoList(data, op.sub).find(x => x.id === op.id); return op.want === null ? !it : it ? Object.keys(op.want).every(k => sameValue(op.want[k], it[k])) : !op.create; };
+    function bingoOverlay(data, ops) {
+      if (!ops.length) return data;
+      const out = { ...data, marks: { ...(data.marks || {}) } };
+      ops.forEach(op => {
+        const list = bingoList(out, op.sub), hit = list.some(x => x.id === op.id);
+        const next = op.want === null ? list.filter(x => x.id !== op.id) : hit ? list.map(x => x.id === op.id ? { ...x, ...op.want } : x) : op.create ? [...list, op.want] : list;
+        if (op.sub[0] === 'marks') out.marks[op.sub[1]] = next; else out[op.sub[0]] = next;
+      });
+      return out;
+    }
+
+    // ---- 貼上清單：一行一個目標，自己認出多久做幾次 ----
+    const GOAL_EMOJI = [[/喝.*水|飲水/, '💧'], [/滑雪/, '⛷️'], [/邊爐|火鍋/, '🍲'], [/菜式|新菜|食譜/, '🍳'], [/剪.*髮|頭髮|髮型/, '✂️'], [/織|頸巾/, '🧶'], [/露營/, '🏕️'], [/游泳|游水/, '🏊'], [/瑜伽|瑜珈|拉筋|伸展|冥想|靜坐/, '🧘'], [/跑/, '🏃'], [/步|散步|走路/, '🚶'], [/gym|健身|重訓|舉重|掌上壓|運動/i, '💪'], [/單車|騎車|踩車/, '🚴'], [/行山|爬山|遠足|hik/i, '⛰️'], [/球|波/, '⚽'], [/書|閱讀|睇書/, '📖'], [/早睡|睡|瞓/, '🌙'], [/早起/, '⏰'], [/水果/, '🍎'], [/菜|素|無肉/, '🥦'], [/煮|煲|下廚|料理|做飯|帶飯/, '🍳'], [/蛋糕|烘焙|焗/, '🎂'], [/咖啡/, '☕'], [/酒/, '🍷'], [/旅行|出國|國家|飛/, '✈️'], [/海|沙灘/, '🏖️'], [/日出|日落/, '🌅'], [/極光/, '🌌'], [/家人|媽|爸|電話/, '📞'], [/朋友|聚會|見面/, '🧑‍🤝‍🧑'], [/日記|寫/, '📝'], [/語|英文|西班牙|日文|法文|德文|單字/, '🗣️'], [/存|儲|錢|記帳|投資/, '💰'], [/畫/, '🎨'], [/歌|唱|琴|結他|吉他|音樂/, '🎵'], [/電影|戲|劇|展/, '🎬'], [/打掃|掃|清潔|整理|執屋|斷捨離/, '🧹'], [/洗/, '🧺'], [/植物|花|種/, '🪴'], [/牙/, '🦷'], [/身體檢查|體檢|醫/, '🩺'], [/護膚|面膜|皮膚/, '🧴'], [/手機|螢幕/, '📵'], [/維他命|補充劑/, '💊'], [/相|照片|攝影/, '📷'], [/車牌|駕照/, '🚗'], [/考試|證書|課程|學/, '🎓'], [/工作|面試|升職/, '💼'], [/禮物|生日/, '🎁'], [/減肥|體重|瘦/, '⚖️'], [/^去/, '✈️']];
+    const guessGoalEmoji = (t) => { const hit = GOAL_EMOJI.find(([r]) => r.test(t)); return hit ? hit[1] : '🌱'; };
+    const GOAL_NUM = '(\\d{1,2}|[一二兩两三四五六七八九十]{1,3})';
+    const goalNum = (s) => {
+      if (/^\d+$/.test(s)) return Number(s);
+      const one = { 一: 1, 二: 2, 兩: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }, at = s.indexOf('十');
+      return at < 0 ? one[s[0]] : (at ? one[s[0]] : 1) * 10 + (one[s[at + 1]] || 0);
+    };
+    const GOAL_ONCE = '(?:\\s*[一1]\\s*次)?';
+    const GOAL_WEEK = '(?:星期|礼拜|禮拜|週|周)';
+    // 由特別的寫法排到普通的寫法，第一個對上的算數。n：固定次數；沒有 n 就讀括號裡的數字
+    const GOAL_RULES = [
+      ['month', 2, `每?隔?(?:兩|两|二|2)個?${GOAL_WEEK}(?:[一1]\\s*次)|每(?:兩|两|二|2)個?${GOAL_WEEK}${GOAL_ONCE}|(?:每?隔)(?:一個?)?${GOAL_WEEK}${GOAL_ONCE}`],
+      ['year', 6, `每(?:兩|两|二|2)個?月${GOAL_ONCE}`],
+      ['year', 4, `每季度?${GOAL_ONCE}|每(?:三|3)個?月${GOAL_ONCE}`],
+      ['year', 2, `每?半年${GOAL_ONCE}`],
+      ['week', 3, `每(?:兩|两|二|2)[天日]${GOAL_ONCE}|每?隔(?:一)?[天日]${GOAL_ONCE}`],
+      ['week', 0, `(?:每|一|1)個?${GOAL_WEEK}\\s*(?:至少|最少|做|去)?\\s*${GOAL_NUM}\\s*[次回天日]`],
+      ['week', 0, `${GOAL_NUM}\\s*(?:次|x|×|times?|days?)\\s*(?:[/／每]|一|an?|per)?\\s*(?:星期|禮拜|週|周|week|wk)`],
+      ['week', 2, 'twice\\s*(?:a|per)?\\s*week'], ['week', 1, 'once\\s*(?:a|per)?\\s*week|weekly|every\\s*week'],
+      ['week', 1, `每個?${GOAL_WEEK}`],
+      ['month', 0, `(?:每個?|一個|1個)月\\s*(?:至少|最少|做|去)?\\s*${GOAL_NUM}\\s*[次回天日]`],
+      ['month', 0, `${GOAL_NUM}\\s*(?:次|x|×|times?)\\s*(?:[/／每]|an?|per)\\s*個?(?:月|month)`],
+      ['month', 1, 'once\\s*(?:a|per)?\\s*month|monthly|every\\s*month|每個?月'],
+      ['day', 1, `每[天日晚早](?:\\s*${GOAL_NUM}\\s*次)?|天天|日日|晚晚|daily|every\\s*day`],
+      ['year', 0, `(?:每|一|今|全|1)年\\s*(?:至少|最少|做|去)?\\s*${GOAL_NUM}\\s*[次回]`],
+      ['year', 0, `${GOAL_NUM}\\s*(?:次|x|×|times?)\\s*(?:[/／每]|an?|per)\\s*(?:年|year)`],
+      ['year', 1, '每年|今年|一年|全年|yearly|once\\s*(?:a|per)\\s*year']
+    ].map(([every, n, r]) => ({ every, n, re: new RegExp(r, 'i') }));
+    const goalClean = (t) => t.replace(/[（(【\[]\s*[)）】\]]/g, ' ').replace(/^[\s\-–—:：,，、/／|.。·~*•]+|[\s\-–—:：,，、/／|.。·~*•]+$/g, '').replace(/\s+/g, ' ');
+    const goalInterval = (every, n) => {
+      if (every === 'week' && n >= 7) return { every: 'day', times: 1 };
+      return { every, times: Math.min(BINGO_EVERY[every].max, Math.max(1, n || 1)) };
+    };
+    function parseGoalLine(raw) {
+      let t = raw.trim().replace(/^(?:[-•*·▪●○□☐✅✔☑]\uFE0F?|\d{1,2}[.、)）](?!\d))\s*/u, '');
+      const em = t.match(/(?:\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*|[\u{1F1E6}-\u{1F1FF}]{2})/u);
+      if (em) t = t.replace(em[0], ' ');
+      const timesRe = new RegExp(`${GOAL_NUM}\\s*次`);
+      const wd = t.match(new RegExp(`每個?${GOAL_WEEK}([一二三四五六日天])(?![次個回起本部道餐頓套])`)); // 「每週日大掃除」
+      if (wd) return { title: `${goalClean(t.replace(wd[0], ' '))}（週${wd[1]}）`, emoji: em && em[0], set: { every: 'week', times: 1 } };
+      for (const r of GOAL_RULES) {
+        const m = t.match(r.re); if (!m) continue;
+        let n = r.n || goalNum(m[1]), rest = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length);
+        const more = r.n === 1 && r.every !== 'day' && rest.match(timesRe); // 次數寫在後面：「每星期 做gym 3 次」
+        if (more) { n = goalNum(more[1]); rest = rest.replace(more[0], ''); }
+        return { title: goalClean(rest), emoji: em && em[0], set: goalInterval(r.every, n) };
+      }
+      const m = t.match(timesRe); // 「看 3 次日出」：次數留在名字裡
+      return { title: goalClean(t), emoji: em && em[0], set: m ? goalInterval('year', goalNum(m[1])) : null };
+    }
+    function parseGoalList(text) {
+      const out = []; let head = null;
+      text.split(/\r?\n/).forEach((line, i) => {
+        if (!line.trim()) return;
+        const p = parseGoalLine(line);
+        // 整行只有「每天：」「每星期目標」就當成小標題，下面的都照它
+        if (p.set && /^(?:要?做?的?(?:目標|事|任務|習慣)?|goals?)$/i.test(p.title)) { head = p.set; return; }
+        if (!p.title) return;
+        const title = p.title.slice(0, 24);
+        out.push({ line: i, title, emoji: p.emoji || guessGoalEmoji(title), ...(p.set || head || { every: 'year', times: 1 }) });
+      });
+      return out;
+    }
+
+    // ===== 像素小人 =====
+    const PIX = { k: '#33201c', w: '#ffffff', d: '#d9dde6', y: '#ffc93c', Y: '#e29a1c', r: '#e0342b', R: '#a51f1b', g: '#3f9b5b', G: '#2c7343', b: '#3b6fd4', B: '#274e9e', p: '#f6a5a0', n: '#6b4a35', N: '#3a2a26', o: '#8a5a34', O: '#b9793f', s: '#ffd9bd', t: '#f3c39c', u: '#f7cfae' };
+    const PIX_HEAD = {
+      Janice: ['....wwwwww....', '...wwwwwwwd...', '...wwwwwwwd...', '....wwwwwd....', '....dddddd....', '...NNNssss....', '..NNNsskssk...', '..NNNssssss...', '..NNspssssp...', '...NNsssss....'],
+      Carrie: ['.....yyyy.....', '....yyyyyy....', '....gggggg....', '.yyyyyyyyyyyy.', '..YYYYYYYYYY..', '...ooottttt...', '..oooottkttk..', '..ooootttttt..', '..oootptttt...', '..oo.tttttt...'],
+      Kingsley: ['..............', '...y..yy..y...', '...yy.yy.yy...', '...yyryyryy...', '...YYYYYYYY...', '...NNNNuuu....', '...NNuukuuk...', '...NNuuuuuu...', '...NNupuuup...', '....uuuuuu....']
+    };
+    const PIX_WEAR = { Janice: ['w', 'r', 'B', 's'], Carrie: ['r', 'b', 'B', 't'], Kingsley: ['b', 'R', 'N', 'u'] }; // 衫、配件、褲、膚
+    const PIX_BODY = {
+      run1: ['...HaaaacaH...', '..H.aaaaa.H...', '....eeeeee....', '...eee..eee...', '..ee......ee..', '..k........kk.'],
+      run2: ['....aaaaca....', '....aHaaH.....', '....eeeeee....', '.....eeee.....', '......ee......', '......kkk.....'],
+      run3: ['....aaaacaH...', '...Haaaa......', '....eeeeee....', '....ee..ee....', '...ee...ee....', '...k....kk....'],
+      idle: ['....aaaaca....', '...HaaaaaaH...', '...HeeeeeeH...', '....eeeeee....', '....ee..ee....', '....kk..kk....'],
+      sit: ['....aaaaca....', '...HaaaaaaH...', '....eeeeeeH...', '....eeeeeeekk.'],
+      cheer: ['..H.aaaaca.H..', '...HaaaaaaH...', '....eeeeee....', '....eeeeee....', '....ee..ee....', '....kk..kk....']
+    };
+    const PIX_GOAT = [
+      ['.......OO.OO...', '......O..O.....', '......O.OO.....', '.......wwwww...', '.......wwwkww..', '.w.....ddwwwwp.', '.wwwwwwwwwww...', '.wwwwwwwww.w...', '.wwwwwwwwd.w...', '.dwwwwwwwd.....', '..w.w...w.w....', '..k.k...k.k....'],
+      ['.......OO.OO...', '......O..O.....', '......O.OO.....', '.......wwwww...', 'w......wwwkww..', '.w.....ddwwwwp.', '.wwwwwwwwwww...', '.wwwwwwwww.w...', '.wwwwwwwwd.w...', '.dwwwwwwwd.....', '.w..w..w...w...', 'k...k.k.....k..']
+    ];
+    function pixSprite(rows, map = {}) {
+      const w = rows[0].length + 2, h = rows.length + 2, c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'), on = (x, y) => rows[y] && rows[y][x] && rows[y][x] !== '.';
+      g.fillStyle = '#2b1714'; // 描邊，放在哪種背景上都看得清楚
+      rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => { if (!on(x + a, y + b)) g.fillRect(x + a + 1, y + b + 1, 1, 1); }); }));
+      rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = PIX[map[ch] || ch]; g.fillRect(x + 1, y + 1, 1, 1); } }));
+      return c;
+    }
+    // 植物三個階段；花的顏色跟著長大那天的季節
+    const PIX_PLANT = [
+      ['.....', '.....', '..O..', '.OOO.'],
+      ['.g...g.', 'ggg.ggg', '.ggggg.', '...G...', '...G...'],
+      ['..ff.ff..', '.fffffff.', '.ffyyyff.', '..fyyyf..', '.fffffff.', '..ff.ff..', '....G....', '.gg.G.gg.', '..ggGgg..', '....G....'],
+      ['...ggggg...', '..gggfggg..', '.ggfggggfg.', 'ggggggggggg', 'gfgggfggggg', 'gggggggggfg', '.ggfgggggg.', '..ggggfgg..', '....oo.....', '....oo.....', '....oo.....', '...oooo....'],
+      ['...g.', '..gg.', '..G..', '..O..', '.OOO.'],
+      ['...f...', '..fff..', '..gfg..', '...G...', '.g.G.g.', '.ggGgg.', '...G...']
+    ];
+    // 還沒到下一階段，但已經做了一段時間：種子先冒芽，小苗先長花蕾
+    const plantLook = (goal, c) => {
+      const g = bingoGrow(goal);
+      if (c.stage === 0 && c.count && c.count >= g[0] * .15) return 4;
+      return c.stage === 1 && c.count > g[0] && c.count >= (g[0] + g[1]) / 2 ? 5 : c.stage;
+    };
+    const SEASON_FLOWER = { newyear: '#ff5a4d', spring: '#f79ac0', summer: '#ffb52e', autumn: '#f0762e', christmas: '#f4f6fb' };
+    const plantCache = {};
+    function plantSprite(stage, season = 'spring') {
+      const k = stage + season; if (plantCache[k]) return plantCache[k];
+      PIX['f_' + season] = SEASON_FLOWER[season];
+      return (plantCache[k] = pixSprite(PIX_PLANT[stage], { f: 'f_' + season }));
+    }
+    function PixelPlant({ stage, season, scale = 2, className = '' }) {
+      const ref = React.useRef(null), spr = plantSprite(stage, season);
+      useEffect(() => { const g = ref.current.getContext('2d'); g.clearRect(0, 0, spr.width, spr.height); g.drawImage(spr, 0, 0); }, [spr]);
+      return <canvas ref={ref} width={spr.width} height={spr.height} aria-hidden="true" className={className} style={{ width: spr.width * scale + 'px', height: spr.height * scale + 'px', imageRendering: 'pixelated' }}></canvas>;
+    }
+    let pixCache = null;
+    function pixSprites() {
+      if (pixCache) return pixCache;
+      pixCache = { goat: PIX_GOAT.map(r => pixSprite(r)) };
+      Object.keys(PIX_HEAD).forEach(id => {
+        const [a, c, e, H] = PIX_WEAR[id]; pixCache[id] = {};
+        Object.keys(PIX_BODY).forEach(pose => { pixCache[id][pose] = pixSprite([...PIX_HEAD[id], ...PIX_BODY[pose]], { a, c, e, H }); });
+      });
+      return pixCache;
+    }
+    const PIX_FONT = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 3: ['111', '001', '111', '001', '111'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '111', '001', '111'], 6: ['111', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'], 9: ['111', '101', '111', '001', '111'] };
+    const pixNumber = (g, n, x, y, color) => { g.fillStyle = color; const s = String(n); let cx = Math.round(x - (s.length * 4 - 1) / 2); [...s].forEach(d => { PIX_FONT[d].forEach((r, j) => [...r].forEach((b, i) => { if (b === '1') g.fillRect(cx + i, y + j, 1, 1); })); cx += 4; }); };
+
+    // ===== 場景：這星期＝三條小路通回 204 室；今年＝三個人一起走過五個季節 =====
+    const SCENE = { H: 112, LANE0: 49, LANE: 17, GRASS: 100, X0: 11 };
+    const SEASON_SKY = {
+      newyear:   { sky: ['#3a1230', '#8c2436', '#e56a45'], far: '#4c1a35', near: '#33122a', lit: '#ffd36b', hedge: '#2f5a3c', grass: '#3d7a4a', tree: ['#d93a2b', '#ffd36b'] },
+      spring:    { sky: ['#85ced1', '#b8e4e2', '#fde3ea'], far: '#8fb9c0', near: '#6a9ba6', lit: '#fff6d8', hedge: '#4f9d63', grass: '#7cc47a', tree: ['#f6a9c1', '#ffe3ec'] },
+      summer:    { sky: ['#2c8fd8', '#6fc0ee', '#fff0b8'], far: '#79aed0', near: '#5089b2', lit: '#fff6d8', hedge: '#2f8a4b', grass: '#56b356', tree: ['#2f8f4e', '#58b868'] },
+      autumn:    { sky: ['#e08a45', '#f3b56a', '#ffe2ab'], far: '#b9774f', near: '#8c5238', lit: '#ffe9a8', hedge: '#7d7a2c', grass: '#a89a3e', tree: ['#c94f1f', '#f0a231'] },
+      christmas: { sky: ['#12264d', '#2c4d80', '#8fb2d6'], far: '#2a426b', near: '#1b2f52', lit: '#ffd97a', hedge: '#e9f1f8', grass: '#dfeaf3', tree: ['#1f6b43', '#ffffff'] }
+    };
+    const SEASON_SPAN = [['newyear', 1], ['spring', 52], ['summer', 152], ['autumn', 244], ['christmas', 335]];
+    const seasonOf = (iso) => { const n = isoDayOfYear(iso); return SEASON_SPAN.filter(([, d]) => n >= d).pop()[0]; };
+
+    const pixRand = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+    function drawScene(W, mode, season) {
+      const c = document.createElement('canvas'); c.width = W; c.height = SCENE.H; const g = c.getContext('2d');
+      const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+      const year = mode === 'year';
+      const bands = year ? SEASON_SPAN.map(([id, d], i) => [id, i ? W * (d - 1) / 365 : 0, i < 4 ? W * (SEASON_SPAN[i + 1][1] - 1) / 365 : W]) : [[season, 0, W]];
+      bands.forEach(([id, a, b]) => {
+        const S = SEASON_SKY[id]; g.save(); g.beginPath(); g.rect(Math.round(a), 0, Math.round(b) - Math.round(a), SCENE.H); g.clip();
+        px(0, 0, W, 16, S.sky[0]); px(0, 16, W, 14, S.sky[1]); px(0, 30, W, 16, S.sky[2]);
+        for (let x = 0; x < W; x += 2) { px(x, 15, 1, 1, S.sky[1]); px(x + 1, 29, 1, 1, S.sky[2]); px(x + 1, 16, 1, 1, S.sky[0]); px(x, 30, 1, 1, S.sky[1]); }
+        const ex = W * (year ? 0.7 : 0.5), ey = 24; for (let k = 0; k < 40; k++) { const t = k / 40 * Math.PI * 2; px(ex + Math.cos(t) * 12, ey + Math.sin(t) * 12, 1, 1, S.far); if (k % 5 === 0) { for (let r = 2; r < 12; r += 2) px(ex + Math.cos(t) * r, ey + Math.sin(t) * r, 1, 1, S.far); px(ex + Math.cos(t) * 13 - .5, ey + Math.sin(t) * 13 - .5, 2, 2, S.lit); } }
+        for (let k = 0; k < 20; k++) { px(ex - k * .45, ey + k, 1, 1, S.far); px(ex + k * .45, ey + k, 1, 1, S.far); }
+        const bx = Math.round(W * (year ? 0.24 : 0.17)); px(bx, 12, 8, 32, S.far); px(bx + 1, 8, 6, 4, S.far); px(bx + 2, 5, 4, 3, S.far); px(bx + 3, 1, 2, 4, S.far); px(bx - 1, 12, 10, 1, S.near); px(bx - 1, 20, 10, 1, S.near); px(bx + 2, 14, 4, 5, S.lit); px(bx + 3, 13, 2, 7, S.lit); px(bx + 4, 14, 1, 3, S.near); px(bx + 4, 16, 2, 1, S.near);
+        for (let y = 23; y < 40; y += 4) { px(bx + 2, y, 1, 2, S.near); px(bx + 5, y, 1, 2, S.near); }
+        for (let x = -4, i = 0; x < W; x += 15, i++) { if (x + 14 > bx - 2 && x < bx + 9) continue; const h = 11 + (i * 5) % 4; const y = 44 - h; px(x, y, 14, h, S.near); for (let k = 0; k < 4; k++) px(x + 2 + k * 1.5, y - 1 - k, 10 - k * 3, 1, S.near); px(x + 10, y - 5, 2, 5, S.near); [3, 9].forEach((wx, n) => px(x + wx, y + 3, 2, 3, (i + n) % 3 ? S.lit : S.far)); px(x + 6, y + 7, 2, 5, S.far); }
+        px(0, 42, W, 5, S.hedge); for (let x = 0; x < W; x += 5) px(x + 1, 41, 3, 1, S.hedge);
+        if (!year) for (let x = 6; x < W - 34; x += 27) {
+          if (id === 'christmas') { px(x + 3, 38, 1, 5, '#5a3a22'); [[3, 1], [2, 3], [1, 5], [0, 7]].forEach(([o, w], k) => { px(x + o, 28 + k * 3, w, 3, S.tree[0]); px(x + o, 28 + k * 3, Math.max(1, w - 2), 1, S.tree[1]); }); px(x + 3, 27, 1, 1, '#ffd97a'); }
+          else if (id === 'newyear') { px(x + 3, 24, 1, 5, '#e8b445'); px(x + 1, 29, 5, 1, '#e8b445'); px(x, 30, 7, 5, S.tree[0]); px(x + 1, 35, 5, 1, S.tree[0]); px(x + 3, 30, 1, 5, S.tree[1]); px(x + 2, 36, 3, 1, '#e8b445'); px(x + 3, 37, 1, 3, S.tree[1]); px(x - 13, 24, 27, 1, '#5a2030'); }
+          else { px(x + 3, 36, 2, 7, '#6b4630'); px(x, 29, 8, 7, S.tree[0]); px(x + 1, 27, 6, 11, S.tree[0]); px(x + 1, 29, 2, 2, S.tree[1]); px(x + 4, 28, 2, 1, S.tree[1]); px(x + 5, 32, 2, 2, S.tree[1]); }
+        }
+        px(0, 47, W, SCENE.H - 47, S.grass);
+        for (let i = 0; i < W * 1.4; i++) px(pixRand(i) * W, 48 + pixRand(i + 500) * (SCENE.H - 50), 1, 1, S.hedge);
+        g.restore();
+      });
+      if (year) { // 一條小路，走過的和還沒走的都在上面
+        px(0, 78, W, 19, '#d9b98c'); px(0, 78, W, 1, '#b8935f'); px(0, 96, W, 1, '#b8935f');
+        for (let i = 0; i < W; i++) px(pixRand(i + 40) * W, 80 + pixRand(i + 900) * 15, 1, 1, i % 2 ? '#c9a676' : '#e6cba3');
+        return c;
+      }
+      for (let k = 0; k < 3; k++) { const y = SCENE.LANE0 + k * SCENE.LANE; px(0, y, W, SCENE.LANE - 4, '#c65a3e'); px(0, y, W, 1, '#dd7a5c'); px(0, y + SCENE.LANE - 5, W, 1, '#a34430'); for (let i = 0; i < W / 4; i++) px(pixRand(i + k * 90) * W, y + 2 + pixRand(i + k * 90 + 300) * 9, 1, 1, i % 2 ? '#b64c33' : '#d46a4c'); }
+      // 門前石地和 204 室
+      px(W - 27, 47, 27, 53, '#d9cbb4'); for (let y = 47; y < 100; y += 6) { px(W - 27, y, 27, 1, '#bfae92'); for (let x = (y % 12 ? 4 : 0); x < 27; x += 9) px(W - 27 + x, y, 1, 6, '#bfae92'); }
+      const h = W - 29; px(h - 1, 14, 28, 34, '#2b1714'); px(h, 15, 26, 32, '#f4e6cc'); for (let k = 0; k < 9; k++) px(h - 2 + k * 1.6, 14 - k, 30 - k * 3.2, 1, season === 'christmas' && k > 1 ? '#ffffff' : '#7a3b36'); px(h - 2, 14, 30, 2, '#5b2a27'); px(h + 20, 3, 4, 9, '#8f4a3f'); px(h + 19, 2, 6, 2, '#5b2a27');
+      px(h + 9, 35, 8, 12, '#2f6d5a'); px(h + 10, 36, 6, 4, '#3f8a72'); px(h + 15, 41, 1, 1, '#ffd36b'); px(h + 7, 46, 12, 2, '#a99a80'); pixNumber(g, 204, h + 13, 28, '#7a3b36');
+      px(h + 2, 40, 5, 6, S2(season)); px(h + 19, 40, 5, 6, S2(season)); px(h + 2, 45, 5, 2, '#8a5a34'); px(h + 19, 45, 5, 2, '#8a5a34');
+      return c;
+    }
+    const S2 = (season) => SEASON_SKY[season].hedge === '#e9f1f8' ? '#2f8a4b' : SEASON_SKY[season].hedge;
+
+    // people: [{ id, name, way 0–1, rest, word }]；plants: [{ key, stage, date }]；visit: 小羊去提醒誰
+    function PixelWalk({ people, plants, mode, season, dayPos, burst, visit }) {
+      const wrapRef = React.useRef(null), canvasRef = React.useRef(null), tagRefs = React.useRef({}), bubbleRef = React.useRef(null);
+      const live = React.useRef({ x: {}, day: 0, jump: {}, bits: [], goat: null });
+      const props = React.useRef({}); props.current = { people, plants, mode, season, dayPos, visit };
+      useEffect(() => { live.current.x = {}; live.current.day = 0; live.current.goat = null; }, [mode]);
+      useEffect(() => {
+        if (!burst) return;
+        live.current.jump[burst.id] = 26;
+        const cols = ['#ffd36b', '#ffffff', '#f79ac0', '#85ced1', '#8fd18a'];
+        for (let i = 0; i < (burst.big ? 60 : 12); i++) live.current.bits.push({ id: burst.id, vx: (Math.random() - .5) * (burst.big ? 5 : 2.4), vy: -1 - Math.random() * (burst.big ? 3.4 : 1.6), t: 0, c: cols[i % 5] });
+      }, [burst && burst.key]);
+      useEffect(() => { if (visit) live.current.stay = 0; }, [visit && visit.key]);
+      useEffect(() => {
+        const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cv = canvasRef.current, g = cv.getContext('2d'), S = pixSprites();
+        let W = 0, bg = null, bgKey = '', raf = 0, last = 0, tick = 0;
+        const frame = (now) => {
+          raf = requestAnimationFrame(frame);
+          if (now - last < 66 || !wrapRef.current) return; last = now; tick++;
+          const w = Math.max(76, Math.round(wrapRef.current.clientWidth / 3)); if (w !== W) { W = w; cv.width = W; cv.height = SCENE.H; bgKey = ''; }
+          const p = props.current, L = live.current, k = wrapRef.current.clientWidth / W, key = p.mode + p.season + W, year = p.mode === 'year';
+          if (key !== bgKey) { bg = drawScene(W, p.mode, p.season); bgKey = key; }
+          g.clearRect(0, 0, W, SCENE.H); g.drawImage(bg, 0, 0);
+          const near = (a, b, v) => calm ? b : Math.abs(b - a) < v ? b : a + Math.sign(b - a) * Math.max(v, Math.abs(b - a) * .07);
+          const feet = {};
+          const person = (e, i, x, foot, moving) => {
+            const j = L.jump[e.id] || 0; if (j) L.jump[e.id] = j - 1;
+            const hop = j && !calm ? Math.round(Math.abs(Math.sin(j / 13 * Math.PI)) * 7) : 0;
+            const pose = j ? 'cheer' : moving ? ['run1', 'run2', 'run3', 'run2'][(tick >> 1) % 4] : e.rest && !year ? 'sit' : 'idle';
+            const bob = calm || j || pose === 'sit' ? 0 : moving ? (tick >> 1) % 2 : ((tick + i * 5) >> 3) % 2;
+            const spr = S[e.id][pose], y = foot + 1 - spr.height;
+            g.fillStyle = 'rgba(60,20,6,.32)'; g.fillRect(x + 4, foot, 10, 2);
+            g.drawImage(spr, x, y - hop + (moving ? -bob : bob));
+            if (pose === 'sit' && !calm) { const z = (tick + i * 9) % 48; g.fillStyle = '#ffffff'; [[0, 0], [1, 0], [2, 0], [3, 0], [2, 1], [1, 2], [0, 3], [1, 3], [2, 3], [3, 3]].forEach(([a, b]) => { if (z < 36) g.fillRect(x + 15 + (z >> 4) + a, y + 2 - (z >> 3) + b, 1, 1); }); }
+            feet[e.id] = { x, y, foot };
+          };
+          if (year) {
+            L.day = near(L.day, p.dayPos, .004); const moving = L.day !== p.dayPos, dx = Math.max(24, Math.min(W - 22, L.day * W));
+            const show = p.plants.filter(f => f.pos <= L.day).sort((a, b) => a.y - b.y);
+            const put = f => { const spr = plantSprite(f.stage, f.season); g.drawImage(spr, Math.round(Math.max(0, Math.min(W - spr.width, f.pos * W - spr.width / 2 + f.dx))), Math.round(f.y - spr.height)); };
+            show.filter(f => f.y < 90).forEach(put);
+            const gy = 97; g.drawImage(S.goat[moving ? (tick >> 1) % 2 : 0], Math.round(dx - 38), gy - 14);
+            p.people.forEach((e, i) => person(e, i, Math.round(dx - 24 + i * 12), 90 + (i % 2) * 4, moving));
+            show.filter(f => f.y >= 90).forEach(put);
+          } else {
+            // 誰到家就亮誰的燈；三個人都到家，煙囪冒煙
+            const at = f => SCENE.X0 + (f >= 1 ? W - 14 - SCENE.X0 : f * (W - 42 - SCENE.X0)), h = W - 29;
+            const home = p.people.map(e => e.way >= 1 && L.x[e.id] !== undefined && Math.abs(L.x[e.id] - at(1)) < 2);
+            home.forEach((on, i) => { const x = h + 2 + i * 8; g.fillStyle = '#5b2a27'; g.fillRect(x, 18, 6, 8); g.fillStyle = on ? '#ffe07a' : '#6f7f96'; g.fillRect(x + 1, 19, 4, 6); g.fillStyle = on ? '#fff6cf' : '#8b9ab0'; g.fillRect(x + 1, 19, 1, 3); g.fillStyle = '#5b2a27'; g.fillRect(x + 1, 22, 4, 1); });
+            if (home.every(Boolean)) for (let i = 0; i < 3; i++) { const z = (tick + i * 14) % 42; g.fillStyle = `rgba(255,255,255,${(1 - z / 42) * .85})`; g.fillRect(h + 20 + Math.round(Math.sin(z / 6) * 2), 1 - (z >> 3) + 2, 3, 2); }
+            p.people.forEach((e, i) => {
+              const to = at(e.way), from = L.x[e.id] === undefined ? SCENE.X0 : L.x[e.id];
+              L.x[e.id] = near(from, to, .35);
+              person(e, i, Math.round(L.x[e.id]) - 9, SCENE.LANE0 + (i + 1) * SCENE.LANE - 6, L.x[e.id] !== to);
+              const tag = tagRefs.current[e.id], x = Math.round(L.x[e.id]) - 9;
+              if (tag) { const cw = wrapRef.current.clientWidth, tw = tag.offsetWidth, left = to > W * .5 || (x + 18) * k + tw > cw - 2; tag.style.opacity = p.visit && p.visit.to === e.id && L.stay < 46 ? 0 : 1; tag.style.top = ((SCENE.LANE0 + i * SCENE.LANE + 1) * 3) + 'px'; tag.style.left = (left ? Math.max(2, x * k - tw) : (x + 18) * k) + 'px'; }
+            });
+            // 小羊平時在草地上，去提醒時會跑到那個人旁邊
+            const v = p.visit, f = v && feet[v.to], base = { x: Math.round(W * .52), y: SCENE.H - 1 };
+            if (!L.goat) L.goat = { ...base };
+            const side = f && f.x < 36 ? 1 : -1; // 靠左邊時小羊站右邊，泡泡才放得下
+            let goal = base; if (f && L.stay < 46) goal = { x: side > 0 ? f.x + 16 : f.x - 17, y: f.foot + 1 };
+            const gm = L.goat.x !== goal.x || L.goat.y !== goal.y;
+            L.goat.x = near(L.goat.x, goal.x, 2.2); L.goat.y = near(L.goat.y, goal.y, 1.6);
+            if (f && !gm && goal !== base) { if (L.stay === 0) L.jump[v.to] = 26; L.stay++; }
+            const gs = S.goat[gm && !calm ? (tick >> 1) % 2 : 0], gx = Math.round(L.goat.x), gyy = Math.round(L.goat.y) - 14;
+            if (f && goal !== base && !gm && side > 0) { g.save(); g.translate(gx + gs.width, gyy); g.scale(-1, 1); g.drawImage(gs, 0, 0); g.restore(); } else g.drawImage(gs, gx, gyy);
+            const bb = bubbleRef.current; if (bb) { const on = f && L.stay > 0 && L.stay < 46; bb.style.opacity = on ? 1 : 0; if (on) { bb.style.left = Math.max(2, side > 0 ? (gx + gs.width + 1) * k : gx * k - bb.offsetWidth - 3) + 'px'; bb.style.top = (f.foot - 14) * 3 + 'px'; } }
+          }
+          L.bits = L.bits.filter(b => { if (!b.t && feet[b.id]) { b.x = feet[b.id].x + 8; b.y = feet[b.id].y + 2; } b.t++; b.x += b.vx; b.y += b.vy; b.vy += .28; g.fillStyle = b.c; g.fillRect(Math.round(b.x), Math.round(b.y), 2, 2); return b.t < 34; });
+        };
+        raf = requestAnimationFrame(frame);
+        return () => cancelAnimationFrame(raf);
+      }, []);
+      return (
+        <div ref={wrapRef} className="relative rounded-2xl overflow-hidden border-4 border-slate-800 bg-slate-800">
+          <canvas ref={canvasRef} role="img" aria-label={mode === 'year' ? '三個人和小羊一起走在今年的小路上，路邊是大家種出來的花草' : people.map(e => `${e.name}${e.word}`).join('，')} className="block w-full" style={{ imageRendering: 'pixelated', height: SCENE.H * 3 + 'px' }}></canvas>
+          {mode === 'week' && people.map(e => (
+            <div key={e.id} ref={el => { tagRefs.current[e.id] = el; }} className="absolute pointer-events-none whitespace-nowrap rounded-lg bg-slate-900/80 text-white text-[12px] leading-none font-bold px-2 py-1.5">{e.name} <span className="font-normal text-amber-200">{e.word}</span></div>
+          ))}
+          {mode === 'week' && <div ref={bubbleRef} aria-hidden="true" className="absolute pointer-events-none bg-white border-2 border-slate-800 rounded-xl px-2 py-0.5 text-xl transition-opacity" style={{ opacity: 0 }}>{visit ? visit.emoji : ''}</div>}
+        </div>
+      );
+    }
+
+    const BINGO_CELL = ['bg-white border-slate-200', 'bg-[#eef8e6] border-[#a9cf8f]', 'bg-[#fdeef4] border-[#eda9c4]', 'bg-[#fff5d9] border-[#e9bf55]'];
+    const BINGO_EMOJI = ['💧', '🏃', '🏊', '💪', '🧘', '🚴', '⛰️', '📖', '📝', '🗣️', '🎨', '🎵', '🎬', '🍳', '🥦', '🍎', '🌙', '⏰', '📵', '🧹', '🧺', '🪴', '💰', '💼', '✈️', '🌅', '📞', '🎁', '🎓', '🌱'];
+    const bingoId = (n = 0) => `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}${String(n).padStart(2, '0')}`;
+    const bingoBtn = 'min-h-[48px] rounded-2xl font-bold text-sm transition active:scale-[.98]';
+    const bingoBtnMain = bingoBtn + ' bg-gradient-to-r from-brand-600 to-accent-600 text-white shadow-md disabled:opacity-40 disabled:shadow-none';
+
+    // 打開小帳本的那一天，過了午夜或回到畫面時會更新
+    function useTodayIso() {
+      const [today, setToday] = useState(() => formatLocalDate());
+      useEffect(() => {
+        const sync = () => setToday(formatLocalDate());
+        const t = setInterval(sync, 30000);
+        document.addEventListener('visibilitychange', sync);
+        return () => { clearInterval(t); document.removeEventListener('visibilitychange', sync); };
+      }, []);
+      return today;
+    }
+
+    function BingoSheet({ label, onClose, children }) {
+      return (
+        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
+          <div role="dialog" aria-modal="true" aria-label={label} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>{children}</div>
+        </div>
+      );
+    }
+
+    // 多久做幾次：先選區間，再選次數
+    function BingoInterval({ value, onChange }) {
+      const { every, times } = value, max = BINGO_EVERY[every].max;
+      const step = (n) => onChange({ every, times: Math.min(max, Math.max(1, bingoTimes(value) + n)) });
+      return (
+        <div>
+          <div className="grid grid-cols-4 gap-1 bg-slate-100 rounded-2xl p-1">
+            {Object.entries(BINGO_EVERY).map(([id, e]) => <button key={id} type="button" data-every={id} aria-pressed={every === id} onClick={() => onChange(goalInterval(id, id === 'day' ? 1 : times))} className={`min-h-[44px] rounded-xl text-sm font-bold transition ${every === id ? 'bg-white shadow text-brand-700' : 'text-slate-500'}`}>{e.name}</button>)}
+          </div>
+          {every !== 'day' && (
+            <div className="flex items-center justify-center gap-4 mt-3">
+              <button type="button" aria-label="少一次" disabled={bingoTimes(value) <= 1} onClick={() => step(-1)} className="w-12 h-12 rounded-full border-2 border-slate-200 text-slate-700 disabled:opacity-30"><i className="fa-solid fa-minus"></i></button>
+              <span data-times className="min-w-[8.5rem] text-center text-base font-bold text-slate-800">{everyText(value)}</span>
+              <button type="button" aria-label="多一次" disabled={bingoTimes(value) >= max} onClick={() => step(1)} className="w-12 h-12 rounded-full border-2 border-slate-200 text-slate-700 disabled:opacity-30"><i className="fa-solid fa-plus"></i></button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // 新增或修改一個目標。cards：每人目前的 25 格，用來看誰還有空格
+    function BingoGoalForm({ goal, spot, me, people, cards, onSave, onRemove, onClose }) {
+      const [title, setTitle] = useState(goal ? goal.title : '');
+      const [emoji, setEmoji] = useState(goal ? goal.emoji : '');
+      const [set, setSet] = useState(goal ? { every: goal.every, times: bingoTimes(goal) } : { every: 'week', times: 1 });
+      const [who, setWho] = useState(goal ? goal.who : [me]);
+      const [sure, setSure] = useState(false);
+      const shown = emoji || guessGoalEmoji(title);
+      const nameOf = (id) => (people.find(p => p.id === id) || {}).name || id;
+      const save = () => {
+        const pos = {};
+        who.forEach(id => { const kept = goal && goal.pos ? goal.pos[id] : undefined; pos[id] = Number.isInteger(kept) ? kept : id === me && Number.isInteger(spot) ? spot : bingoFreeSpot(cards[id], set.every); });
+        onSave({ title: title.trim(), emoji: shown, every: set.every, times: set.times, who, pos });
+      };
+      return (
+        <BingoSheet label={goal ? '修改目標' : '新目標'} onClose={onClose}>
+          <div className="flex items-center justify-between mb-3"><h3 className="text-lg font-bold text-slate-800">{goal ? '修改目標' : '種一個目標'}</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+          <label className="block text-sm font-bold text-slate-700 mb-1.5" htmlFor="bingo-title">想做甚麼？</label>
+          <div className="flex gap-2">
+            <span className="w-12 h-12 shrink-0 rounded-2xl bg-brand-50 border-2 border-brand-100 flex items-center justify-center text-2xl leading-none">{shown}</span>
+            <input id="bingo-title" value={title} maxLength={24} onChange={e => setTitle(e.target.value)} placeholder="例如：游泳" className="flex-1 min-w-0 h-12 rounded-2xl border-2 border-slate-200 px-3 text-base font-bold text-slate-800 focus:outline-none focus:border-brand-400" />
+          </div>
+          <div className="flex gap-1 overflow-x-auto mt-2 pb-1">
+            {BINGO_EMOJI.map(em => <button key={em} type="button" aria-label={`用 ${em}`} aria-pressed={shown === em} onClick={() => setEmoji(em)} className={`w-10 h-10 shrink-0 rounded-xl text-xl leading-none border-2 ${shown === em ? 'bg-brand-50 border-brand-400' : 'border-transparent'}`}>{em}</button>)}
+          </div>
+          <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">多久做幾次？</p>
+          <BingoInterval value={set} onChange={setSet} />
+          <p className="text-sm font-bold text-slate-700 mt-4 mb-1.5">和誰一起做？</p>
+          <div className="flex flex-wrap gap-2">
+            {people.map(p => { const on = who.includes(p.id), no = !on && !cards[p.id].some((x, i) => !x && i !== 12), fixed = p.id === me; return (
+              <button key={p.id} type="button" data-who={p.id} aria-pressed={on} disabled={fixed || no} onClick={() => setWho(on ? who.filter(x => x !== p.id) : [...who, p.id])} className={`min-h-[44px] px-3.5 rounded-full border-2 text-sm font-bold ${on ? 'bg-brand-50 border-brand-400 text-brand-700' : 'border-slate-200 text-slate-500'} ${no ? 'opacity-40' : ''}`}>{p.emoji} {fixed ? '我' : p.name}{no ? '（滿了）' : ''}</button>); })}
+          </div>
+          {who.length > 1 && <p className="text-[13px] text-slate-600 mt-2">{who.filter(x => x !== me).map(nameOf).join('、')} 的花園也會有這一格，誰打卡都算。</p>}
+          <button type="button" data-save disabled={!title.trim()} onClick={save} className={bingoBtnMain + ' w-full mt-5'}>{goal ? '儲存' : `種下去：${everyText(set)}`}</button>
+          {goal && <button type="button" data-remove onClick={() => sure ? onRemove() : setSure(true)} className={bingoBtn + ` w-full mt-2 ${sure ? 'bg-red-50 text-red-700 border-2 border-red-200' : 'text-slate-500'}`}>{sure ? (goal.who.length > 1 ? '確定拿走？大家的花園都會少這一格' : '確定拿走？打過的卡也會不見') : '拿走這個目標'}</button>}
+        </BingoSheet>
+      );
+    }
+
+    // 一次貼上整張清單，每行自動認出多久做幾次，認錯可以點右邊改
+    function BingoPaste({ card, onAdd, onClose }) {
+      const [text, setText] = useState('');
+      const [fix, setFix] = useState({});
+      const [open, setOpen] = useState(null);
+      const room = card.filter((x, i) => !x && i !== 12).length;
+      const rows = useMemo(() => parseGoalList(text), [text]).map(r => ({ ...r, ...(fix[r.line + r.title] || {}), key: r.line + r.title }));
+      const fit = rows.slice(0, room);
+      return (
+        <BingoSheet label="一次貼上清單" onClose={onClose}>
+          <div className="flex items-center justify-between"><h3 className="text-lg font-bold text-slate-800">一次貼上清單</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+          <p className="text-sm text-slate-600 mb-3 leading-relaxed">一行一個目標，寫上多久做幾次，我會自己分好。沒有寫的當作今年做 1 次。</p>
+          <textarea aria-label="目標清單" value={text} rows={rows.length ? 4 : 7} onChange={e => { setText(e.target.value); setOpen(null); }} placeholder={'喝夠水 每天\n游泳 每星期2次\n看一齣戲 每月\n洗牙 一年2次\n去新國家'} className="w-full rounded-2xl border-2 border-slate-200 p-3 text-base leading-relaxed text-slate-800 focus:outline-none focus:border-brand-400"></textarea>
+          {rows.length > 0 && (
+            <div className="mt-3 space-y-1.5">
+              {rows.map((r, i) => (
+                <div key={r.key} data-row className={`rounded-2xl border-2 ${i < room ? 'border-slate-200' : 'border-dashed border-slate-200 opacity-50'}`}>
+                  <div className="flex items-center gap-2 pl-3 pr-1.5 min-h-[48px]">
+                    <span className="text-xl leading-none">{r.emoji}</span>
+                    <span className="flex-1 min-w-0 text-sm font-bold text-slate-800 break-words">{r.title}</span>
+                    {i < room ? <button type="button" aria-expanded={open === r.key} onClick={() => setOpen(open === r.key ? null : r.key)} className="shrink-0 min-h-[36px] px-3 rounded-full bg-brand-50 border border-brand-200 text-[13px] font-bold text-brand-700">{everyText(r)} <i className="fa-solid fa-chevron-down text-[10px]"></i></button> : <span className="pr-2 text-[13px] text-slate-500">放不下</span>}
+                  </div>
+                  {open === r.key && i < room && <div className="p-3 pt-1"><BingoInterval value={r} onChange={v => setFix(f => ({ ...f, [r.key]: v }))} /></div>}
+                </div>
+              ))}
+            </div>
+          )}
+          <button type="button" data-save disabled={!fit.length} onClick={() => onAdd(fit)} className={bingoBtnMain + ' w-full mt-4'}>{fit.length ? `種下這 ${fit.length} 個` : '種下去'}</button>
+        </BingoSheet>
+      );
+    }
+
+    // props：me（沒登入是 null）, people, data（bingo2027）, today, season, failed（剛剛沒存到）, onOp(kind, 路徑, id, 內容), onAddGoals, onLogin
+    function BingoBoard({ me, people, data, today, season, failed, onOp, onAddGoals, onLogin }) {
+      const phase = today < BINGO_START ? 'before' : today > BINGO_END ? 'after' : 'on';
+      const day = phase === 'before' ? BINGO_START : phase === 'after' ? BINGO_END : today; // 只在 2027 年之內打卡
+      const goals = data.goals || [], marks = data.marks || {}, nudges = data.nudges || [];
+      const [mode, setMode] = useState('week');
+      const [viewing, setViewing] = useState(me || people[0].id);
+      const [openId, setOpenId] = useState(null);
+      const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
+      const [burst, setBurst] = useState(null);
+      const [visit, setVisit] = useState(null);
+      const [note, setNote] = useState(null);
+      useEffect(() => { setViewing(me || people[0].id); setOpenId(null); setForm(null); setVisit(null); }, [me]);
+      useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 2800); return () => clearTimeout(t); }, [note]);
+      const failedRef = React.useRef(failed); // 只報這次打開之後的，回到這頁時不會重報舊的
+      useEffect(() => { if (failed !== failedRef.current) { failedRef.current = failed; setNote({ text: '⚠️ 沒有存到，看看網絡再按一次' }); } }, [failed]);
+
+      const goalMap = useMemo(() => Object.fromEntries(goals.map(g => [g.id, g])), [data]);
+      const cards = useMemo(() => Object.fromEntries(people.map(p => [p.id, bingoCard(goals, p.id)])), [data, people]);
+      const states = useMemo(() => Object.fromEntries(people.map(p => [p.id, bingoState(cards[p.id], goalMap, phase === 'before' ? {} : marks, day)])), [cards, day, phase]);
+      const notes = useMemo(() => phase === 'on' ? bingoNotesFor(data, me, today) : [], [data, me, today, phase]);
+      // 一打開，小羊先來找我
+      useEffect(() => { if (notes.length) setVisit({ to: me, emoji: notes[0].goal ? notes[0].goal.emoji : '👏', key: Date.now() }); }, [me]);
+
+      const nameOf = (id) => (people.find(p => p.id === id) || { name: id }).name;
+      const my = me && states[me], room = (id) => cards[id].filter((x, i) => !x && i !== 12).length;
+      const listOf = (id, every) => cards[id].filter(Boolean).map(x => goalMap[x]).filter(g => g.every === every);
+      const isDone = (id, g) => bingoFull(g, states[id].cells[g.id], day);
+      const wordOf = (id) => {
+        if (phase === 'before') return room(id) === 24 ? '還在想' : room(id) ? '種了一些' : '準備好了';
+        if (states[id].way >= 1) return '到家了';
+        const cells = Object.values(states[id].cells), any = cells.some(c => c.dates.has(day)), daily = listOf(id, 'day');
+        return any && daily.every(g => isDone(id, g)) ? '今天做好了' : any ? '在路上' : '休息中';
+      };
+      const walkers = people.map(p => ({ id: p.id, name: p.name, way: states[p.id].way, word: wordOf(p.id), rest: phase === 'before' ? room(p.id) === 24 : wordOf(p.id) === '休息中' }));
+      const allHome = walkers.every(w => w.way >= 1);
+      // 今年的小路：每次有目標長大，就在那一天的路邊多一棵
+      const plants = useMemo(() => {
+        const out = {}; people.forEach(p => Object.entries(states[p.id].cells).forEach(([gid, c]) => c.grown.forEach(({ stage, date }) => {
+          let h = 7; for (const ch of gid + stage) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+          out[gid + stage] = { stage: stage === 3 && h % 5 > 1 ? 2 : stage, season: seasonOf(date), pos: isoDayOfYear(date) / 365, dx: h % 15 - 7, y: h % 4 ? 57 + h % 21 : 106 + h % 6 };
+        }))); return Object.values(out);
+      }, [states]);
+
+      // date：哪一天；fromStrip：在七天格子點的，那段時間已經做夠就不再加
+      const tap = (g, date = day, fromStrip = false) => {
+        const cell = my.cells[g.id], slot = bingoSlot(g.every, date);
+        let drop = cell.dates.has(date) ? date : null;
+        if (!drop && bingoFull(g, cell, date)) {
+          if (fromStrip) { setNote({ text: `那段時間已經做夠了` }); return; }
+          drop = [...cell.dates.keys()].filter(d => bingoSlot(g.every, d) === slot).sort().pop();
+        }
+        if (drop) {
+          const by = cell.dates.get(drop);
+          if (by && by !== me) { setNote({ text: `這次是 ${nameOf(by)} 打的卡` }); return; }
+          onOp('remove', ['marks', g.id], markId(drop)); setNote({ text: `「${g.title}」取消了` }); return;
+        }
+        const mark = g.who.length > 1 ? { id: markId(date), by: me } : { id: markId(date) };
+        const after = bingoState(cards[me], goalMap, { ...marks, [g.id]: [...(marks[g.id] || []), mark] }, day);
+        onOp('add', ['marks', g.id], mark.id, mark);
+        notes.filter(n => n.goal && n.goal.id === g.id && bingoFull(g, after.cells[g.id], today)).forEach(n => n.ids.forEach(id => onOp('remove', ['nudges'], id)));
+        const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
+        const left = bingoTimes(g) - bingoNowCount(g, after.cells[g.id], date);
+        setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${g.title}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${left > 0 ? '記下了' : '做好了'}`, big: line || up || home });
+        setBurst({ id: me, key: Date.now(), big: line || up || home });
+      };
+      const send = (p, g) => {
+        const sent = nudges.some(n => n.from === me && n.to === p.id && n.date === today && (g ? n.goalId === g.id : n.kind === 'cheer'));
+        setMode('week');
+        if (sent) { setNote({ text: g ? `今天已經提過 ${p.name} 了` : `今天已經讚過 ${p.name} 了` }); return; }
+        const id = 'n' + bingoId();
+        onOp('add', ['nudges'], id, { id, kind: g ? 'remind' : 'cheer', from: me, to: p.id, date: today, ...(g ? { goalId: g.id } : {}) });
+        nudges.filter(n => n.from === me && n.date < isoAdd(today, -31)).forEach(n => onOp('remove', ['nudges'], n.id)); // 順手清走舊的
+        setVisit({ to: p.id, emoji: g ? g.emoji : '👏', key: Date.now() });
+        setNote({ text: g ? `🐐 小羊去提 ${p.name}：${g.title}` : `🐐 小羊幫你讚 ${p.name}` });
+      };
+
+      const saveGoal = (v) => {
+        const old = form.goal;
+        if (old) { onOp('update', ['goals'], old.id, v); setNote({ text: `${v.emoji} 改好了` }); }
+        else { onAddGoals([{ id: bingoId(), ...v, by: me, createdAt: new Date().toISOString() }]); setNote({ text: `${v.emoji} 「${v.title}」種下了` }); }
+        setForm(null); setOpenId(null);
+      };
+      const addMany = (rows) => {
+        const card = [...cards[me]], at = new Date().toISOString();
+        onAddGoals(rows.map((r, i) => { const p = bingoFreeSpot(card, r.every), id = bingoId(i); card[p] = id; return { id, title: r.title, emoji: r.emoji, every: r.every, times: r.times, who: [me], pos: { [me]: p }, by: me, createdAt: at }; }));
+        setForm(null); setNote({ text: `🌱 ${rows.length} 個目標種下了`, big: true });
+      };
+
+      const dots = (g, id, small) => { const n = bingoTimes(g), c = Math.min(n, bingoNowCount(g, states[id].cells[g.id], day)); return n > 1 && <span aria-hidden="true" className="flex flex-wrap gap-1 mt-1">{Array.from({ length: n }, (_, i) => <span key={i} className={`${small ? 'w-1.5 h-1.5' : 'w-2 h-2'} rounded-full ${i < c ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>)}</span>; };
+      const taskButton = (g) => {
+        const cell = my.cells[g.id], on = isDone(me, g), today1 = cell.dates.has(day);
+        return (
+          <button key={g.id} type="button" data-task={g.id} aria-pressed={on} disabled={phase !== 'on'} onClick={() => tap(g)} className={`flex items-center gap-2 text-left rounded-2xl border-2 px-3 py-2.5 min-h-[52px] transition active:scale-95 ${on ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 hover:border-brand-300 text-slate-700'}`}>
+            <span className="text-xl leading-none">{g.emoji}</span>
+            <span className="flex-1 min-w-0"><span className="block text-[13px] font-bold leading-tight break-words">{g.title}</span>{dots(g, me)}</span>
+            <span className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] ${on || today1 ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}`}>{(on || today1) && <i className="fa-solid fa-check"></i>}</span>
+          </button>
+        );
+      };
+      const view = states[viewing], mineView = viewing === me, inLine = new Set([...view.lines].flatMap(i => BINGO_LINES[i]));
+      const open = openId && goalMap[openId], openCell = open && view.cells[open.id], mineOpen = !!me && !!open && open.who.includes(me) && mineView;
+      const lastSeason = (c) => c.grown.length ? seasonOf(c.grown[c.grown.length - 1].date) : season;
+      const big = window.innerWidth >= 640;
+      const card = 'bg-white rounded-3xl p-4 sm:p-6 border-2 border-brand-100 shadow-sm', h2 = 'text-base sm:text-lg font-bold text-slate-800';
+      const seen = phase === 'on' ? ['day', 'week', 'month'] : [];
+      const addButtons = (
+        <div data-tour="bingo-add" className="grid grid-cols-2 gap-2">
+          <button type="button" data-paste onClick={() => setForm('paste')} className={bingoBtnMain}>📋 一次貼上清單</button>
+          <button type="button" data-add onClick={() => setForm({})} className={bingoBtn + ' border-2 border-brand-300 text-brand-700'}>＋ 加一個目標</button>
+        </div>
+      );
+
+      return (
+        <div className="space-y-5">
+          {note && <div role="status" className={`fixed z-[60] left-1/2 -translate-x-1/2 top-4 w-max max-w-[92vw] rounded-2xl px-4 py-2.5 text-sm font-bold shadow-xl border-2 border-slate-800 ${note.big ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-800'}`}>{note.text}</div>}
+
+          {notes.map(n => (
+            <section key={n.key} data-note className={card + ' !p-3 flex items-center gap-3'}>
+              <span className="text-2xl leading-none">{n.goal ? '🐐' : '👏'}</span>
+              <p className="flex-1 min-w-0 text-sm font-bold text-slate-800 leading-snug">{n.from.map(nameOf).join('、')} {n.goal ? `提你：${n.goal.emoji} ${n.goal.title}` : '讚了你'}</p>
+              {n.goal && <button type="button" onClick={() => tap(n.goal)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold">做好了</button>}
+              <button type="button" aria-label="收起提醒" onClick={() => n.ids.forEach(id => onOp('remove', ['nudges'], id))} className="shrink-0 w-9 h-11 -mr-1 text-slate-400"><i className="fa-solid fa-xmark"></i></button>
+            </section>))}
+
+          <section data-tour="bingo-walk" className={'theme-hero ' + card}>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className={h2}>{phase === 'before' ? '🏡 1 月 1 日一起出發' : mode === 'year' ? `🌿 我們的 ${BINGO_YEAR}` : '🏡 一起走回家'}</h2>
+              {phase !== 'before' && <div className="flex bg-brand-50 border border-brand-200 rounded-full p-1 text-xs font-bold shrink-0">
+                {[['week', '這星期'], ['year', '今年']].map(([id, label]) => <button key={id} type="button" data-mode={id} aria-pressed={mode === id} onClick={() => setMode(id)} className={`px-3.5 py-1.5 rounded-full transition ${mode === id ? 'bg-brand-600 text-white shadow' : 'text-brand-700'}`}>{label}</button>)}
+              </div>}
+            </div>
+            <PixelWalk people={walkers} plants={plants} mode={mode} season={season} dayPos={isoDayOfYear(day) / 365} burst={burst} visit={visit} />
+            <p className="mt-2 text-[13px] text-slate-600 leading-relaxed">{phase === 'before' ? '先把目標種下去，1 月 1 日開始打卡，三個人一起走回 204。' : mode === 'year' ? '每當有人的目標長大，路邊就多一棵花草。走到年底，這條路就是我們三個人種出來的。' : allHome ? '三盞燈都亮了，這星期大家都到家。' : '做一件事就走近一點，到家就亮一盞燈。不用全部做完也到得了。'}</p>
+            {!me && <button type="button" onClick={onLogin} className={bingoBtnMain + ' w-full mt-4'}>登入後就可以種目標和打卡</button>}
+            {me && room(me) === 24 && <div className="mt-4">{addButtons}</div>}
+            {me && seen.map(every => { const list = listOf(me, every); return list.length > 0 && (
+              <div key={every}>
+                <h2 className={h2 + ' mt-4 mb-2'}>{{ day: '☀️', week: '🗓️', month: '🌙' }[every]} {BINGO_EVERY[every].now}</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{list.map(taskButton)}</div>
+              </div>); })}
+            {me && phase === 'on' && listOf(me, 'year').length > 0 && <p className="mt-3 text-[13px] text-slate-600">今年做幾次的目標在下面的花園，點那一格打卡。</p>}
+          </section>
+
+          {me && phase === 'on' && <section className={card}>
+            <h2 className={h2}>💬 互相提一提</h2>
+            <p className="text-[13px] text-slate-600 mt-1 mb-3">點室友還沒做的圖案，小羊會幫你去提醒。</p>
+            <div className="space-y-4">
+              {people.filter(p => p.id !== me).map(p => {
+                const list = [...listOf(p.id, 'day'), ...listOf(p.id, 'week'), ...listOf(p.id, 'month')];
+                const chip = (g) => { const on = isDone(p.id, g), sent = nudges.some(n => n.from === me && n.to === p.id && n.goalId === g.id && n.date === today); return (
+                  <button key={g.id} type="button" data-remind={g.id} disabled={on} onClick={() => send(p, g)} aria-label={on ? `${g.title}，做好了` : `提 ${p.name}：${g.title}`} className={`relative flex flex-col items-center justify-start gap-1 rounded-2xl py-2 px-0.5 border-2 transition ${on ? 'bg-emerald-50 border-emerald-200' : sent ? 'bg-amber-50 border-amber-300' : 'bg-white border-dashed border-slate-300 active:scale-95'}`}>
+                    <span className={`text-xl leading-none ${on || sent ? '' : 'grayscale opacity-60'}`}>{g.emoji}</span>
+                    <span className="w-full text-[11px] leading-tight text-slate-700 text-center break-words line-clamp-3">{g.title}</span>
+                    {dots(g, p.id, true)}
+                    {(on || sent) && <span className={`absolute -top-1.5 -right-1 w-[18px] h-[18px] rounded-full text-[10px] flex items-center justify-center ${on ? 'bg-emerald-500 text-white' : 'bg-amber-400'}`}>{on ? <i className="fa-solid fa-check"></i> : '🐐'}</span>}
+                  </button>); };
+                return (
+                  <div key={p.id}>
+                    <div className="flex items-center gap-2 mb-2"><span className="text-2xl leading-none">{p.emoji}</span><span className="flex-1 min-w-0 text-sm font-bold text-slate-800">{p.name} <span className="font-normal text-slate-500">{wordOf(p.id)}</span></span><button type="button" data-cheer={p.id} onClick={() => send(p, null)} className="min-h-[40px] px-3.5 rounded-full border border-slate-200 text-[13px] font-bold text-slate-700 hover:bg-amber-50 active:scale-95 transition">👏 讚一下</button></div>
+                    {list.length ? <div className="grid grid-cols-5 gap-1.5">{list.map(chip)}</div> : <p className="text-[13px] text-slate-500">還沒有種下平日要做的目標。</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>}
+
+          <section data-tour="bingo-garden" className={card}>
+            <div className="flex gap-1 bg-slate-100 rounded-2xl p-1 text-xs sm:text-sm font-bold mb-3">
+              {people.map(p => <button key={p.id} type="button" data-card={p.id} aria-pressed={viewing === p.id} onClick={() => setViewing(p.id)} className={`flex-1 min-w-0 py-2.5 rounded-xl transition ${viewing === p.id ? 'bg-white shadow text-brand-700' : 'text-slate-500'}`}>{p.emoji} {p.name}</button>)}
+            </div>
+            <h2 className={h2 + ' mb-3'}>{mineView ? '我的' : nameOf(viewing) + ' 的'} {BINGO_YEAR} Bingo 花園</h2>
+            {mineView && room(me) > 0 && room(me) < 24 && <div className="mb-3">{addButtons}</div>}
+            <div className="grid grid-cols-5 gap-1 sm:gap-2">
+              {cards[viewing].map((id, i) => {
+                const box = `relative min-h-[90px] sm:min-h-0 sm:aspect-square rounded-xl border-2 overflow-hidden flex flex-col items-center ${inLine.has(i) ? 'bingo-line' : ''}`;
+                if (i === 12) return <div key={i} className={box + ' justify-center bg-brand-600 border-brand-700 text-white'}><span className="text-2xl leading-none">🏡</span><span className="text-[11px] font-bold mt-1">204</span></div>;
+                if (!id) return mineView
+                  ? <button key={i} type="button" data-empty={i} aria-label="在這格種一個目標" onClick={() => setForm({ spot: i })} className={box + ' justify-center border-dashed border-slate-300 text-slate-400 active:scale-95 transition'}><i className="fa-solid fa-plus"></i></button>
+                  : <div key={i} className={box + ' border-dashed border-slate-200'}></div>;
+                const g = goalMap[id], c = view.cells[id];
+                return (
+                  <button key={i} type="button" data-cell={id} onClick={() => setOpenId(id)} aria-label={`${g.title}，${everyText(g)}${phase === 'before' ? '' : '，' + BINGO_STAGE[c.stage]}`} className={`${box} pt-1.5 active:scale-95 transition ${BINGO_CELL[c.stage]}`}>
+                    <span className="text-base sm:text-2xl leading-none">{g.emoji}</span>
+                    <span className="mt-1 w-full px-0.5 text-[11px] sm:text-[13px] font-bold leading-[1.15] text-slate-800 text-center break-words line-clamp-3">{g.title}</span>
+                    {phase === 'before' ? <span className="absolute inset-x-0 bottom-1 text-[11px] leading-none text-brand-700 text-center">{everyShort(g)}</span> : <React.Fragment>
+                      <span className="absolute inset-x-0 bottom-0 h-2 sm:h-3" style={{ background: '#9a6b43', borderTop: '2px solid #7c5231' }}></span>
+                      <span className="absolute left-1/2 -translate-x-1/2 bottom-1 sm:bottom-2"><PixelPlant stage={plantLook(g, c)} season={lastSeason(c)} scale={big ? 3 : 2} /></span>
+                    </React.Fragment>}
+                    {g.who.length > 1 && <span className="absolute left-0.5 top-0.5 text-[10px] leading-none font-bold bg-brand-600 text-white rounded px-1 py-0.5">合</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {phase === 'before'
+              ? <p className="mt-3 text-[13px] text-slate-600 leading-relaxed">{mineView ? '點空格可以加，點目標可以改。不用一次填滿，過了 1 月 1 日也可以加和改。' : `${nameOf(viewing)} 的目標由${nameOf(viewing)}自己填。`}「合」是一起做的，誰打卡都算。</p>
+              : <React.Fragment>
+                <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2 text-[13px] text-slate-600">{BINGO_STAGE.map((w, i) => <span key={w} className="flex items-end gap-1"><PixelPlant stage={i} season={season} scale={1.5} />{w}</span>)}</div>
+                <p className="mt-2 text-[13px] text-slate-600 leading-relaxed">發芽就可以連線，連起來的格子會圍成花徑。「合」是一起做的，誰打卡都算。</p>
+              </React.Fragment>}
+          </section>
+
+          {open && openCell && !form && (
+            <BingoSheet label={open.title} onClose={() => setOpenId(null)}>
+              <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <span className="text-4xl leading-none">{open.emoji}</span>
+                  <div className="flex-1 min-w-0"><h3 className="text-lg font-bold text-slate-800 leading-tight break-words">{open.title}</h3><p className="text-sm text-slate-500">{everyText(open)}{open.who.length > 1 ? `，${open.who.map(nameOf).join('、')} 一起` : ''}</p></div>
+                  <button type="button" aria-label="關閉" onClick={() => setOpenId(null)} className="w-11 h-11 -mr-2 -mt-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                {phase === 'before' ? <p className="text-sm text-slate-600">1 月 1 日開始打卡。</p> : <React.Fragment>
+                  <div className="rounded-2xl overflow-hidden border-2 border-slate-200">
+                    <div className="grid grid-cols-4 items-end bg-[#e6f4f5] pt-3 h-28">
+                      {BINGO_STAGE.map((w, i) => <span key={w} className={`flex justify-center ${i > openCell.stage ? 'plant-later' : ''}`}><PixelPlant stage={i === openCell.stage ? plantLook(open, openCell) : i} season={i === openCell.stage ? lastSeason(openCell) : season} scale={i === openCell.stage ? 5 : 3} className="max-w-full" /></span>)}
+                    </div>
+                    <div className="grid grid-cols-4 text-center text-[13px] font-bold py-1.5" style={{ background: '#9a6b43' }}>{BINGO_STAGE.map((w, i) => <span key={w} className={i === openCell.stage ? 'text-white' : 'text-white/60'}>{w}</span>)}</div>
+                  </div>
+                  <p className="text-sm font-bold text-slate-700 text-center">{growWord(open, openCell)}</p>
+                </React.Fragment>}
+                {mineOpen && phase === 'on' && open.every !== 'day' && (() => { const full = bingoFull(open, openCell, day), undo = full || openCell.dates.has(day); return (
+                  <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
+                {mineOpen && phase === 'on' && (
+                  <div>
+                    <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
+                    <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(n => { const d = isoAdd(day, -n), on = openCell.dates.has(d), off = d < BINGO_START; return <button key={d} type="button" data-day={d} disabled={off} aria-pressed={on} aria-label={d} onClick={() => tap(open, d, true)} className={`h-12 rounded-xl border-2 text-sm font-bold ${off ? 'opacity-30' : ''} ${on ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 text-slate-600'}`}>{n ? '一二三四五六日'[isoDow(d)] : '今'}</button>; })}</div>
+                  </div>
+                )}
+                {mineOpen && <button type="button" data-edit onClick={() => setForm({ goal: open })} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-700'}>✏️ 改這個目標</button>}
+                {!mineOpen && <p className="text-sm text-slate-500 text-center">這是 {nameOf(viewing)} 的花園。</p>}
+              </div>
+            </BingoSheet>
+          )}
+          {form === 'paste' && <BingoPaste card={cards[me]} onAdd={addMany} onClose={() => setForm(null)} />}
+          {form && form !== 'paste' && <BingoGoalForm goal={form.goal} spot={form.spot} me={me} people={people} cards={cards} onSave={saveGoal} onRemove={() => { onOp('remove', ['goals'], form.goal.id); setNote({ text: `「${form.goal.title}」拿走了` }); setForm(null); setOpenId(null); }} onClose={() => setForm(null)} />}
+        </div>
+      );
+    }
+
     function App() {
       const [currentNowDate] = useState(new Date());
       const [syncStatus, setSyncStatus] = useState('syncing'); // 'online' | 'syncing' | 'error'
@@ -1075,6 +1828,12 @@
       const [billSkips, setBillSkips] = useState([]);
       const [shifts, setShifts] = useState([]);
       const [shiftScreens, setShiftScreens] = useState([]); // 功能已移除，只保留舊資料，備份還原時不會弄丟
+      const [bingo, setBingo] = useState({}); // 雲端的 Bingo 資料
+      const [bingoPending, setBingoPending] = useState([]); // 已經按了、雲端還沒傳回來的改動
+      const [bingoFailed, setBingoFailed] = useState(0);
+      const bingoQueueRef = React.useRef(Promise.resolve());
+      const bingoView = useMemo(() => bingoOverlay(bingo, bingoPending), [bingo, bingoPending]);
+      const todayIso = useTodayIso();
       const [calendarMonth, setCalendarMonth] = useState(() => {
         const n = new Date();
         return { year: n.getFullYear(), month: n.getMonth() };
@@ -1108,6 +1867,10 @@
         if (data.billSkips) setBillSkips(data.billSkips);
         if (data.shifts) setShifts(data.shifts);
         if (data.shiftScreens) setShiftScreens(data.shiftScreens);
+        if (data[BINGO_KEY]) {
+          setBingo(data[BINGO_KEY]);
+          setBingoPending(list => list.filter(op => !bingoArrived(data[BINGO_KEY], op)));
+        }
         setLastSyncTime(new Date().toLocaleTimeString());
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(data));
       };
@@ -1185,7 +1948,7 @@
       // 推送寫入 Supabase
       // 只把「真的有改動」的欄位送出去合併，不會把其他人剛存好、但這台裝置記憶體裡還沒同步到的欄位蓋掉
       // 本機快取還是存完整快照，方便離線/開啟瞬間先顯示上次看到的資料
-      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips, shifts: newShifts, shiftScreens: newShiftScreens } = {}) => {
+      const persistLocalSnapshot = ({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips, shifts: newShifts, shiftScreens: newShiftScreens, bingo2027: newBingo } = {}) => {
         const localSnapshot = {
           expenses: newExp !== undefined ? newExp : expenses,
           dinnerAbsent: newDin !== undefined ? newDin : dinnerAbsent,
@@ -1196,12 +1959,13 @@
           events: newEvents !== undefined ? newEvents : events,
           billSkips: newBillSkips !== undefined ? newBillSkips : billSkips,
           shifts: newShifts !== undefined ? newShifts : shifts,
-          shiftScreens: newShiftScreens !== undefined ? newShiftScreens : shiftScreens
+          shiftScreens: newShiftScreens !== undefined ? newShiftScreens : shiftScreens,
+          [BINGO_KEY]: newBingo !== undefined ? newBingo : bingoView
         };
         localStorage.setItem(PERMANENT_STORAGE_KEY, JSON.stringify(localSnapshot));
       };
 
-      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents, newBillSkips, newShifts, newShiftScreens) => {
+      const saveData = async (newExp, newDin, newSet, newRm, newBills, newBillSet, newEvents, newBillSkips, newShifts, newShiftScreens, newBingo) => {
         const patch = {};
         if (newExp !== undefined) patch.expenses = newExp;
         if (newDin !== undefined) patch.dinnerAbsent = newDin;
@@ -1213,8 +1977,9 @@
         if (newBillSkips !== undefined) patch.billSkips = newBillSkips;
         if (newShifts !== undefined) patch.shifts = newShifts;
         if (newShiftScreens !== undefined) patch.shiftScreens = newShiftScreens;
+        if (newBingo !== undefined) patch[BINGO_KEY] = newBingo;
 
-        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips, shifts: newShifts, shiftScreens: newShiftScreens });
+        persistLocalSnapshot({ expenses: newExp, dinnerAbsent: newDin, settlements: newSet, roommates: newRm, bills: newBills, billSettlements: newBillSet, events: newEvents, billSkips: newBillSkips, shifts: newShifts, shiftScreens: newShiftScreens, bingo2027: newBingo });
 
         if (!supabase || Object.keys(patch).length === 0) return;
         setSyncStatus('syncing');
@@ -1237,39 +2002,64 @@
       // 避免兩筆幾乎同時的操作（例如連續補登多筆帳單）互相蓋過對方、憑空少了一筆。
       // path 是陣列欄位在 JSON 裡的路徑，例如 ['bills'] 或 ['settlements', weekKey, 'payments']。
       const appendLedgerItem = async (path, item) => {
-        if (!supabase) return;
+        if (!supabase) return false;
         setSyncStatus('syncing');
         try {
           const { error } = await supabase.rpc('append_cook_ledger_item', { row_id: DB_ROW_ID, path, item });
           if (!error) { setSyncStatus('online'); setLastSyncTime(new Date().toLocaleTimeString()); }
           else { setSyncStatus('error'); }
+          return !error;
         } catch (e) {
           setSyncStatus('error');
+          return false;
         }
       };
 
       const removeLedgerItem = async (path, itemId) => {
-        if (!supabase) return;
+        if (!supabase) return false;
         setSyncStatus('syncing');
         try {
           const { error } = await supabase.rpc('remove_cook_ledger_item', { row_id: DB_ROW_ID, path, item_id: itemId });
           if (!error) { setSyncStatus('online'); setLastSyncTime(new Date().toLocaleTimeString()); }
           else { setSyncStatus('error'); }
+          return !error;
         } catch (e) {
           setSyncStatus('error');
+          return false;
         }
       };
 
       const updateLedgerItem = async (path, itemId, patch) => {
-        if (!supabase) return;
+        if (!supabase) return false;
         setSyncStatus('syncing');
         try {
           const { error } = await supabase.rpc('update_cook_ledger_item', { row_id: DB_ROW_ID, path, item_id: itemId, patch });
           if (!error) { setSyncStatus('online'); setLastSyncTime(new Date().toLocaleTimeString()); }
           else { setSyncStatus('error'); }
+          return !error;
         } catch (e) {
           setSyncStatus('error');
+          return false;
         }
+      };
+
+      // Bingo 的每個改動：先疊在畫面上，再一個接一個寫進雲端；沒存到就還原並提示
+      const bingoOp = (kind, sub, id, value) => bingoOps([{ kind, sub, id, value }]);
+      const bingoOps = (list) => {
+        const keyOf = (o) => `${o.sub.join('/')}#${o.id}`;
+        setBingoPending(prev => list.reduce((acc, o) => {
+          const key = keyOf(o), old = acc.find(x => x.key === key);
+          const want = o.kind === 'remove' ? null : o.kind === 'add' ? o.value : { ...((old && old.want) || {}), ...o.value };
+          const create = o.kind === 'add' || !!(old && old.create && old.want);
+          return [...acc.filter(x => x.key !== key), { key, sub: o.sub, id: o.id, want, create }];
+        }, prev));
+        bingoQueueRef.current = bingoQueueRef.current.then(() => Promise.all(list.map(async o => {
+          const path = [BINGO_KEY, ...o.sub];
+          const ok = await (o.kind === 'add' ? appendLedgerItem(path, o.value) : o.kind === 'remove' ? removeLedgerItem(path, o.id) : updateLedgerItem(path, o.id, o.value));
+          if (ok) return;
+          setBingoPending(prev => prev.filter(x => x.key !== keyOf(o)));
+          setBingoFailed(Date.now());
+        })));
       };
 
       const handlePinLogin = () => {
@@ -1510,7 +2300,7 @@
       });
 
       const handleExportBackup = () => {
-        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events, billSkips, shifts, shiftScreens };
+        const payload = { expenses, dinnerAbsent, settlements, roommates, bills, billSettlements, events, billSkips, shifts, shiftScreens, [BINGO_KEY]: bingoView };
         const jsonStr = JSON.stringify(payload, null, 2);
         navigator.clipboard.writeText(jsonStr);
         alert('📋 數據已成功複製到剪貼簿！');
@@ -1530,8 +2320,9 @@
           if (parsed.billSkips) setBillSkips(parsed.billSkips);
           if (parsed.shifts) setShifts(parsed.shifts);
           if (parsed.shiftScreens) setShiftScreens(parsed.shiftScreens);
+          if (parsed[BINGO_KEY]) { setBingo(parsed[BINGO_KEY]); setBingoPending([]); }
 
-          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events, parsed.billSkips, parsed.shifts, parsed.shiftScreens);
+          saveData(parsed.expenses, parsed.dinnerAbsent, parsed.settlements, parsed.roommates, parsed.bills, parsed.billSettlements, parsed.events, parsed.billSkips, parsed.shifts, parsed.shiftScreens, parsed[BINGO_KEY]);
           setShowBackupModal(false);
           setBackupJsonInput('');
           alert('✅ 數據已成功匯入並同步至 Supabase 雲端！');
@@ -2514,11 +3305,12 @@
           holidays,
           upcoming,
           dinnerToday: dinnerAbsent[days[0]] || [],
-          billReminders: getBillReminders(bills, billSkips)
+          billReminders: getBillReminders(bills, billSkips),
+          bingo: todayIso >= BINGO_START && todayIso <= BINGO_END ? bingoNotesFor(bingoView, currentUser, todayIso) : []
         };
-      }, [events, dinnerAbsent, bills, billSkips, shifts]);
+      }, [events, dinnerAbsent, bills, billSkips, shifts, bingoView, currentUser, todayIso]);
 
-      const entryNoticeHasContent = !!entryNoticeData.todayShift || entryNoticeData.holidays.length > 0 || entryNoticeData.upcoming.length > 0 || entryNoticeData.dinnerToday.length > 0 || entryNoticeData.billReminders.length > 0;
+      const entryNoticeHasContent = !!entryNoticeData.todayShift || entryNoticeData.holidays.length > 0 || entryNoticeData.upcoming.length > 0 || entryNoticeData.dinnerToday.length > 0 || entryNoticeData.billReminders.length > 0 || entryNoticeData.bingo.length > 0;
 
       // 等第一次從雲端載完資料才判斷，避免拿舊的本機快取跳出過期的提醒
       useEffect(() => {
@@ -2772,7 +3564,7 @@
           </div>
 
           {/* 週選擇導覽 */}
-          {activeTab !== 'bills' && activeTab !== 'analytics' && (
+          {activeTab !== 'bills' && activeTab !== 'analytics' && activeTab !== 'bingo' && (
             <div className="bg-white rounded-3xl p-4 shadow-sm mb-5 border-2 border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <i className="fa-solid fa-calendar-heart text-brand-500 text-lg"></i>
@@ -2813,7 +3605,7 @@
           <div className="flex flex-wrap bg-white/15 backdrop-blur-sm ring-1 ring-white/30 p-1.5 rounded-3xl mb-5 text-xs sm:text-sm font-bold gap-1">
             <button
               onClick={() => setActiveTab('expenses')}
-              className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
+              className={`flex-1 min-w-[45%] sm:min-w-[30%] py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
                 activeTab === 'expenses' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
@@ -2822,7 +3614,7 @@
             </button>
             <button
               onClick={() => setActiveTab('dinner')}
-              className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
+              className={`flex-1 min-w-[45%] sm:min-w-[30%] py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
                 activeTab === 'dinner' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
@@ -2831,7 +3623,7 @@
             </button>
             <button
               onClick={() => setActiveTab('settlement')}
-              className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
+              className={`flex-1 min-w-[45%] sm:min-w-[30%] py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
                 activeTab === 'settlement' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
@@ -2840,7 +3632,7 @@
             </button>
             <button
               onClick={() => setActiveTab('bills')}
-              className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
+              className={`flex-1 min-w-[45%] sm:min-w-[30%] py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
                 activeTab === 'bills' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
@@ -2850,14 +3642,40 @@
             <button
               data-tour="tab-analytics"
               onClick={() => setActiveTab('analytics')}
-              className={`flex-1 min-w-[45%] sm:min-w-0 py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
+              className={`flex-1 min-w-[45%] sm:min-w-[30%] py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
                 activeTab === 'analytics' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
               }`}
             >
               <span className="text-lg leading-none">📅</span>
               日曆和數據
             </button>
+            <button
+              data-tour="tab-bingo"
+              onClick={() => setActiveTab('bingo')}
+              className={`relative flex-1 min-w-[45%] sm:min-w-[30%] py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5 border-b-4 ${
+                activeTab === 'bingo' ? 'bg-white text-brand-600 shadow-md border-trim-500' : 'text-page/90 hover:text-page hover:bg-white/20 border-transparent'
+              }`}
+            >
+              <span className="text-lg leading-none">🌱</span>
+              Bingo
+              {entryNoticeData.bingo.length > 0 && <span data-bingo-dot role="img" aria-label="有室友提你" className="absolute top-1.5 right-3 w-3 h-3 rounded-full bg-amber-400 border-2 border-white"></span>}
+            </button>
           </div>
+
+          {/* TAB 6: Bingo */}
+          {activeTab === 'bingo' && (initialLoadDone ? (
+            <BingoBoard
+              me={roommates.some(r => r.id === currentUser) ? currentUser : null}
+              people={roommates}
+              data={bingoView}
+              today={todayIso}
+              season={document.documentElement.getAttribute('data-theme') || 'spring'}
+              failed={bingoFailed}
+              onOp={bingoOp}
+              onAddGoals={list => bingoOps(list.map(g => ({ kind: 'add', sub: ['goals'], id: g.id, value: g })))}
+              onLogin={() => setShowLoginModal(true)}
+            />
+          ) : <div className="bg-white rounded-3xl p-10 text-center text-sm font-bold text-slate-500">載入中…</div>)}
 
           {/* TAB 1: 採購明細 */}
           {activeTab === 'expenses' && (
@@ -4130,6 +4948,20 @@
                   <h3 className="text-lg font-bold mt-0.5">🔔 今日提醒</h3>
                 </div>
                 <div className="p-5 space-y-4 overflow-y-auto">
+                  {entryNoticeData.bingo.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-500 mb-2">🐐 室友提你</div>
+                      <div className="space-y-2">
+                        {entryNoticeData.bingo.map(n => (
+                          <button key={n.key} type="button" data-bingo-note onClick={() => jumpTo('bingo', '[data-note]')} className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:brightness-95 transition">
+                            <span className="flex-1">{n.from.map(id => getRoommateObj(id).name).join('、')} {n.goal ? `提你：${n.goal.emoji} ${n.goal.title}` : '讚了你 👏'}</span>
+                            <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {entryNoticeData.billReminders.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">🧾 固定帳單還沒登記</div>
