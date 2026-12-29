@@ -433,12 +433,14 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-2'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 2;
+    const WHATS_NEW_NEW_COUNT = 3;
     const WHATS_NEW_ITEMS = [
       { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次：每天、每星期幾次、每月幾次或今年幾次。可以一個一個加，也可以把整張清單貼上，會自動分好。' },
-      { emoji: '🐐', title: '一起走回家，互相提醒', text: '1 月 1 日開始打卡：做一件事就走近 204 一點，目標會由種子長到結果。點室友還沒做的圖案，小羊會幫你去提醒。' },
+      { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
+      { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：點室友還沒做的圖案，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
       { emoji: '👉', title: '提醒可以直接點進去', text: '提醒視窗的每一項都可以點，會跳到要處理的那一格並閃一下。其他提醒先收在左下角，按「還有其他提醒」再看。' },
       { emoji: '📊', title: '每月採購', text: '「日曆和數據」頁改成一個月一行，直接看每個月花了多少；點月份看類別。上傳相片的功能已經拿掉。' },
       { emoji: '💼', title: 'Carrie 上班更表', text: '在日曆上方。Carrie 按「排班」，選時段（8am–4pm、9am–5pm 等五種）或休息，再點日期就填好；日曆上面顯示一週的班，按「Carrie 更表」看整個月。' },
@@ -458,7 +460,9 @@
     // 導覽只介紹這次的新功能
     const TOUR_STEPS = [
       { tab: 'bingo', target: 'bingo-add', emoji: '🌱', title: '種下你的 2027 目標', text: '點空格加一個，或按「一次貼上清單」。三個人的目標和次數可以完全不同，不用一次填滿，之後也可以改。' },
-      { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '1 月 1 日一起出發', text: '到時在這裡打卡，小人會慢慢走回 204，到家就亮一盞燈。想再看一次導覽，按頂部的「新功能」。' }
+      { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '一起走回家', text: '1 月 1 日開始，每做一件事，你的小人就走近 204 一點。這星期做到七成左右就到家，窗口會亮起你的燈。' },
+      { tab: 'bingo', target: 'bingo-walk', emoji: '🐐', title: '小羊負責送信', text: '看到室友有事還沒做，點一下那個圖案，小羊就會跑過去提醒。對方打開小帳本就看到，做好了按一下就打卡。也可以請小羊去讚人。' },
+      { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' }
     ];
 
     const CHANGELOG = [
@@ -1456,6 +1460,50 @@
       );
     }
 
+    // 小羊和小人的靜態圖
+    function PixelPic({ id, pose = 'idle', scale = 3 }) {
+      const ref = React.useRef(null), all = pixSprites(), spr = id === 'goat' ? all.goat[0] : all[id][pose];
+      useEffect(() => { const g = ref.current.getContext('2d'); g.clearRect(0, 0, spr.width, spr.height); g.drawImage(spr, 0, 0); }, [spr]);
+      return <canvas ref={ref} width={spr.width} height={spr.height} aria-hidden="true" style={{ width: spr.width * scale + 'px', height: spr.height * scale + 'px', imageRendering: 'pixelated' }}></canvas>;
+    }
+
+    // 怎樣玩：四件事，每件配一張像素圖
+    function BingoGuide({ people, season, onClose }) {
+      const h = 'text-base font-bold text-slate-800', p = 'text-sm text-slate-600 leading-relaxed mt-1';
+      return (
+        <BingoSheet label="怎樣玩" onClose={onClose}>
+          <div className="flex items-center justify-between mb-2"><h3 className="text-lg font-bold text-slate-800">怎樣玩</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+          <div className="space-y-5">
+            <section>
+              <div className="rounded-2xl bg-[#c65a3e] h-20 flex items-end justify-around px-6 pb-2">{people.map(x => <PixelPic key={x.id} id={x.id} pose="run1" />)}</div>
+              <h4 className={h + ' mt-2'}>🏡 一起走回家</h4>
+              <p className={p}>每做一件事，你的小人就走近 204 一點。這星期做到七成左右就到家，窗口亮起你的燈。三個人都到家，煙囪會冒煙。每個星期一重新出發。</p>
+            </section>
+            <section>
+              <div className="rounded-2xl bg-[#57b356] h-20 flex items-end justify-center gap-3 pb-2"><span className="self-center bg-white border-2 border-slate-800 rounded-xl px-2 py-0.5 text-xl">🏊</span><PixelPic id="goat" /><PixelPic id={people[people.length - 1].id} pose="cheer" /></div>
+              <h4 className={h + ' mt-2'}>🐐 小羊送信</h4>
+              <p className={p}>2027 是羊年，小羊是我們的信差。點室友還沒做的圖案，牠就跑過去提醒，同一件事一天只提一次。對方打開小帳本會看到，做好了按一下就打卡。想鼓勵人，就按「讚一下」。</p>
+            </section>
+            <section>
+              <div className="rounded-2xl overflow-hidden border-2 border-slate-200">
+                <div className="grid grid-cols-4 items-end bg-[#e6f4f5] h-20">{BINGO_STAGE.map((w, i) => <span key={w} className="flex justify-center"><PixelPlant stage={i} season={season} scale={4} /></span>)}</div>
+                <div className="grid grid-cols-4 text-center text-[13px] font-bold py-1.5 text-white" style={{ background: '#9a6b43' }}>{BINGO_STAGE.map(w => <span key={w}>{w}</span>)}</div>
+              </div>
+              <h4 className={h + ' mt-2'}>🌱 目標會開花結果</h4>
+              <p className={p}>每個目標是一棵植物。每天、每星期或每月做的，一直有做的話，大約兩個月發芽、五個月開花、九個月結果。今年做幾次的，做滿就結果。花的顏色跟著季節變。</p>
+            </section>
+            <section>
+              <div className="rounded-2xl bg-slate-50 p-3 grid grid-cols-5 gap-1.5">{[0, 1, 2, 3, 4].map(i => <span key={i} className={`h-14 rounded-xl border-2 flex items-end justify-center pb-1 ${i === 2 ? 'bg-brand-600 text-xl' : BINGO_CELL[[1, 2, 0, 1, 3][i]]} bingo-line`}>{i === 2 ? <span className="self-center">🏡</span> : <PixelPlant stage={[1, 2, 0, 1, 3][i]} season={season} scale={2} />}</span>)}</div>
+              <h4 className={h + ' mt-2'}>🌸 連成花徑</h4>
+              <p className={p}>橫、直或斜，五格都發芽就連成一條花徑。正中間的 204 是送的。</p>
+              <p className={p}>1 月 1 日之後，按跑道上方的「今年」，會看到我們一起走過的小路：有人的目標長大，路邊就多一棵花草，走到年底就是一整條花路。</p>
+            </section>
+          </div>
+          <button type="button" onClick={onClose} className={bingoBtnMain + ' w-full mt-5'}>知道了</button>
+        </BingoSheet>
+      );
+    }
+
     // 新增或修改一個目標。cards：每人目前的 25 格，用來看誰還有空格
     function BingoGoalForm({ goal, spot, me, people, cards, onSave, onRemove, onClose }) {
       const [title, setTitle] = useState(goal ? goal.title : '');
@@ -1535,6 +1583,7 @@
       const [mode, setMode] = useState('week');
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
+      const [guide, setGuide] = useState(false);
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
       const [visit, setVisit] = useState(null);
@@ -1633,6 +1682,7 @@
       const big = window.innerWidth >= 640;
       const card = 'bg-white rounded-3xl p-4 sm:p-6 border-2 border-brand-100 shadow-sm', h2 = 'text-base sm:text-lg font-bold text-slate-800';
       const seen = phase === 'on' ? ['day', 'week', 'month'] : [];
+      const guideButton = <button type="button" data-guide onClick={() => setGuide(true)} className="shrink-0 min-h-[40px] px-3.5 rounded-full border border-brand-200 bg-brand-50 text-brand-700 text-[13px] font-bold">怎樣玩</button>;
       const addButtons = (
         <div data-tour="bingo-add" className="grid grid-cols-2 gap-2">
           <button type="button" data-paste onClick={() => setForm('paste')} className={bingoBtnMain}>📋 一次貼上清單</button>
@@ -1654,7 +1704,8 @@
 
           <section data-tour="bingo-walk" className={'theme-hero ' + card}>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className={h2}>{phase === 'before' ? '🏡 1 月 1 日一起出發' : mode === 'year' ? `🌿 我們的 ${BINGO_YEAR}` : '🏡 一起走回家'}</h2>
+              <h2 className={h2 + ' min-w-0'}>{phase === 'before' ? '🏡 1 月 1 日一起出發' : mode === 'year' ? `🌿 我們的 ${BINGO_YEAR}` : '🏡 一起走回家'}</h2>
+              {phase === 'before' && <span data-tour="bingo-guide" className="shrink-0">{guideButton}</span>}
               {phase !== 'before' && <div className="flex bg-brand-50 border border-brand-200 rounded-full p-1 text-xs font-bold shrink-0">
                 {[['week', '這星期'], ['year', '今年']].map(([id, label]) => <button key={id} type="button" data-mode={id} aria-pressed={mode === id} onClick={() => setMode(id)} className={`px-3.5 py-1.5 rounded-full transition ${mode === id ? 'bg-brand-600 text-white shadow' : 'text-brand-700'}`}>{label}</button>)}
               </div>}
@@ -1698,7 +1749,10 @@
             <div className="flex gap-1 bg-slate-100 rounded-2xl p-1 text-xs sm:text-sm font-bold mb-3">
               {people.map(p => <button key={p.id} type="button" data-card={p.id} aria-pressed={viewing === p.id} onClick={() => setViewing(p.id)} className={`flex-1 min-w-0 py-2.5 rounded-xl transition ${viewing === p.id ? 'bg-white shadow text-brand-700' : 'text-slate-500'}`}>{p.emoji} {p.name}</button>)}
             </div>
-            <h2 className={h2 + ' mb-3'}>{mineView ? '我的' : nameOf(viewing) + ' 的'} {BINGO_YEAR} Bingo 花園</h2>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className={h2 + ' min-w-0'}>{mineView ? '我的' : nameOf(viewing) + ' 的'} {BINGO_YEAR} Bingo 花園</h2>
+              <span data-tour={phase === 'before' ? undefined : 'bingo-guide'} className="shrink-0">{guideButton}</span>
+            </div>
             {mineView && room(me) > 0 && room(me) < 24 && <div className="mb-3">{addButtons}</div>}
             <div className="grid grid-cols-5 gap-1 sm:gap-2">
               {cards[viewing].map((id, i) => {
@@ -1759,6 +1813,7 @@
               </div>
             </BingoSheet>
           )}
+          {guide && <BingoGuide people={people} season={season} onClose={() => setGuide(false)} />}
           {form === 'paste' && <BingoPaste card={cards[me]} onAdd={addMany} onClose={() => setForm(null)} />}
           {form && form !== 'paste' && <BingoGoalForm goal={form.goal} spot={form.spot} me={me} people={people} cards={cards} onSave={saveGoal} onRemove={() => { onOp('remove', ['goals'], form.goal.id); setNote({ text: `「${form.goal.title}」拿走了` }); setForm(null); setOpenId(null); }} onClose={() => setForm(null)} />}
         </div>
@@ -1806,7 +1861,7 @@
       const [backupJsonInput, setBackupJsonInput] = useState('');
       const [showChangelogModal, setShowChangelogModal] = useState(false);
       const [showWhatsNew, setShowWhatsNew] = useState(() => {
-        try { return localStorage.getItem(WHATS_NEW_SEEN_KEY) !== WHATS_NEW_VERSION; } catch (e) { return false; }
+        try { return localStorage.getItem(WHATS_NEW_SEEN_KEY) !== WHATS_NEW_SEEN_MARK; } catch (e) { return false; }
       });
       const [tourStep, setTourStep] = useState(null); // null＝沒在導覽；數字＝TOUR_STEPS 第幾步
       const [tourRect, setTourRect] = useState(null);
@@ -3329,7 +3384,7 @@
 
       // ===== 新功能公告 & 導覽 =====
       const markWhatsNewSeen = () => {
-        try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_VERSION); } catch (e) {}
+        try { localStorage.setItem(WHATS_NEW_SEEN_KEY, WHATS_NEW_SEEN_MARK); } catch (e) {}
         setShowWhatsNew(false);
       };
 
