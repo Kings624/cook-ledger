@@ -26,7 +26,23 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    // Windows 沒有國旗圖案，只會顯示 NL、GB 這樣的字母；測到畫不出來，才改用 flags.woff2（授權見 flags-LICENSE.txt）
+    (function () {
+      try {
+        var c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+        c.width = c.height = 1; g.textBaseline = 'top'; g.scale(0.01, 0.01);
+        g.font = '100px "Twemoji Mozilla","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji",sans-serif';
+        // 縮成一點來看顏色：真的圖案不受 fillStyle 影響，字母就會跟著變
+        var dot = function (t, color) { g.clearRect(0, 0, 100, 100); g.fillStyle = color; g.fillText(t, 0, 0); return g.getImageData(0, 0, 1, 1).data.join(); };
+        var a = dot('🇨🇭', '#000'), b = dot('🇨🇭', '#fff');
+        if (a !== b || /^0,0,0,/.test(a)) document.documentElement.classList.add('no-flags');
+      } catch (e) {}
+    })();
+  </script>
   <style>
+    @font-face { font-family: 'Flags'; src: url('flags.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }
+    .no-flags body { font-family: 'Flags', 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
     body { font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
     .cute-card { border-radius: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
     .cute-card:hover { transform: translateY(-2px); }
