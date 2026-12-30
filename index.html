@@ -214,8 +214,12 @@
     .ribbon { position: absolute; z-index: 2; top: -5px; right: 1px; width: 6px; background: #d8433f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); transition: height .7s cubic-bezier(.3, 0, .2, 1); } .ribbon-s { top: -4px; right: 0; width: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 3px), 0 100%); }
     .cover-veil { position: absolute; top: 0; left: 0; right: 0; background: rgba(253, 248, 238, .64); border-bottom: 2px dashed #fffaf0; transition: height .7s cubic-bezier(.3, 0, .2, 1); }
     @media (prefers-reduced-motion: reduce) { .ribbon, .cover-veil { transition: none; } }
-    /* 片單在書架上是一盒盒菲林，右邊有齒孔 */
-    .spine-film::before { top: 0; bottom: 0; left: auto; right: 0; width: 7px; border-radius: 0 4px 1px 0; background: linear-gradient(#0000 2px, #fff6e0 2px 5px, #0000 5px) 50% 0 / 3px 7px repeat-y, #2a211f; } .spine-film::after { display: none; } .spine-film .spine-text { right: 7px; }
+    /* 204 小窩時光：左邊木架放書，右邊是掛著小燈泡的電影牆 */
+    .nook-film { background: radial-gradient(75% 46px at 50% 9px, rgba(255, 214, 130, .34), #0000), linear-gradient(#6d3850, #40203a); }
+    .nook-lights { position: absolute; top: 0; left: 0; right: 0; height: 13px; background: radial-gradient(circle at 50% 9px, #fff0bd 1.4px, #ffcf5c 2px 3px, rgba(255, 207, 92, .3) 3.6px 5px, #0000 5.6px) 50% 0 / 22px 13px repeat-x, radial-gradient(ellipse 12px 5px at 50% 0, #0000 86%, #2a1424 90% 100%, #0000 104%) 50% 0 / 22px 13px repeat-x; }
+    .nook-rail { background: linear-gradient(#e0b054 0 2px, #8d1f2c 2px 80%, #5e131d 80%); box-shadow: 0 5px 7px -3px rgba(20, 6, 16, .5); }
+    .nook-post { width: 6px; flex: none; background: linear-gradient(90deg, #8e5f35, #b98149 45%, #8e5f35); }
+    .nook-poster { position: relative; flex: none; transition: transform .2s ease-out; } .nook-poster .poster { border-width: 2px; } .nook-poster .poster-name { left: 1px; right: 1px; top: auto; bottom: 1px; min-height: 31%; text-shadow: 0 0 3px rgba(0, 0, 0, .35); } .nook-poster svg > path:last-child { display: none; }
 
     /* ===== 小戲院 ===== */
     .cinema { position: relative; border-radius: 1rem; overflow: hidden; background: radial-gradient(120% 70% at 50% 34%, #5b2f45, #2c1626 62%, #1d0f1a); }
@@ -516,7 +520,7 @@
     const WHATS_NEW_ITEMS = [
       { emoji: '🔖', title: '看到哪裡，夾個書籤', text: '點開書架上的一本書，填今天看到第幾頁，再按「夾書籤」。書背的紅書籤會越來越長，封面慢慢上色，下面還有這本書的足跡和大約幾時讀完。電子書可以用 % 記。' },
       { emoji: '🎬', title: '小戲院，還會推薦電影', text: '點開 Bingo 裡看電影的目標，會見到一間小戲院：寫下片名就貼出海報，看完有一張票根。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套，喜歡就放進片單。片庫每星期自動加新片。' },
-      { emoji: '📚', title: '204 書架', text: '書單變成真的書架，每本都有自己的書背和封面。點開 Bingo 裡讀書的目標，一行一本貼進去。1 月 1 日開始，讀完按一下，就有小苗伙伴坐上去，也算做了一次。三個人的書都放在 Bingo 頁的「204 書架」。' },
+      { emoji: '📚', title: '自己的小書架', text: '書單變成真的書架，每本都有自己的書背和封面。點開 Bingo 裡讀書的目標，一行一本貼進去。1 月 1 日開始，讀完按一下，就有小苗伙伴坐上去，也算做了一次。三個人的書和電影都放在 Bingo 頁的「204 小窩時光」，左邊是書，右邊是電影。' },
       { emoji: '🗓️', title: '平均多久做一次，想在哪個季節做', text: '寫「一年學 8 道菜」，馬上看到平均大約一個半月一道。也可以選春、夏、秋、冬或者月份，Bingo 格子的底色會淡淡變成那個季節。之前寫好的目標，點開按「改這個目標」就可以加。' },
       { emoji: '📖', title: '日誌', text: '在 Bingo 頁最下面，每個目標裡面也有。寫下的會自動記日期和時間，三個人都看得到，也可以在室友的目標留言。' },
       { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
@@ -547,7 +551,7 @@
       { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' },
       { added: 3, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '想記下甚麼就寫在這裡，會自動記日期和時間。三個人都看得到，也可以點開室友的目標留言。' },
       { added: 4, tab: 'bingo', target: 'bingo-garden', emoji: '🗓️', title: '選一個季節', text: '點開自己的目標，按「改這個目標」，選大概哪個季節或月份想做，格子的底色就會淡淡變成那個季節。' },
-      { added: 5, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '放書上架', text: '點開讀書的目標，一行一本貼進去，就會排上書架。大家的書都在上面的「204 書架」，點一本可以看封面。' },
+      { added: 5, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '放書上架', text: '點開讀書的目標，一行一本貼進去，就會排上書架。大家的書和電影都在上面的「204 小窩時光」，點一個可以看看。' },
       { added: 6, tab: 'bingo', target: 'bingo-garden', emoji: '🎬', title: '今晚看甚麼？', text: '點開看電影的目標，寫下想看的片，或按「幫我們選」看看推薦。看完按一下，就撕下一張票根。' },
       { added: 7, tab: 'bingo', target: 'bingo-garden', emoji: '🔖', title: '看到哪裡？', text: '點開讀書的目標，選正在讀的那一本，填看到第幾頁再夾書籤。讀完整本才算做了一次。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
@@ -2078,7 +2082,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <section>
               <Bookcase><BookShelf books={['小王子', '西遊記', '傲慢與偏見', '老人與海', '紅樓夢', 'Emma', '三國演義'].map((text, i) => ({ g: { title: '讀書' }, skin: [2, 6, 0, 8, 9, 10, 1][i], it: { id: 'demo' + i * 7, text, done: i < 3 ? `${BINGO_YEAR}-0${2 + i * 3}-10` : null } }))} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
               <h4 className={h + ' mt-2'}>📚 書架和日誌</h4>
-              <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 書架」，不看的時候可以收起。</p>
+              <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 小窩時光」，左邊是書，右邊是電影，不看的時候可以收起。</p>
               <p className={p}>每個目標都可以寫日誌，會自動記下時間。三個人都看得到，也可以在室友的目標留言。</p>
             </section>
             <section>
@@ -2246,39 +2250,78 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     const bookSkins = (items) => { const out = {}, last = []; items.forEach(it => { let k = bookHash(it.id) % BOOK_SKINS.length; while (last.includes(k)) k = (k + 5) % BOOK_SKINS.length; last.push(k); if (last.length > 3) last.shift(); out[it.id] = k; }); return out; };
     const upText = (t) => hasHan(t) ? t.split(/(\d+)/).map((x, i) => i % 2 && x.length < 3 ? <b key={i}>{x}</b> : x) : t; // 直排時，一兩位的數字正著寫
     function bookLook(it, small, g) {
-      const film = listKind(g).film, h = bookHash(it.id), title = itemTitle(it.text, g), fs = small ? 12 : 15, cap = small ? 112 : 166, line = fs * 1.045, edge = small ? 12 : 16, room = cap - edge * 2;
+      const h = bookHash(it.id), title = itemTitle(it.text, g), fs = small ? 12 : 15, cap = small ? 112 : 166, line = fs * 1.045, edge = small ? 12 : 16, room = cap - edge * 2;
       const n = textUnits(title), len = n * line, two = !small && len > room, text = clipText(title, room / line * (two ? 1.85 : 1)); // 太長的書名在書背排兩行，兩行差不多長
       const tall = two ? cap - (h >> 7) % 10 : Math.min(cap, Math.max(len + edge * 2 + 1, (small ? 82 : 128) + (h >> 7) % (small ? 24 : 30)));
-      return { fs, two, text, tall, high: two && hasHan(title) ? Math.min(room, (Math.ceil(textUnits(text) / 2) + .4) * line) : tall - edge * 2 + 2, band: film ? 'film' : small && tall - len < 40 ? 4 : (h >> 9) % 4, tone: (h >> 5) % 4, w: (film ? 6 : 0) + (two ? 45 : small ? 21 + (h >> 4) % 5 : 29 + (h >> 4) % 8) };
+      return { fs, two, text, tall, high: two && hasHan(title) ? Math.min(room, (Math.ceil(textUnits(text) / 2) + .4) * line) : tall - edge * 2 + 2, band: small && tall - len < 40 ? 4 : (h >> 9) % 4, tone: (h >> 5) % 4, w: (two ? 45 : small ? 21 + (h >> 4) % 5 : 29 + (h >> 4) % 8) };
     }
-    // books：[{ it, g, skin }]；end：排完還有位就站在最後面的擺設；plate：貼在層板上的名牌
-    function BookShelf({ books, small, picked, fresh, onPick, end, endWidth = 0, plate, maxRows = 99 }) {
-      const ref = React.useRef(null), [room, setRoom] = useState(0), gap = 2, pad = small ? 10 : 12;
-      React.useLayoutEffect(() => { const el = ref.current, f = () => setRoom(el.clientWidth - pad * 2); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []);
-      const rows = [[]]; let x = 0, left = 0;
-      if (room) for (const b of books) {
-        const k = bookLook(b.it, small, b.g), wide = small ? room - endWidth : room;
-        if (x && x + k.w > wide) { if (rows.length >= maxRows) { left = books.length - rows.flat().length; break; } rows.push([]); x = 0; }
-        rows[rows.length - 1].push({ ...b, ...k }); x += k.w + gap;
-      }
-      const Slot = onPick ? 'button' : 'span', lean = (r, i) => !small && r === rows.length - 1 && i === rows[r].length - 1 && i > 1 && room - x > rows[r][i].tall * .12 + (end ? endWidth : 0) + 6;
+    const slotLabel = (b) => `${b.it.text}，${b.it.done ? listKind(b.g).verb + '了' : '未' + listKind(b.g).verb}${!b.it.done && b.read ? '，' + b.read.text : ''}`;
+    const DoneFriend = ({ b, hop }) => b.it.done ? <span className={`book-friend ${hop ? 'hop' : ''}`}><PixelPic sprite={sproutSprite('flower', b.tone, seasonOf(b.it.done))} scale={3} /></span> : null;
+    // 一本書的書背。b：{ it, g, skin, read } 加上 bookLook 算好的樣子
+    function BookSlot({ b, small, picked, fresh, onPick, tilt }) {
+      const Slot = onPick ? 'button' : 'span', [bg, ink, a] = BOOK_SKINS[b.skin], out = picked === b.it.id;
+      return <Slot {...(onPick ? { type: 'button', onClick: () => onPick(b.it, b.g), 'aria-pressed': out, 'aria-label': slotLabel(b) } : {})} data-book={b.it.id} data-out={out ? '' : undefined} className="book-slot" style={tilt ? { transformOrigin: '0 100%', transform: `rotate(-6deg)${out ? ' translateY(-9px)' : ''}`, marginLeft: b.tall * .105 + 'px' } : undefined}>
+        <DoneFriend b={b} hop={fresh === b.it.id} />
+        <span className={`spine spine-${b.band}`} style={{ width: b.w + 'px', height: b.tall + 'px', background: bg, color: ink, '--a': a }}><span aria-hidden="true" className="spine-text font-book" style={{ fontSize: b.fs + 'px', lineHeight: b.two ? 1.25 : 1.4, whiteSpace: b.two ? 'normal' : 'nowrap', height: b.high + 'px' }}>{upText(b.text)}</span>{!b.it.done && b.read && <span data-ribbon className={`ribbon ${small || b.two ? 'ribbon-s' : ''}`} style={{ height: Math.round(14 + (b.read.at || 0) * (b.tall - 12)) + 'px', background: bg === '#b94a35' || bg === '#8c3b34' ? '#ffe3a3' : undefined }}></span>}</span>
+      </Slot>;
+    }
+    // 由左至右排，排滿一行就換行；超過 max 行的，數一數還有幾多
+    function shelfRows(items, room, gap, max = 99) {
+      const rows = [[]]; let x = 0, n = 0;
+      for (const b of items) { if (x && x + b.w > room) { if (rows.length >= max) break; rows.push([]); x = 0; } rows[rows.length - 1].push(b); x += b.w + gap; n++; }
+      return { rows, spare: room - x, left: items.length - n };
+    }
+    const useWidth = () => { const ref = React.useRef(null), [w, setW] = useState(0); React.useLayoutEffect(() => { const el = ref.current, f = () => setW(el.clientWidth); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []); return [ref, w]; };
+    // 自己的書架。books：[{ it, g, skin }]；end：排完還有位就站在最後面的擺設
+    function BookShelf({ books, picked, fresh, onPick, end, endWidth = 0, maxRows = 99 }) {
+      const [ref, w] = useWidth(), room = w - 24, { rows, spare } = shelfRows(w ? books.map(b => ({ ...b, ...bookLook(b.it, false, b.g) })) : [], room, 2, maxRows);
+      const lean = (r, i) => r === rows.length - 1 && i === rows[r].length - 1 && i > 1 && spare > rows[r][i].tall * .12 + (end ? endWidth : 0) + 6;
       return (
-        <div data-shelf={books.filter(b => b.it.done).length} role="group" aria-label={`${plate ? plate + '，' : ''}書架，${books.length} 項`}>
+        <div ref={ref} data-shelf={books.filter(b => b.it.done).length} role="group" aria-label={`書架，${books.length} 項`}>
           {rows.map((row, r) => (
             <div key={r}>
-              <div ref={r ? null : ref} className="shelf-wall flex items-end" style={{ gap: gap + 'px', padding: `${row.some(b => b.it.done) ? (small ? 32 : 42) : small ? 12 : 18}px ${pad}px 0`, minHeight: (small ? 76 : 120) + 'px' }}>
-                {row.map((b, i) => { const [bg, ink, a] = BOOK_SKINS[b.skin], tilt = lean(r, i); return (
-                  <Slot key={b.it.id} {...(onPick ? { type: 'button', onClick: () => onPick(b.it, b.g), 'aria-pressed': picked === b.it.id, 'aria-label': `${b.it.text}，${b.it.done ? listKind(b.g).verb + '了' : '未' + listKind(b.g).verb}${!b.it.done && b.read ? '，' + b.read.text : ''}` } : {})} data-book={b.it.id} data-out={picked === b.it.id ? '' : undefined} className="book-slot" style={tilt ? { transformOrigin: '0 100%', transform: `rotate(-6deg)${picked === b.it.id ? ' translateY(-9px)' : ''}`, marginLeft: b.tall * .105 + 'px' } : undefined}>
-                    {b.it.done && <span className={`book-friend ${fresh === b.it.id ? 'hop' : ''}`}><PixelPic sprite={sproutSprite('flower', b.tone, seasonOf(b.it.done))} scale={3} /></span>}
-                    <span className={`spine spine-${b.band}`} style={{ width: b.w + 'px', height: b.tall + 'px', background: bg, color: ink, '--a': a }}><span aria-hidden="true" className="spine-text font-book" style={{ fontSize: b.fs + 'px', lineHeight: b.two ? 1.25 : 1.4, whiteSpace: b.two ? 'normal' : 'nowrap', height: b.high + 'px' }}>{upText(b.text)}</span>{!b.it.done && b.read && <span data-ribbon className={`ribbon ${small || b.two ? 'ribbon-s' : ''}`} style={{ height: Math.round(14 + (b.read.at || 0) * (b.tall - 12)) + 'px', background: bg === '#b94a35' || bg === '#8c3b34' ? '#ffe3a3' : undefined }}></span>}</span>
-                  </Slot>); })}
-                {end && r === rows.length - 1 && room - x >= endWidth && <span className="ml-auto shrink-0">{end}</span>}
+              <div className="shelf-wall flex items-end gap-0.5 px-3" style={{ paddingTop: (row.some(b => b.it.done) ? 42 : 18) + 'px', minHeight: '120px' }}>
+                {row.map((b, i) => <BookSlot key={b.it.id} b={b} picked={picked} fresh={fresh} onPick={onPick} tilt={lean(r, i)} />)}
+                {end && r === rows.length - 1 && spare >= endWidth && <span className="ml-auto shrink-0">{end}</span>}
               </div>
-              <div className="shelf-plank relative z-[1] flex items-center" style={{ height: plate && r === rows.length - 1 ? '26px' : '11px' }}>
-                {plate && r === rows.length - 1 && <span className="ml-2.5 rounded bg-[#fff6e0] border border-[#7a4f2a] px-2 text-[12px] leading-[18px] font-bold text-[#4a3018]">{plate}</span>}
-                {left > 0 && plate && r === rows.length - 1 && <span className="ml-auto mr-3 text-[12px] font-bold text-white">還有 {left} 項</span>}
-              </div>
+              <div className="shelf-plank relative z-[1] h-[11px]"></div>
             </div>))}
+        </div>
+      );
+    }
+    // 「204 小窩時光」裡一個人的那一格：左邊書，右邊電影的小海報，小人站在有位的那一邊
+    function NookShelf({ person, items, onPick }) {
+      const [ref, w] = useWidth(), half = Math.round((w - 6) * .58), side = w - 6 - half, isFilm = (b) => listKind(b.g).film, books = items.filter(b => !isFilm(b)), films = items.filter(isFilm);
+      const wall = side - 14, per = Math.max(wall >= 76 ? 2 : 1, Math.floor((wall + 6) / 54)), fw = Math.min(56, Math.floor((wall + 6) / per) - 6);
+      const B = shelfRows(w ? books.map(b => ({ ...b, ...bookLook(b.it, true, b.g) })) : [], half - 16, 2, 3), F = shelfRows(w ? films.map(b => ({ ...b, w: fw, tone: (bookHash(b.it.id) >> 5) % 4 })) : [], wall, 6, 3);
+      const me = B.spare >= 28 ? 'book' : F.spare >= 28 ? 'film' : '', who = <span className="ml-auto shrink-0"><PixelPic id={person.id} scale={2} /></span>;
+      const more = 'ml-auto mr-2 text-[12px] font-bold text-white whitespace-nowrap', empty = 'flex-1 self-center text-center text-[12px] leading-5';
+      return (
+        <div ref={ref} data-shelf={items.filter(b => b.it.done).length} role="group" aria-label={`${person.name}，${books.length} 本書，${films.length} 套電影`}>
+          <div className="flex">
+            <div data-side="book" className="shelf-wall flex flex-col justify-end min-w-0" style={{ width: half + 'px' }}>{B.rows.map((row, r) => <React.Fragment key={r}>
+              {r > 0 && <div className="shelf-plank relative z-[1] h-[9px]"></div>}
+              <div className="flex items-end gap-0.5 px-2" style={{ paddingTop: (row.some(b => b.it.done) ? 32 : 12) + 'px', minHeight: '76px' }}>
+                {row.map(b => <BookSlot key={b.it.id} b={b} small onPick={onPick} />)}
+                {!books.length && <span className={empty + ' text-[#7a5a38]'}>還未放書</span>}
+                {me === 'book' && r === B.rows.length - 1 && who}
+              </div>
+            </React.Fragment>)}</div>
+            <div className="nook-post"></div>
+            <div data-side="film" className="nook-film relative flex-1 min-w-0 flex flex-col justify-end"><span className="nook-lights"></span>{F.rows.map((row, r) => <React.Fragment key={r}>
+              {r > 0 && <div className="nook-rail relative z-[1] h-[7px]"></div>}
+              <div className="flex items-end gap-1.5 px-[7px]" style={{ paddingTop: (row.some(b => b.it.done) ? (r ? 34 : 44) : r ? 9 : 20) + 'px', minHeight: '76px' }}>
+                {row.map(b => <button key={b.it.id} type="button" onClick={() => onPick(b.it, b.g)} data-book={b.it.id} aria-label={slotLabel(b)} className="nook-poster"><DoneFriend b={b} /><FilmPoster text={b.it.text} w={fw} /></button>)}
+                {!films.length && <span className={empty + ' text-[#f3dcc8]'}>還未放電影</span>}
+                {me === 'film' && r === F.rows.length - 1 && who}
+              </div>
+            </React.Fragment>)}</div>
+          </div>
+          <div className="flex relative z-[1]">
+            <div className="shelf-plank h-[26px] flex items-center min-w-0" style={{ width: half + 'px' }}><span className="ml-2.5 rounded bg-[#fff6e0] border border-[#7a4f2a] px-2 text-[12px] leading-[18px] font-bold text-[#4a3018]">{person.name}</span>{B.left > 0 && <span className={more}>還有 {B.left} 本</span>}</div>
+            <div className="nook-post"></div>
+            <div className="nook-rail h-[26px] flex-1 min-w-0 flex items-center">{F.left > 0 && <span className={more}>還有 {F.left} 套</span>}</div>
+          </div>
         </div>
       );
     }
@@ -2648,7 +2691,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       );
     }
 
-    // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由大家的書架點進來的那一本
+    // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由「204 小窩時光」點進來的那一本
     function BingoItems({ goal, items, mine, on, title, first, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
       const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(goal.title))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
       const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), [step, setStep] = useState(null);
@@ -2816,7 +2859,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [mode, setMode] = useState('week');
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
-      const [picked, setPicked] = useState(null); // 由書架點進來的那一本
+      const [picked, setPicked] = useState(null); // 由「204 小窩時光」點進來的那一本
       useEffect(() => { if (!openId) setPicked(null); }, [openId]);
       const [guide, setGuide] = useState(false), houseFold = useFold('house');
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
@@ -3032,9 +3075,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </section>
 
           {shelves.length > 0 && <section data-house-shelf className={card}>
-            <h2 className={h2}>📚 204 書架</h2>
-            <p className="text-[13px] text-slate-600 mt-1 mb-3">大家想讀的、想看的都在這裡，點一本看看。</p>
-            <Bookcase fold={houseFold}>{shelves.map(({ p, books }) => <BookShelf key={p.id} small books={books} maxRows={2} plate={p.name} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} end={<PixelPic id={p.id} scale={2} />} endWidth={36} />)}</Bookcase>
+            <h2 className={h2}>🛋️ 204 小窩時光</h2>
+            <p className="text-[13px] text-slate-600 mt-1 mb-3">左邊放書{shelves.some(x => x.books.some(b => listKind(b.g) === LIST_KINDS.other)) ? '和清單' : ''}，右邊放電影，點一個看看。</p>
+            <Bookcase fold={houseFold} name="小窩">
+              {shelves.map(({ p, books }) => <NookShelf key={p.id} person={p} items={books} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} />)}
+            </Bookcase>
           </section>}
 
           {me && phase === 'on' && <section className={card}>
