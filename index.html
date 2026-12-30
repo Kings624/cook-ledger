@@ -183,8 +183,35 @@
     @keyframes festive-badge-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
     /* Bingo：連成線的格子、還沒長到的植物剪影 */
-    .bingo-line { border-color: #ec6f9c !important; box-shadow: 0 0 0 2px #ec6f9c; }
-    .log-paper { line-height: 28px; background-image: repeating-linear-gradient(transparent 0 27px, #eadfc8 27px 28px); }
+    .bingo-line { position: relative; } .bingo-line::after { content: ''; position: absolute; z-index: 2; inset: -5px; pointer-events: none; --p: radial-gradient(circle at 50% 50%, #ffe07a 1.4px, #7a2c46 1.5px 1.9px, var(--path, #f0649a) 2px 4px, rgba(60, 20, 30, .55) 4.2px 4.6px, #0000 5px); background: var(--p) 50% 0 / 12px 10px repeat-x, var(--p) 50% 100% / 12px 10px repeat-x, var(--p) 0 50% / 10px 12px repeat-y, var(--p) 100% 50% / 10px 12px repeat-y; }
+    /* 花園：一格一個木框花圃，種在草地上 */
+    .garden { border: 4px solid #1e293b; border-radius: 1rem; overflow: hidden; background: #1e293b; }
+    .garden-field { image-rendering: pixelated; padding: 8px 6px 10px; }
+    .plot { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; border: 3px solid #a06d3e; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(70, 40, 16, .35), 0 3px 0 rgba(40, 24, 10, .32); }
+    .plot-soil { position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px solid #6b4326; background: radial-gradient(#7c5231 1px, #0000 1.4px) 0 0 / 7px 5px, radial-gradient(#b8875a 1px, #0000 1.4px) 3px 2px / 11px 7px, #9a6b43; }
+    .plot-empty { border-color: #8a5a34; background: radial-gradient(#6f4727 1px, #0000 1.4px) 0 0 / 9px 7px, radial-gradient(#b8875a 1px, #0000 1.4px) 4px 3px / 13px 11px, repeating-linear-gradient(0deg, #0000 0 11px, rgba(70, 40, 16, .38) 11px 13px, rgba(255, 224, 180, .2) 13px 14px), #96683f; }
+    .plot-home { border-color: #8d8371; background: linear-gradient(#0000 9px, #b3a58c 9px) 0 0 / 100% 10px, linear-gradient(90deg, #0000 13px, #b3a58c 13px) 0 0 / 14px 100%, #d9cbb4; }
+    /* 日誌：線圈筆記本，每人有自己的信紙 */
+    .jr-book { position: relative; border-radius: 10px 10px 18px 18px; border: 3px solid rgb(var(--brand-300)); background: radial-gradient(#e3d8c3 1px, #0000 1.3px) 0 0 / 14px 14px, #fffcf4; padding: 34px 10px 14px; } @media (min-width: 640px) { .jr-book { padding: 38px 22px 20px; } }
+    .jr-book::before { content: ''; position: absolute; left: 10px; right: 10px; top: -9px; height: 29px; background: linear-gradient(90deg, #0000 6px, #8b93a3 6px 7px, #e9edf3 7px 9px, #a7afbe 9px 11px, #0000 11px) 0 0 / 26px 23px round no-repeat, radial-gradient(circle at 8.5px 23px, #5b4a3a 4px, #0000 4.6px) 0 0 / 26px 29px round no-repeat; }
+    .washi { display: inline-block; padding: 3px 18px; color: #3b2a1a; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .5) 0 6px, #0000 6px 12px), rgb(var(--brand-200)); clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 25%, 100% 50%, calc(100% - 4px) 75%, 100% 100%, 0 100%, 4px 75%, 0 50%, 4px 25%); }
+    .pp { position: relative; border-radius: 3px 3px 14px 3px; padding: 14px 13px 10px; color: #2e2620; box-shadow: 0 1px 2px rgba(80, 48, 16, .22), 0 7px 12px -8px rgba(80, 48, 16, .55); }
+    .pp::before { content: ''; position: absolute; z-index: 1; top: -7px; right: 22px; width: 54px; height: 16px; transform: rotate(3deg); background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .42) 0 5px, #0000 5px 10px), var(--tape, #f7b2c4); opacity: .88; } .pp-tilt::before { right: 58px; transform: rotate(-4deg); }
+    .pp-0 { --tape: #a9d3c8; background: #fffdf3; } .pp-0 .pp-text { background: repeating-linear-gradient(#0000 0 27px, #e6d8bb 27px 28px); }
+    .pp-1 { --tape: #f29db4; background: linear-gradient(#f9d6dd 1px, #0000 1px) 0 0 / 14px 14px, linear-gradient(90deg, #f9d6dd 1px, #0000 1px) 0 0 / 14px 14px, #fff3f5; }
+    .pp-2 { --tape: #8fc3e8; background: radial-gradient(#bfdcf0 1.6px, #0000 2px) 0 0 / 14px 14px, #f1f8fd; }
+    .pp-3 { --tape: #f3cf6b; background: radial-gradient(ellipse 4px 2px at 6px 6px, #cfe5b8 98%, #0000) 0 0 / 26px 22px, radial-gradient(ellipse 2px 4px at 19px 16px, #cfe5b8 98%, #0000) 0 0 / 26px 22px, #f5faec; }
+    .pp-4 { --tape: #f0a45c; background: repeating-linear-gradient(90deg, #fdeebb 0 10px, #fff7da 10px 20px); }
+    .pp-5 { --tape: #f7d774; color: #fdf6e3; background: radial-gradient(rgba(255, 243, 184, .6) 1.1px, #0000 1.6px) 4px 6px / 53px 47px, radial-gradient(rgba(159, 176, 232, .5) 1px, #0000 1.4px) 27px 23px / 41px 59px, linear-gradient(#2b3563, #46407a); }
+    .pp-6 { --tape: #e8706a; background: radial-gradient(#c9ab7c 1px, #0000 1.4px) 0 0 / 9px 13px, radial-gradient(#f3e3c3 1px, #0000 1.4px) 5px 4px / 17px 11px, #ead6b2; }
+    .pp-text { font-size: 15px; line-height: 28px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pp textarea::placeholder { color: inherit; opacity: .62; } .pp-write:focus-within { box-shadow: 0 0 0 3px rgb(var(--brand-400)), 0 7px 12px -8px rgba(80, 48, 16, .55); }
+    .jr-bubble { position: relative; border: 2px solid #1e293b; border-radius: 16px; background: #fff; } .jr-bubble::before { content: ''; position: absolute; left: -9px; bottom: 16px; width: 14px; height: 14px; background: #fff; border: solid #1e293b; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+    .jr-hop { animation: jr-hop .28s ease-out; } @keyframes jr-hop { 40% { transform: translateY(-6px); } }
+    .jr-stick { animation: jr-stick .5s cubic-bezier(.3, 1.5, .5, 1) 1.15s both; } @keyframes jr-stick { from { opacity: 0; transform: translateY(-26px) rotate(-1.5deg) scale(1.03); } }
+    .jr-post { position: absolute; z-index: 3; left: 0; bottom: 0; pointer-events: none; animation: jr-post 1.35s linear both; } @keyframes jr-post { 0% { left: -60px; } 100% { left: 100%; } } .jr-post > * { animation: jr-trot .22s ease-in-out infinite alternate; } @keyframes jr-trot { to { transform: translateY(-7px); } }
+    .jr-up { position: absolute; z-index: 4; left: 50%; bottom: 60%; font-size: 20px; pointer-events: none; animation: jr-up 1s ease-out both; } @keyframes jr-up { from { opacity: 1; transform: translate(-50%, 0) scale(.5); } to { opacity: 0; transform: translate(calc(-50% + var(--x)), -64px) scale(1.25) rotate(var(--r)); } }
+    @media (prefers-reduced-motion: reduce) { .jr-hop, .jr-stick { animation: none; } .jr-post, .jr-up { display: none; } }
     /* 書架。--a 是書背上的花紋顏色 */
     .shelf-wall { background: linear-gradient(#fdf5e6, #f3e4c8); }
     .shelf-plank { background: linear-gradient(#cf9a63 0 2px, #b07a47 2px 80%, #8e5f35 80%); box-shadow: 0 5px 7px -3px rgba(80, 48, 16, .35); }
@@ -510,20 +537,20 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-7'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-8'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 5, 3: 4, 4: 3, 5: 2, 6: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 5, 3: 5, 4: 4, 5: 3, 6: 2, 7: 1 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
     const WHATS_NEW_NEW_COUNT = 9;
     const WHATS_NEW_ITEMS = [
+      { emoji: '💌', title: '我們的日誌，變成交換日記', text: '在 Bingo 頁最下面。貼個心情、選張信紙、寫一句，小羊就幫你貼上去。不知道寫甚麼，可以答小羊每天的一條問題。看到室友寫的，可以送朵花、斟杯茶，或者回一句。' },
       { emoji: '🔖', title: '看到哪裡，夾個書籤', text: '點開書架上的一本書，填今天看到第幾頁，再按「夾書籤」。書背的紅書籤會越來越長，封面慢慢上色，下面還有這本書的足跡和大約幾時讀完。電子書可以用 % 記。' },
       { emoji: '🎬', title: '小戲院，還會推薦電影', text: '點開 Bingo 裡看電影的目標，會見到一間小戲院：寫下片名就貼出海報，看完有一張票根。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套，喜歡就放進片單。片庫每星期自動加新片。' },
       { emoji: '📚', title: '自己的小書架', text: '書單變成真的書架，每本都有自己的書背和封面。點開 Bingo 裡讀書的目標，一行一本貼進去。1 月 1 日開始，讀完按一下，就有小苗伙伴坐上去，也算做了一次。三個人的書和電影都放在 Bingo 頁的「204 小窩時光」，左邊是書，右邊是電影。' },
       { emoji: '🗓️', title: '平均多久做一次，想在哪個季節做', text: '寫「一年學 8 道菜」，馬上看到平均大約一個半月一道。也可以選春、夏、秋、冬或者月份，Bingo 格子的底色會淡淡變成那個季節。之前寫好的目標，點開按「改這個目標」就可以加。' },
-      { emoji: '📖', title: '日誌', text: '在 Bingo 頁最下面，每個目標裡面也有。寫下的會自動記日期和時間，三個人都看得到，也可以在室友的目標留言。' },
-      { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
+            { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
       { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
       { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：點室友還沒做的圖案，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
       { emoji: '🔍', title: '圖案多了，還可以搜尋', text: 'Bingo、日曆和頭像都可以用。打「跑步」、「開心」或 cake，就會找到相關的圖案；也會看你打的名字，先猜你想要哪個。' },
@@ -549,7 +576,7 @@
       { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '一起走回家', text: '1 月 1 日開始，每做一件事，你的小人就走近 204 一點。這星期做到七成左右就到家，窗口會亮起你的燈。' },
       { tab: 'bingo', target: 'bingo-walk', emoji: '🐐', title: '小羊負責送信', text: '看到室友有事還沒做，點一下那個圖案，小羊就會跑過去提醒。對方打開小帳本就看到，做好了按一下就打卡。也可以請小羊去讚人。' },
       { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' },
-      { added: 3, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '想記下甚麼就寫在這裡，會自動記日期和時間。三個人都看得到，也可以點開室友的目標留言。' },
+      { added: 8, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '選個心情，寫一句，小羊會幫你貼上去。不知道寫甚麼，就答牠今天的問題。室友寫的，可以送朵花或者回一句。' },
       { added: 4, tab: 'bingo', target: 'bingo-garden', emoji: '🗓️', title: '選一個季節', text: '點開自己的目標，按「改這個目標」，選大概哪個季節或月份想做，格子的底色就會淡淡變成那個季節。' },
       { added: 5, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '放書上架', text: '點開讀書的目標，一行一本貼進去，就會排上書架。大家的書和電影都在上面的「204 小窩時光」，點一個可以看看。' },
       { added: 6, tab: 'bingo', target: 'bingo-garden', emoji: '🎬', title: '今晚看甚麼？', text: '點開看電影的目標，寫下想看的片，或按「幫我們選」看看推薦。看完按一下，就撕下一張票根。' },
@@ -1433,7 +1460,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     //            level: { from, to, unit } }]　有 level 就是「由 92 升到 130」這種，every 照存 'year'，舊版本看到也不會出錯
     //   marks  { 目標id: [{ id: 'MMDD', by, v: 升級目標那天的數字 }] }　同一個目標一天只記一次；id 刻意寫短，全年下來才不會太大
     //   lists  { 目標id: [{ id, text, by, done: 'YYYY-MM-DD'|null, doneAt, doneBy }] }　書單、片單，畫面上是書架；讀完一本就當做了一次，不另外寫 marks
-    //   logs   [{ id, goal: 目標id, itemId, item: 清單那項的名字, by, at, text, edited }]　日誌，goal 可以沒有
+    //   logs   [{ id, goal: 目標id, itemId, item: 清單那項的名字, by, at, text, edited, mood: 心情貼紙, paper: 第幾款信紙, ask: 答的是哪條問題, to: 回哪一則 }]　日誌，goal 可以沒有
+    //   送花、抱抱這些回應記在那一則（或那一項）自己身上：re_人名: '🌼'，三個人各寫各的格，不會互相蓋掉
     //   nudges [{ id, kind: 'remind'|'cheer', from, to, goalId, date }]
     const BINGO_YEAR = 2027;
     const BINGO_KEY = 'bingo2027';
@@ -1489,12 +1517,20 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       });
       return out;
     }
-    // 日誌：留言加上劃掉的項目，新的在前。劃掉之後自己寫了感想的，合成一則
+    // 日誌：留言加上劃掉的項目，新的在前。劃掉之後自己寫了感想的，合成一則；回覆放在原來那一則下面
+    const logHugs = (o) => Object.keys(o).filter(k => k.slice(0, 3) === 're_' && o[k]).map(k => ({ by: k.slice(3), e: o[k] }));
     function bingoFeed(data, goalMap) {
-      const logs = (data.logs || []).filter(l => !l.bare), out = [...logs];
-      Object.entries(data.lists || {}).forEach(([gid, items]) => goalMap[gid] && items.forEach(it => {
-        if (it.done && it.doneAt && !logs.some(l => l.itemId === it.id && l.by === it.doneBy && l.page == null)) out.push({ id: 'done' + it.id, goal: gid, item: it.text, by: it.doneBy, at: it.doneAt });
+      const logs = (data.logs || []).filter(l => !l.bare), out = [], home = {}, items = {};
+      const put = (l, src) => { const n = { ...l, src, hugs: logHugs(l), replies: [] }; out.push(n); home[l.id] = n; return n; };
+      Object.entries(data.lists || {}).forEach(([gid, list]) => list.forEach(it => {
+        items[it.id] = it;
+        if (goalMap[gid] && it.done && it.doneAt && !logs.some(l => l.itemId === it.id && l.by === it.doneBy && l.page == null)) put({ id: 'done' + it.id, goal: gid, item: it.text, by: it.doneBy, at: it.doneAt }, [['lists', gid], it.id]).hugs = logHugs(it);
       }));
+      logs.filter(l => !l.to).forEach(l => {
+        const n = put(l, [['logs'], l.id]), it = l.itemId && l.page == null && items[l.itemId];
+        if (it && !home['done' + l.itemId]) { home['done' + l.itemId] = n; logHugs(it).forEach(h => { if (!n.hugs.some(x => x.by === h.by)) n.hugs.push(h); }); }
+      });
+      logs.filter(l => l.to).sort((a, b) => a.at < b.at ? -1 : 1).forEach(l => { if (home[l.to] && !home[l.to].to) home[l.to].replies.push(l); else put(l, [['logs'], l.id]); });
       return out.sort((a, b) => a.at < b.at ? 1 : -1);
     }
 
@@ -1903,6 +1939,60 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     }
     const S2 = (season) => SEASON_SKY[season].hedge === '#e9f1f8' ? '#2f8a4b' : SEASON_SKY[season].hedge;
 
+    // ===== 花園的景：跟上面走路的地方同一種畫法，也跟著季節換 =====
+    const GARDEN_PATH = { newyear: '#ff5a4d', spring: '#f0649a', summer: '#ff9a1f', autumn: '#e35d1c', christmas: '#e0363f' }; // 花徑的顏色
+    const GARDEN_PROP = {
+      newyear: [['..yyy..', '.rrrrr.', 'rryryrr', 'rrryrrr', 'rryryrr', '.rrrrr.', '..yyy..', '...r...', '...r...']],
+      spring: [['.fff...', 'fffff..', 'ffyff.f', 'fffffGf', '.fff.G.', '..G.G..', '..GG...', '..G....'], ['rr.rr', 'rrrrr', 'rrrrr', '.rrr.', '..G..', 'g.G.g', '.gGg.']],
+      summer: [['..y.y..', '.yyyyy.', 'yyoooyy', '.yoooy.', 'yyoooyy', '.yyyyy.', '..yGy..', '...G...', '.g.G.g.', '..gGg..', '...G...']],
+      autumn: [['....G...', '...G....', '.ppPpPp.', 'pPppPppP', 'pPppPppP', 'pPppPppP', '.PpPPpP.'], ['.oOOo.', 'oOOOOo', 'wwwwww', '..ww..', '..ww..']],
+      christmas: [['...kkk...', '...kkk...', '..kkkkk..', '...www...', '..wkwkw..', '..wwPww..', '...rrr...', '..wwwrw..', '.wwwkwww.', '.wwwwwww.', '.wwwkwww.', '..wwwww..']]
+    };
+    const PIX_CAN = ['.dd...', 'd..d.d', '.dddd.', '.dddd.', '.dddd.'];
+    const gardenProps = {}, gardenProp = (season, i) => { const k = season + i; PIX.pumpkinA = '#f2812e'; PIX.pumpkinB = '#c9561a'; PIX['f_' + season] = SEASON_FLOWER[season]; return gardenProps[k] || (gardenProps[k] = pixSprite(GARDEN_PROP[season][i], { p: 'pumpkinA', P: 'pumpkinB', f: 'f_' + season })); };
+    function drawGarden(W, season, who) {
+      const H = 44, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), S = SEASON_SKY[season], all = pixSprites();
+      const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+      px(0, 0, W, 10, S.sky[0]); px(0, 10, W, 9, S.sky[1]); px(0, 19, W, 8, S.sky[2]); for (let x = 0; x < W; x += 2) { px(x, 9, 1, 1, S.sky[1]); px(x + 1, 18, 1, 1, S.sky[2]); px(x + 1, 10, 1, 1, S.sky[0]); px(x, 19, 1, 1, S.sky[1]); }
+      if (season === 'summer') { px(W - 21, 3, 9, 7, '#ffe27a'); px(W - 20, 2, 7, 9, '#ffe27a'); px(W - 19, 4, 5, 5, '#fff3b8'); }
+      if (season === 'spring' || season === 'summer') [[.1, 5], [.62, 3]].forEach(([a, y]) => { px(W * a, y, 12, 3, '#ffffff'); px(W * a + 3, y - 2, 6, 2, '#ffffff'); });
+      if (season === 'christmas') for (let i = 0; i < W * .5; i++) px(pixRand(i) * W, pixRand(i + 70) * 24, 1, 1, '#ffffff');
+      if (season === 'autumn') for (let i = 0; i < W * .14; i++) px(pixRand(i + 7) * W, 3 + pixRand(i + 90) * 20, 2, 1, S.tree[i % 2]);
+      if (season === 'spring') for (let i = 0; i < W * .14; i++) px(pixRand(i + 7) * W, 8 + pixRand(i + 90) * 18, 1, 1, '#f79ac0');
+      px(0, 23, W, 6, S.hedge); for (let x = 0; x < W; x += 5) px(x + 1, 22, 3, 1, S.hedge);
+      for (let x = 5; x < W; x += 26) {
+        if (season === 'christmas') { px(x + 3, 21, 1, 4, '#5a3a22'); [[3, 1], [2, 3], [1, 5], [0, 7]].forEach(([o, w], k) => { px(x + o, 10 + k * 3, w, 3, S.tree[0]); px(x + o, 10 + k * 3, Math.max(1, w - 2), 1, S.tree[1]); }); px(x + 3, 9, 1, 1, '#ffd97a'); }
+        else if (season === 'newyear') { px(x - 13, 1, 13, 1, '#5a2030'); px(x, 2, 7, 1, '#5a2030'); px(x + 7, 1, 7, 1, '#5a2030'); px(x + 3, 3, 1, 3, '#e8b445'); px(x + 1, 6, 5, 1, '#e8b445'); px(x, 7, 7, 5, S.tree[0]); px(x + 1, 12, 5, 1, S.tree[0]); px(x + 3, 7, 1, 5, S.tree[1]); px(x + 2, 13, 3, 1, '#e8b445'); px(x + 3, 14, 1, 3, S.tree[1]); }
+        else { px(x + 3, 18, 2, 6, '#6b4630'); px(x, 11, 8, 7, S.tree[0]); px(x + 1, 9, 6, 11, S.tree[0]); px(x + 1, 11, 2, 2, S.tree[1]); px(x + 4, 10, 2, 1, S.tree[1]); px(x + 5, 14, 2, 2, S.tree[1]); }
+      }
+      px(0, 29, W, H - 29, S.grass);
+      const snow = season === 'christmas', wood = snow ? '#b98a5c' : '#fff6e4', dark = snow ? '#8a5f3a' : '#d8c7a6';
+      px(0, 28, W, 1, dark); px(0, 27, W, 1, wood); px(0, 33, W, 1, dark); px(0, 32, W, 1, wood); for (let x = 1; x < W; x += 6) { px(x, 25, 3, 11, wood); px(x + 2, 25, 1, 11, dark); px(x + 1, 24, 1, 1, wood); if (snow) px(x, 24, 3, 2, '#ffffff'); }
+      for (let i = 0; i < W * .8; i++) px(pixRand(i) * W, 37 + pixRand(i + 500) * 7, 1, 1, S.hedge);
+      const put = (spr, x, y = H - 1) => g.drawImage(spr, Math.round(x), y - spr.height + 1), n = GARDEN_PROP[season].length;
+      for (let i = 0, x = 3; x < W * .5 - 24; i++, x += 13) put(i % 2 ? gardenProp(season, (i >> 1) % n) : plantSprite(2, season), x, H - (i % 2));
+      const man = all[who] && all[who].idle, mx = Math.round(W * .5) - 9; if (man) { put(man, mx); const can = pixSprite(PIX_CAN); put(can, mx + 14, H - 5); [[21, 34], [23, 36], [22, 38], [24, 39]].forEach(([x, y]) => px(mx + x, y, 1, 1, '#5fb4ea')); }
+      put(plantSprite(5, season), mx + 21, H); put(all.goat[0], W - 21); if (W > 150) for (let i = 0, x = W * .5 + 36; x < W - 40; i++, x += 14) put(i % 2 ? plantSprite(2, season) : gardenProp(season, (i >> 1) % n), x, H - (i % 2));
+      return c;
+    }
+    function GardenTop({ season, who, label }) {
+      const wrap = React.useRef(null), cv = React.useRef(null), [w, setW] = useState(0);
+      React.useLayoutEffect(() => { const el = wrap.current, f = () => setW(Math.round(el.clientWidth / 3)); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []);
+      useEffect(() => { if (!w) return; const pic = drawGarden(w, season, who); cv.current.width = pic.width; cv.current.height = pic.height; cv.current.getContext('2d').drawImage(pic, 0, 0); }, [w, season, who]);
+      return <div ref={wrap}><canvas ref={cv} data-garden={season} role="img" aria-label={label} className="block w-full h-[132px]" style={{ imageRendering: 'pixelated' }}></canvas></div>;
+    }
+    // 草地：一小塊圖重複鋪
+    const grassTiles = {};
+    function grassTile(season) {
+      if (grassTiles[season]) return grassTiles[season];
+      const c = document.createElement('canvas'), S = SEASON_SKY[season]; c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = S.grass; g.fillRect(0, 0, 32, 32);
+      for (let i = 0; i < 26; i++) { const x = Math.floor(pixRand(i + 11) * 32), y = Math.floor(pixRand(i + 211) * 30); g.fillStyle = i % 9 === 0 ? (season === 'christmas' ? '#ffffff' : SEASON_FLOWER[season]) : S.hedge; g.fillRect(x, y, 1, i % 3 ? 1 : 2); }
+      return (grassTiles[season] = `url(${c.toDataURL()}) 0 0 / 96px 96px`);
+    }
+    // 正中間的 204：門前石地上的小屋
+    const PIX_HOUSE = ['........nn....', '....nnnnnn....', '...nnnnnnnn...', '..nnnnnnnnnn..', '.nnnnnnnnnnnn.', 'nnnnnnnnnnnnnn', '.ccccccccccc..', '.cyyccccccyyc.', '.cyyccGGccyyc.', '.ccccGGGGcccc.', '.ggccGGyGccgg.', '.ggccGGGGccgg.'].map(r => r.padEnd(14, '.'));
+    let houseCache = null; const houseSprite = () => { PIX.houseWall = '#f4e6cc'; PIX.houseRoof = '#7a3b36'; return houseCache || (houseCache = pixSprite(PIX_HOUSE, { c: 'houseWall', n: 'houseRoof' })); };
+
     // people: [{ id, name, way 0–1, rest, word }]；plants: [{ key, stage, date }]；visit: 小羊去提醒誰
     function PixelWalk({ people, plants, mode, season, dayPos, burst, visit }) {
       const wrapRef = React.useRef(null), canvasRef = React.useRef(null), tagRefs = React.useRef({}), bubbleRef = React.useRef(null);
@@ -1989,7 +2079,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       );
     }
 
-    const BINGO_CELL = ['bg-white border-slate-200', 'bg-[#eef8e6] border-[#a9cf8f]', 'bg-[#fdeef4] border-[#eda9c4]', 'bg-[#fff5d9] border-[#e9bf55]'];
+    const BINGO_CELL = ['bg-[#fffdf7]', 'bg-[#eef8e6]', 'bg-[#fdeef4]', 'bg-[#fff5d9]'];
     const goalWide = (g) => Array.from(g.title).reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : .55), 0) > 12; // 長名字的按鈕佔一整行
     const goalShort = (g) => { const c = Array.from(g.title); return c.length > 14 ? c.slice(0, 14).join('') + '…' : g.title; };
     const bingoId = (n = 0) => `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}${String(n).padStart(2, '0')}`;
@@ -2081,9 +2171,14 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             </section>
             <section>
               <Bookcase><BookShelf books={['小王子', '西遊記', '傲慢與偏見', '老人與海', '紅樓夢', 'Emma', '三國演義'].map((text, i) => ({ g: { title: '讀書' }, skin: [2, 6, 0, 8, 9, 10, 1][i], it: { id: 'demo' + i * 7, text, done: i < 3 ? `${BINGO_YEAR}-0${2 + i * 3}-10` : null } }))} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
-              <h4 className={h + ' mt-2'}>📚 書架和日誌</h4>
+              <h4 className={h + ' mt-2'}>📚 書架</h4>
               <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 小窩時光」，左邊是書，右邊是電影，不看的時候可以收起。</p>
-              <p className={p}>每個目標都可以寫日誌，會自動記下時間。三個人都看得到，也可以在室友的目標留言。</p>
+            </section>
+            <section>
+              <div className="rounded-2xl bg-[#fffaf0] border-2 border-[#ecdfc6] py-3 flex justify-around">{['happy', 'love', 'tired', 'rain'].map(x => <PixelPic key={x} sprite={moodSprite(x)} scale={3} />)}</div>
+              <h4 className={h + ' mt-2'}>📖 我們的日誌</h4>
+              <p className={p}>選個心情，寫一句，按「貼上去」，小羊就會幫你貼好，時間自動記下。只貼心情也可以。不知道寫甚麼，就答小羊每天的一條問題，三個人看到的是同一條。</p>
+              <p className={p}>看到室友寫的，可以送朵花、斟杯茶，或者回一句。每個目標裡面也可以寫。</p>
             </section>
             <section>
               <div className="cinema pt-4"><div className="flex justify-center gap-3 pb-3">{['千與千尋', '柏靈頓', '星際啟示錄'].map(x => <FilmPoster key={x} text={x} w={78} />)}</div><CinemaSeats who={people.slice(0, 2).map(x => x.id)} /></div>
@@ -2091,7 +2186,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <p className={p}>電影的目標有自己的小戲院。寫下片名就會貼出海報，看完撕一張票根，也當那天做了一次。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套，片庫每星期自動加新片。</p>
             </section>
             <section>
-              <div className="rounded-2xl bg-slate-50 p-3 grid grid-cols-5 gap-1.5">{[0, 1, 2, 3, 4].map(i => <span key={i} className={`h-14 rounded-xl border-2 flex items-end justify-center pb-1 ${i === 2 ? 'bg-brand-600 text-xl' : BINGO_CELL[[1, 2, 0, 1, 3][i]]} bingo-line`}>{i === 2 ? <span className="self-center">🏡</span> : <PixelPlant stage={[1, 2, 0, 1, 3][i]} season={season} scale={2} />}</span>)}</div>
+              <div className="garden garden-field !p-3 grid grid-cols-5 gap-2" style={{ background: grassTile(season), '--path': GARDEN_PATH[season] }}>{[0, 1, 2, 3, 4].map(i => <span key={i} className="h-16 bingo-line"><span className={`plot justify-end ${i === 2 ? 'plot-home !justify-center' : BINGO_CELL[[1, 2, 0, 1, 3][i]]}`}>{i === 2 ? <PixelPic sprite={houseSprite()} scale={2} /> : <React.Fragment><span className="plot-soil h-3"></span><span className="relative mb-1"><PixelPlant stage={[1, 2, 1, 1, 3][i]} season={season} scale={2} /></span></React.Fragment>}</span></span>)}</div>
               <h4 className={h + ' mt-2'}>🌸 連成花徑</h4>
               <p className={p}>橫、直或斜，五格都發芽就連成一條花徑。正中間的 204 是送的。</p>
               <p className={p}>1 月 1 日之後，按跑道上方的「今年」，會看到我們一起走過的小路：有人的目標長大，路邊就多一棵花草，走到年底就是一整條花路。</p>
@@ -2591,57 +2686,158 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       );
     }
 
+    // ===== 日誌 =====
+    // 心情貼紙：小苗伙伴的十個表情。[id, 名字, 選了之後的提示, 小人的動作]
+    const MOODS = [['happy', '開心', '有甚麼好事？', 'cheer'], ['calm', '平靜', '今天是怎樣的一天？', 'idle'], ['love', '感動', '是誰讓你感動了？', 'cheer'], ['proud', '得意', '說來聽聽，做到了甚麼？', 'cheer'], ['hungry', '肚餓', '現在最想吃甚麼？', 'idle'], ['tired', '好累', '今天忙了些甚麼？', 'sit'], ['sleepy', '想睡', '睡前留一句也好', 'sit'], ['sad', '難過', '想說多少就說多少', 'sit'], ['cross', '好煩', '在這裡罵出來也可以', 'idle'], ['rain', '下雨了', '外面下雨，還是心裡下雨？', 'idle']];
+    const moodOf = (id) => MOODS.find(m => m[0] === id);
+    const PIX_MOOD = { // 頭上的裝飾、身體上的表情、身體顏色
+      happy: [['.....f.f.....', '....ffyff....', '.....fgf.....'], ['...k.....k...', '..k.k...k.k..', '.p..k...k..p.', '.....kkk.....'], '#ffe08a'],
+      calm: [['....gg.gg....', '.....gGg.....', '......G......'], ['.............', '..kkk...kkk..', '.p.........p.', '.....kkk.....'], '#cfe8b0'],
+      love: [['....rr.rr....', '....rrrrr....', '.....rrr.....'], ['...k.....k...', '...k.....k...', '.pp.k...k.pp.', '.....kkk.....'], '#ffc9d6'],
+      proud: [['...y..y..y...', '...yyyyyyy...', '...YYYYYYY...'], ['...k.....k...', '..k.k...k.k..', '.p..kkkkk..p.', '.....rrr.....'], '#ffd27a'],
+      hungry: [['....w.w.w....', '...bbbbbbb...', '....bbbbb....'], ['...k.....k...', '...k.....k...', '....kkkkk....', '....krrrkc...'], '#ffcfa0'],
+      tired: [['.............', '...gg........', '....gGGG.....'], ['..........c..', '..kkk...kkk..', '..........c..', '....kk.kk....'], '#ddd0ee'],
+      sleepy: [['.......wwww..', '.........w...', '........wwww.'], ['.............', '..k.k...k.k..', '...k.....k...', '......kk.....'], '#c3daf3'],
+      sad: [['.............', '........gg...', '.....GGGg....'], ['...k.....k...', '...k.....k...', '...c.kkk.....', '...ck...k....'], '#bcd2e6'],
+      cross: [['...w.....w...', '..w.w...w.w..', '...w..G..w...'], ['..kk.....kk..', '....k...k....', '...k.....k...', '....kkkkk....'], '#f7a894'],
+      rain: [['....rrrrr....', '..rrwwrwwrr..', '.rrrrrrrrrrr.', '......k......'], ['.............', '...k.....k...', '...k.....k...', '.....kkk.....'], '#bfe0e2']
+    };
+    const moodCache = {};
+    function moodSprite(id) {
+      if (moodCache[id]) return moodCache[id];
+      const [top, face, tone] = PIX_MOOD[id], body = ['....BBBBB....', '..BBBBBBBBB..', '.BBBBBBBBBBB.', '.BBBBBBBBBBB.', '.BBBBBBBBBBB.', '.BBBBBBBBBBB.', '..BBBBBBBBB..', '...kk...kk...'];
+      PIX['mood_' + id] = tone; PIX.moodDrop = '#4fa3e0'; PIX['f_mood'] = '#f7859f';
+      const rows = [...top, ...body.map((r, y) => y > 0 && y < 5 ? [...r].map((c, x) => face[y - 1][x] !== '.' ? face[y - 1][x] : c).join('') : r)];
+      while (rows.length < 12) rows.unshift('.'.repeat(13));
+      return (moodCache[id] = pixSprite(rows, { B: 'mood_' + id, c: 'moodDrop', f: 'f_mood' }));
+    }
+    const PAPERS = ['橫線紙', '粉紅格仔紙', '雨點紙', '青草紙', '蜜糖紙', '星空紙', '牛皮紙'], MY_PAPER = { Janice: 1, Carrie: 4, Kingsley: 2 };
+    const paperOf = (l) => PAPERS[l.paper] ? l.paper : MY_PAPER[l.by] || 0;
+    const HUGS = [['🌼', '送花'], ['🤗', '抱抱'], ['😂', '笑出聲'], ['🍵', '斟杯茶'], ['💪', '加油'], ['👀', '想知多點']];
+    // 小羊每天問一條，三個人看到同一條；不想答可以換
+    const JOURNAL_ASKS = ['今天吃過最好吃的是甚麼？', '今天有甚麼讓你笑了？', '有沒有想多謝的人？', '現在窗外是甚麼樣子？', '最近不停重播的是哪首歌？', '如果明天放假，想做甚麼？', '今天學到了甚麼新東西？', '雪櫃裡現在最想吃掉甚麼？', '回家路上看到了甚麼？', '最近買過最值得的東西是？', '最想念家鄉的哪一種味道？', '用三個字形容今天', '下次一起煮甚麼好？', '最近做過甚麼夢？', '今天有甚麼小小的好運？', '想帶室友去哪裡走走？', '這星期最期待甚麼？', '小時候最愛吃甚麼？', '204 最舒服的角落在哪裡？', '有甚麼事想慢慢來？', '最近看到最美的東西是？', '今晚想吃甚麼？', '有一小時甚麼都不用做，你會？', '最想學會哪一道菜？', '有甚麼想跟室友說，又未說？', '最近有甚麼放下了？', '今天想留住哪一刻？', '今天的心情是甚麼顏色？', '如果小羊會說話，牠會說甚麼？', '最近迷上了甚麼？', '倫敦哪個地方你最喜歡？', '今天有甚麼做得不錯？', '想給明天的自己留句甚麼？', '最近有甚麼比想像中容易？', '室友最近有甚麼可愛的事？', '這個季節最喜歡甚麼？', '想三個人一起看哪套電影？', '最近一次大笑是為了甚麼？', '有甚麼小事，做了會開心一整天？', '最近想起了誰？'];
+    const askOfDay = (iso) => JOURNAL_ASKS[isoDayOfYear(iso) * 7 % JOURNAL_ASKS.length];
+    // 寫字時小羊會看著，看到某些字就搭話
+    const GOAT_SAYS = [[/生日|蛋糕/, '有蛋糕嗎？留一小塊給我 🎂'], [/難過|傷心|哭|[唔不]開心|寂寞|想家/, '我坐在你旁邊 🤍'], [/累|攰|加班|辛苦|返工|上班/, '辛苦了，先坐下歇一歇 🍵'], [/多謝|謝謝|感謝/, '這句我一定送到 💌'], [/下雨|落雨|淋/, '記得帶傘，我的毛不怕濕 ☔'], [/冷|雪|凍/, '借你一點羊毛 🧣'], [/睡|失眠|瞓/, '睡不着可以數我 🐑'], [/考試|面試|deadline|交功課/i, '深呼吸，慢慢來 🍀'], [/跑|運動|健身|gym|行山/i, '等等我，我也去 👟'], [/羊/, '咩？在說我嗎 🐐'], [/煮|食|吃|飯|湯|火鍋|好味/, '我聞到香味了 🍜'], [/哈哈|笑|lol/i, '咩哈哈哈 😆'], [/電影|戲|書|歌/, '好看好聽嗎？說多一點 🎬'], [/愛|鍾意|喜歡/, '我也喜歡 💛']];
+    const goatSay = (t) => { const hit = GOAT_SAYS.find(([re]) => re.test(t)); return hit ? hit[1] : textUnits(t) > 60 ? '慢慢寫，我有時間 🌿' : '嗯嗯，我在聽'; };
+    const PersonPic = ({ id, pose, emoji, scale = 2 }) => pixSprites()[id] && id !== 'goat' ? <PixelPic id={id} pose={pose || 'idle'} scale={scale} /> : <span className="text-2xl leading-none pb-1">{emoji}</span>;
+
     // 寫字的地方。沒寫完就關掉，草稿會留著
     const bingoDrafts = {};
-    function BingoWrite({ id, hint, onSend, onSkip, children }) {
+    function useDraft(id) {
       const [text, setText] = useState(bingoDrafts[id] || ''), ref = React.useRef(null);
       const put = (t) => { setText(t); if (t) bingoDrafts[id] = t; else delete bingoDrafts[id]; };
       useEffect(() => { const el = ref.current; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
+      return [text, put, ref];
+    }
+    function BingoWrite({ id, hint, onSend, onSkip, children, send = '寫下' }) {
+      const [text, put, ref] = useDraft(id);
       return (
         <div>
           <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={hint} onChange={e => put(e.target.value)} className="w-full min-h-[68px] rounded-2xl border-2 border-slate-200 bg-white px-3 py-2 text-base leading-7 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
           <div className="flex items-center gap-2 mt-1.5">
             <div className="flex-1 min-w-0">{children}</div>
             {onSkip && <button type="button" data-skip onClick={onSkip} className={bingoBtn + ' px-4 text-slate-500'}>不寫</button>}
-            <button type="button" data-send disabled={!text.trim()} onClick={() => { onSend(text.trim()); put(''); }} className={bingoBtnMain + ' px-6'}>寫下</button>
+            <button type="button" data-send disabled={!text.trim()} onClick={() => { onSend(text.trim()); put(''); }} className={bingoBtnMain + ' px-6'}>{send}</button>
+          </div>
+        </div>
+      );
+    }
+    // 寫日誌：信紙、心情貼紙，小羊在旁邊搭話。small：目標裡的那個，貼紙先收起
+    const journalDeco = {};
+    function JournalWrite({ id, me, hint, small, ask, onAsk, onSend, children }) {
+      const [text, put, ref] = useDraft(id), [deco, setDecoOnly] = useState(journalDeco[id] || {}), setDeco = (d) => { journalDeco[id] = d; setDecoOnly(d); }, [open, setOpen] = useState(!small || !!deco.mood), [post, setPost] = useState(0);
+      const mood = moodOf(deco.mood), paper = paperOf({ by: me, paper: deco.paper }), ready = text.trim() || (mood && !ask);
+      useEffect(() => { if (!post) return; const t = setTimeout(() => setPost(0), 1400); return () => clearTimeout(t); }, [post]);
+      useEffect(() => { if (ask && ref.current) ref.current.focus({ preventScroll: true }); }, [ask]);
+      const send = () => { onSend(text.trim() || mood[1], { ...(mood ? { mood: mood[0] } : {}), ...(deco.paper !== undefined ? { paper: deco.paper } : {}), ...(ask ? { ask } : {}) }); put(''); setDeco(deco.paper !== undefined ? { paper: deco.paper } : {}); if (onAsk) onAsk(''); if (small) setOpen(false); setPost(Date.now()); };
+      return (
+        <div className="relative overflow-hidden -mx-1 px-1 pt-2">
+          <div className={`pp pp-write pp-${paper}`}>
+            {ask && <div className="flex items-start gap-1 -mt-1 mb-1"><p data-ask-now className="flex-1 min-w-0 text-[14px] leading-6 font-bold">{ask}</p><button type="button" aria-label="不答這題" onClick={() => onAsk('')} className="w-11 h-11 -mt-2.5 -mr-2.5 shrink-0 opacity-70"><i className="fa-solid fa-xmark"></i></button></div>}
+            {mood && <button type="button" data-mood-now aria-label={`拿走心情：${mood[1]}`} onClick={() => setDeco({ ...deco, mood: undefined })} className="float-right -mr-1 ml-1 -rotate-6"><PixelPic key={mood[0]} sprite={moodSprite(mood[0])} scale={3.5} /></button>}
+            <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={ask ? '寫在這裡' : mood ? mood[2] : hint} onChange={e => put(e.target.value)} className={`pp-text block !text-base ${mood ? 'w-[calc(100%-64px)]' : 'w-full'} min-h-[60px] bg-transparent resize-none overflow-hidden focus:outline-none`}></textarea>
+            <div className="flex items-center gap-1.5 min-h-[44px] clear-both">
+              <span key={text ? text.length % 2 : 'x'} className={`shrink-0 ${text ? 'jr-hop' : ''}`}><PixelPic id="goat" scale={1.5} /></span>
+              <p data-goat className="flex-1 min-w-0 text-[13px] leading-[18px]">{text.trim() ? goatSay(text) : small ? '寫好我幫你送去' : '寫一句，或者只貼心情也可以'}</p>
+              <button type="button" data-paper={paper} aria-label={`換張信紙，現在是${PAPERS[paper]}`} onClick={() => setDeco({ ...deco, paper: (paper + 1) % PAPERS.length })} className="shrink-0 min-h-[44px] -mr-1.5 px-1.5 text-[13px] font-bold underline underline-offset-4 decoration-dotted">換信紙</button>
+            </div>
+          </div>
+          {open && <div role="group" aria-label="貼個心情" className="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1">{MOODS.map(([m, name]) => <button key={m} type="button" data-mood-pick={m} aria-pressed={deco.mood === m} onClick={() => setDeco({ ...deco, mood: deco.mood === m ? undefined : m })} className={`flex flex-col items-center justify-end rounded-xl pt-1 pb-0.5 min-h-[58px] transition active:scale-90 ${deco.mood === m ? 'bg-brand-100 ring-2 ring-brand-500' : ''}`}><PixelPic sprite={moodSprite(m)} scale={2.5} /><span className="text-[12px] leading-[18px] text-slate-700">{name}</span></button>)}</div>}
+          <div className="flex items-center gap-2 mt-2">
+            <div className="flex-1 min-w-0">{children}{small && <button type="button" data-moods aria-expanded={open} onClick={() => setOpen(!open)} className={bingoBtn + ' px-3 border-2 border-slate-200 text-slate-600'}>{open ? '收起貼紙' : '貼個心情'}</button>}</div>
+            <button type="button" data-send disabled={!ready} onClick={send} className={bingoBtnMain + ' px-6'}>貼上去</button>
+          </div>
+          {post > 0 && <span key={post} className="jr-post" aria-hidden="true"><span className="flex items-end"><PixelPic id="goat" scale={3} /><span className="text-xl -ml-1 mb-2">💌</span></span></span>}
+        </div>
+      );
+    }
+    // 小羊的問題。不想答可以一直換
+    function GoatAsk({ day, answered, onAnswer }) {
+      const [n, setN] = useState(0), all = JOURNAL_ASKS, first = askOfDay(day), q = n ? all[(all.indexOf(first) + n * 11) % all.length] : first, who = answered(q);
+      return (
+        <div className="flex items-end gap-3">
+          <span className="shrink-0" key={n}><span className={n ? 'block jr-hop' : 'block'}><PixelPic id="goat" scale={3} /></span></span>
+          <div className="jr-bubble flex-1 min-w-0 px-3 pt-2 pb-1">
+            <p className="text-[12px] leading-5 text-slate-500">{n ? '那這一條呢？' : '小羊今天想問'}</p>
+            <p data-ask className="text-[15px] leading-6 font-bold text-slate-800">{q}</p>
+            {who.length > 0 && <p className="text-[13px] leading-5 text-slate-600">{who.length > 2 ? '三個人都答了，小羊好開心 🎉' : `${who.join('、')} 答了`}</p>}
+            <div className="flex flex-wrap -ml-2"><button type="button" data-ask-go onClick={() => onAnswer(q)} className="min-h-[44px] px-2 text-[14px] font-bold text-brand-700">答這條</button><button type="button" data-ask-next onClick={() => setN(n + 1)} className="min-h-[44px] px-2 text-[14px] text-slate-600">換一條</button></div>
           </div>
         </div>
       );
     }
 
-    // 日誌：按日子分開，每則有時間。自己寫的可以改
-    function BingoLogs({ feed, goalMap, me, people, first, onOpen, onEdit, onRemove }) {
-      const [show, setShow] = useState(first), [edit, setEdit] = useState(null), [sure, setSure] = useState(false);
+    // 日誌：按日子分開，每則是貼在本子上的一張紙，寫的人站在上面。自己寫的可以改
+    function BingoLogs({ feed, goalMap, me, people, first, fresh, onOpen, onEdit, onRemove, onHug, onReply, onAnswer }) {
+      const [show, setShow] = useState(first), [edit, setEdit] = useState(null), [sure, setSure] = useState(false), [pick, setPick] = useState(null), [reply, setReply] = useState(null), [pop, setPop] = useState(null);
       const who = (id) => people.find(p => p.id === id) || { name: id, emoji: '🙂' };
+      useEffect(() => { if (!pop) return; const t = setTimeout(() => setPop(null), 1100); return () => clearTimeout(t); }, [pop]);
+      const pen = (l, more = '') => edit === null && <button type="button" data-pen aria-label="改這則日誌" onClick={() => { setEdit(l.id); setSure(false); bingoDrafts['edit' + l.id] = l.text; }} className={`w-11 h-11 shrink-0 text-slate-400 ${more}`}><i className="fa-solid fa-pen text-xs"></i></button>;
+      const editor = (l) => <BingoWrite id={'edit' + l.id} hint="改這則日誌" send="改好" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
+        <button type="button" data-tear onClick={() => { if (!sure) { setSure(true); return; } delete bingoDrafts['edit' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ` px-3 ${sure ? 'bg-red-50 text-red-700' : 'text-slate-500'}`}>{sure ? '確定刪除？' : '刪除'}</button>
+      </BingoWrite>;
+      const pill = 'inline-flex items-center h-[30px] px-2.5 rounded-full text-[13px] font-bold border whitespace-nowrap', tap = 'min-h-[44px] flex items-center active:scale-95 transition';
       let last = '';
       return (
-        <div>
+        <div style={{ overflowX: 'clip' }}>
           {feed.slice(0, show).map(l => {
-            const day = formatLocalDate(new Date(l.at)), head = day !== last, g = goalMap[l.goal], mine = l.by === me && !!l.text; last = day;
+            const day = formatLocalDate(new Date(l.at)), head = day !== last, g = goalMap[l.goal], mine = l.by === me && !!l.text, mood = moodOf(l.mood), my = l.hugs.find(h => h.by === me); last = day;
+            const hug = (e) => { const on = !my || my.e !== e; onHug(l, on ? e : null); setPick(null); if (on) setPop({ id: l.id, e }); };
+            const hugs = HUGS.map(([e, name]) => ({ e, name, by: l.hugs.filter(h => h.e === e).map(h => who(h.by).name) })).filter(x => x.by.length), canHug = me && l.by !== me;
             return (
               <React.Fragment key={l.id}>
-                {head && <h3 className="text-[13px] font-bold text-slate-500 mt-4 mb-2">{dayText(day)} 星期{'一二三四五六日'[isoDow(day)]}</h3>}
-                <article data-log={l.id} className="flex gap-2.5 mb-3">
-                  <span className="text-2xl leading-none mt-0.5">{who(l.by).emoji}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="relative">
-                      <p className={`text-[13px] text-slate-500 leading-6 ${mine ? 'pr-9' : ''}`}><b className="text-slate-800">{who(l.by).name}</b> <time dateTime={l.at}>{logTime(l.at)}</time>{l.edited ? '，改過' : ''}
-                        {onOpen && g && <button type="button" onClick={() => onOpen(g)} className="ml-1.5 px-2 rounded-full bg-brand-50 border border-brand-200 text-brand-700 font-bold max-w-full truncate align-bottom">{g.emoji} {goalShort(g)}</button>}</p>
-                      {mine && edit === null && <button type="button" data-pen aria-label="改這則日誌" onClick={() => { setEdit(l.id); setSure(false); bingoDrafts['edit' + l.id] = l.text; }} className="absolute -top-2.5 -right-2 w-11 h-11 text-slate-400"><i className="fa-solid fa-pen text-xs"></i></button>}
-                    </div>
-                    {l.item && l.page != null && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-bookmark text-xs mr-1 text-[#d8433f]"></i>{itemTitle(l.item, g || { title: '' })}，看到{placeText(l.page, l.unit)}</p>}
-                    {l.item && l.page == null && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{g && listKind(g).film ? itemTitle(l.item, g) : l.item}</p>}
-                    {edit === l.id ? <div className="mt-1">
-                      <BingoWrite id={'edit' + l.id} hint="改這則日誌" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
-                        <button type="button" data-tear onClick={() => { if (!sure) { setSure(true); return; } delete bingoDrafts['edit' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ` px-3 ${sure ? 'bg-red-50 text-red-700' : 'text-slate-500'}`}>{sure ? '確定刪除？' : '刪除'}</button>
-                      </BingoWrite>
-                    </div> : l.text && <p className="log-paper text-[15px] text-slate-800 whitespace-pre-wrap break-words">{l.text}</p>}
+                {head && <h3 className="mt-5 mb-1 text-center text-[13px] leading-5 font-bold"><span className="washi">{dayText(day)} 星期{'一二三四五六日'[isoDow(day)]}</span></h3>}
+                <article data-log={l.id} className={`relative mb-2 ${fresh === l.id ? 'jr-stick' : ''}`}>
+                  <div className="flex items-end gap-2 pl-2 min-h-[44px]">
+                    <span className="shrink-0 -mb-[3px] relative z-[2]"><PersonPic id={l.by} emoji={who(l.by).emoji} pose={mood ? mood[3] : l.text ? 'idle' : 'cheer'} /></span>
+                    <p className="relative z-[2] flex-1 min-w-0 text-[13px] text-slate-500 leading-6 pb-1"><b className="text-slate-800">{who(l.by).name}</b> <time dateTime={l.at}>{logTime(l.at)}</time>{l.edited ? '，改過' : ''}
+                      {onOpen && g && <button type="button" onClick={() => onOpen(g)} className="ml-1.5 px-2 rounded-full bg-white border border-brand-200 text-brand-700 font-bold max-w-full truncate align-bottom">{g.emoji} {goalShort(g)}</button>}</p>
+                    {mine && pen(l, '-mr-1')}
                   </div>
+                  {edit === l.id ? editor(l) : <div className={`pp pp-${l.text ? paperOf(l) : 0} ${bookHash(l.id) % 2 ? 'pp-tilt' : ''}`}>
+                    {mood && <span role="img" aria-label={`心情：${mood[1]}`} className={`float-right -mr-1 -mt-1 ml-2 ${bookHash(l.id) % 3 ? '-rotate-6' : 'rotate-6'}`}><PixelPic sprite={moodSprite(mood[0])} scale={3} /></span>}
+                    {l.to && <p className="text-[13px] leading-6 opacity-80">回應之前的一則</p>}
+                    {l.ask && <p className="text-[13px] leading-6 opacity-80">🐐 {l.ask}</p>}
+                    {l.item && l.page != null && <p className="text-sm font-bold leading-6 break-words"><i className="fa-solid fa-bookmark text-xs mr-1 text-[#d8433f]"></i>{itemTitle(l.item, g || { title: '' })}，看到{placeText(l.page, l.unit)}</p>}
+                    {l.item && l.page == null && <p className="text-sm font-bold leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{g && listKind(g).film ? itemTitle(l.item, g) : l.item}</p>}
+                    {l.text && <p className="pp-text">{l.text}</p>}
+                  </div>}
+                  {(me || hugs.length > 0) && <div className="relative flex flex-wrap items-center gap-x-1.5 pl-1">
+                    {hugs.map(h => canHug ? <button key={h.e} type="button" data-hug={h.e} aria-pressed={!!my && my.e === h.e} aria-label={`${h.name}：${h.by.join('、')}`} onClick={() => hug(h.e)} className={tap}><span className={`${pill} ${my && my.e === h.e ? 'bg-brand-100 border-brand-300 text-brand-800' : 'bg-white border-slate-200 text-slate-600'}`}><span className="text-base mr-1">{h.e}</span>{h.by.join('、')}</span></button> : <span key={h.e} data-hug={h.e} className="min-h-[44px] flex items-center"><span className={`${pill} bg-white border-slate-200 text-slate-600`}><span className="text-base mr-1">{h.e}</span>{h.by.join('、')}</span></span>)}
+                    {canHug && !my && <button type="button" data-hug-open aria-expanded={pick === l.id} onClick={() => setPick(pick === l.id ? null : l.id)} className={tap}><span className={`${pill} bg-white border-slate-200 text-slate-600`}>🌼 送一個</span></button>}
+                    {me && <button type="button" data-reply-open aria-expanded={reply === l.id} onClick={() => setReply(reply === l.id ? null : l.id)} className={tap}><span className={`${pill} bg-white border-slate-200 text-slate-600`}>💬 回一句</span></button>}
+                    {onAnswer && l.ask && canHug && !feed.some(x => x.ask === l.ask && x.by === me) && <button type="button" data-answer onClick={() => onAnswer(l.ask)} className={tap}><span className={`${pill} bg-white border-slate-200 text-slate-600`}>🐐 我也答</span></button>}
+                    {pop && pop.id === l.id && <span aria-hidden="true">{[-34, -12, 10, 32, 2].map((x, i) => <span key={i} className="jr-up" style={{ '--x': x + 'px', '--r': x + 'deg', animationDelay: i * .07 + 's' }}>{pop.e}</span>)}</span>}
+                  </div>}
+                  {pick === l.id && <div role="group" aria-label="送一個" className="mt-0.5 mb-1 grid grid-cols-3 sm:grid-cols-6 gap-1.5">{HUGS.map(([e, name]) => <button key={e} type="button" data-hug-pick={e} onClick={() => hug(e)} className="min-h-[56px] rounded-xl bg-white border-2 border-slate-200 text-[13px] leading-5 text-slate-700 active:scale-90 transition"><span className="block text-xl leading-6">{e}</span>{name}</button>)}</div>}
+                  {l.replies.length > 0 && <div className="ml-3 pl-3 border-l-2 border-dotted border-[#d9c7a3] space-y-1.5 mb-1">{l.replies.map(x => edit === x.id ? <div key={x.id} data-reply={x.id}>{editor(x)}</div> : <div key={x.id} data-reply={x.id} className="flex items-start"><p className="flex-1 min-w-0 text-[14px] leading-6 text-slate-800 whitespace-pre-wrap break-words pt-1.5"><span className="text-[13px] text-slate-500"><b className="text-slate-800">{who(x.by).name}</b> {logTime(x.at)}{x.edited ? '，改過' : ''}</span>{'\n'}{x.text}</p>{x.by === me && pen(x)}</div>)}</div>}
+                  {reply === l.id && <div className="mt-1 ml-3"><BingoWrite id={'reply' + l.id} send="回覆" hint={l.by === me ? '補一句' : `回 ${who(l.by).name} 一句`} onSend={t => { onReply(l, t); setReply(null); }} onSkip={() => { delete bingoDrafts['reply' + l.id]; setReply(null); }} /></div>}
                 </article>
               </React.Fragment>
             );
           })}
-          {feed.length > show && <button type="button" data-more onClick={() => setShow(show + 20)} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-600'}>看更早的</button>}
+          {feed.length > show && <button type="button" data-more onClick={() => setShow(show + 20)} className={bingoBtn + ' w-full border-2 border-slate-200 bg-white text-slate-600'}>看更早的</button>}
         </div>
       );
     }
@@ -2855,7 +3051,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const phase = today < BINGO_START ? 'before' : today > BINGO_END ? 'after' : 'on';
       const day = phase === 'before' ? BINGO_START : phase === 'after' ? BINGO_END : today; // 只在 2027 年之內打卡
       const goals = data.goals || [], nudges = data.nudges || [], marks = useMemo(() => bingoMarks(data), [data]);
-      const [about, setAbout] = useState(''); // 日誌寫的是哪個目標
+      const [about, setAbout] = useState(''), [ask, setAsk] = useState(''), [fresh, setFresh] = useState(null); // 日誌：寫的是哪個目標、答哪條問題、剛剛貼上的那一則
       const [mode, setMode] = useState('week');
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
@@ -2868,8 +3064,21 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [note, setNote] = useState(null);
       useEffect(() => { setViewing(me || people[0].id); setOpenId(null); setForm(null); setVisit(null); }, [me]);
       useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 2800); return () => clearTimeout(t); }, [note]);
+      // 日誌沒有存到的話，寫好的字放回寫字的地方，不用重寫
+      const sent = React.useRef({}), [redo, setRedo] = useState(0);
+      const takeBack = () => {
+        const have = new Set((data.logs || []).map(l => l.id)); let n = 0;
+        Object.entries(sent.current).forEach(([id, s]) => {
+          if (have.has(id)) return;
+          delete sent.current[id]; n++; const mood = moodOf(s.more.mood), text = [mood && mood[1] === s.text ? '' : s.text, bingoDrafts[s.from]].filter(Boolean).join('\n');
+          if (text) bingoDrafts[s.from] = text;
+          journalDeco[s.from] = { ...journalDeco[s.from], ...(mood ? { mood: s.more.mood } : {}), ...(s.more.paper !== undefined ? { paper: s.more.paper } : {}) };
+          if (s.from === 'page') { setAsk(s.more.ask || ''); setAbout(s.about); }
+        });
+        if (n) setRedo(x => x + 1);
+      };
       const failedRef = React.useRef(failed); // 只報這次打開之後的，回到這頁時不會重報舊的
-      useEffect(() => { if (failed !== failedRef.current) { failedRef.current = failed; setNote({ text: '⚠️ 沒有存到，看看網絡再按一次' }); } }, [failed]);
+      useEffect(() => { if (failed !== failedRef.current) { failedRef.current = failed; setNote({ text: '⚠️ 沒有存到，看看網絡再按一次' }); takeBack(); } }, [failed]);
 
       const goalMap = useMemo(() => Object.fromEntries(goals.map(g => [g.id, g])), [data]);
       const cards = useMemo(() => Object.fromEntries(people.map(p => [p.id, bingoCard(goals, p.id)])), [data, people]);
@@ -2932,10 +3141,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         answered(g); celebrate(g, cell, after, `${listKind(g).verb}「${itemTitle(it.text, g)}」`);
       };
       // 日誌
-      const writeLog = (text, g, it) => {
-        const id = 'l' + bingoId();
-        onOp('add', ['logs'], id, { id, by: me, at: bingoNow().toISOString(), text, ...(g ? { goal: g.id } : {}), ...(it ? { itemId: it.id, item: it.text } : {}) });
-        setNote({ text: '📖 寫進日誌了' });
+      const writeLog = (text, g, it, more, from) => {
+        const id = 'l' + bingoId(); if (from) sent.current[id] = { text, more: more || {}, from, about: g && from === 'page' ? g.id : '' };
+        onOp('add', ['logs'], id, { id, by: me, at: bingoNow().toISOString(), text, ...(g ? { goal: g.id } : {}), ...(it ? { itemId: it.id, item: it.text } : {}), ...(more || {}) });
+        setFresh(id); setNote({ text: more && more.to ? '💬 回覆了' : more ? '💌 小羊幫你貼好了' : '📖 寫進日誌了' });
       };
       // 夾書籤：同一天再夾，就改今天那一筆
       const steps = useMemo(() => bookMarks(data), [data]);
@@ -2951,7 +3160,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         onStepText: (l, text) => { onOp('update', ['logs'], l.id, l.bare ? { text, bare: null } : { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 寫進日誌了' }); }, onStepDrop: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '拿走了這一筆' }); } });
       // 拿走一本書，沒有寫感想的書籤也一起拿走
       const dropItem = (g, it) => onOps([{ kind: 'remove', sub: ['lists', g.id], id: it.id }, ...(steps[it.id] || []).filter(l => l.bare).map(l => ({ kind: 'remove', sub: ['logs'], id: l.id }))]);
-      const logProps = { goalMap, me, people, onEdit: (l, text) => { onOp('update', ['logs'], l.id, { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 改好了' }); }, onRemove: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '刪除了這則日誌' }); } };
+      const logProps = { goalMap, me, people, onEdit: (l, text) => { onOp('update', ['logs'], l.id, { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 改好了' }); }, onRemove: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '刪除了這則日誌' }); },
+        fresh, onHug: (l, e) => onOp('update', l.src[0], l.src[1], { ['re_' + me]: e }), onReply: (l, t) => writeLog(t, null, null, { to: l.id }, 'reply' + l.id) };
+      const answerAsk = (q) => { setAsk(q); const el = document.querySelector('[data-write=page]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
       const feed = useMemo(() => bingoFeed(data, goalMap), [data]);
       // 每人一層：先放最近讀完的，再放正在讀的，然後是未讀的
       const shelves = people.map(p => ({ p, books: cards[p.id].filter(Boolean).flatMap(id => { const l = bingoItems(data, id), looks = bookSkins(l); return [...l.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1).slice(-6), ...l.filter(i => !i.done && steps[i.id]), ...l.filter(i => !i.done && !steps[i.id])].map(it => ({ it, g: goalMap[id], skin: looks[it.id], read: readingOf(it, steps[it.id], p.id) })); }) })).filter(x => x.books.length);
@@ -3114,46 +3325,55 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
               <span data-tour={phase === 'before' ? undefined : 'bingo-guide'} className="shrink-0">{guideButton}</span>
             </div>
             {mineView && room(me) > 0 && room(me) < 24 && <div className="mb-3">{addButtons}</div>}
-            <div className="grid grid-cols-5 gap-1 sm:gap-2">
+            <div className="garden -mx-2 sm:mx-0">
+              <GardenTop season={season} who={viewing} label={`${nameOf(viewing)} 的花園`} />
+              <div className="garden-field grid grid-cols-5 gap-1.5 sm:gap-3 sm:!px-4 sm:!pb-5" style={{ background: grassTile(season), '--path': GARDEN_PATH[season] }}>
               {cards[viewing].map((id, i) => {
-                const box = `relative min-h-[98px] sm:min-h-0 sm:aspect-square rounded-xl border-2 overflow-hidden flex flex-col items-center ${inLine.has(i) ? 'bingo-line' : ''}`;
-                if (i === 12) return <div key={i} className={box + ' justify-center bg-brand-600 border-brand-700 text-white'}><span className="text-2xl leading-none">🏡</span><span className="text-[11px] font-bold mt-1">204</span></div>;
-                if (!id) return mineView
-                  ? <button key={i} type="button" data-empty={i} aria-label="在這格種一個目標" onClick={() => setForm({ spot: i })} className={box + ' justify-center border-dashed border-slate-300 text-slate-400 active:scale-95 transition'}><i className="fa-solid fa-plus"></i></button>
-                  : <div key={i} className={box + ' border-dashed border-slate-200'}></div>;
+                const spot = `min-w-0 min-h-[98px] sm:min-h-0 sm:aspect-square ${inLine.has(i) ? 'bingo-line' : ''}`;
+                if (i === 12) return <div key={i} className={spot}><div className="plot plot-home justify-center"><PixelPic sprite={houseSprite()} scale={big ? 4 : 2.5} /><span className="mt-1 px-1.5 rounded bg-[#7a3b36] text-[#fff6e0] text-[12px] leading-[18px] font-bold">204</span></div></div>;
+                if (!id) return <div key={i} className={spot}>{mineView
+                  ? <button type="button" data-empty={i} aria-label="在這格種一個目標" onClick={() => setForm({ spot: i })} className="plot plot-empty justify-center active:scale-95 transition"><span className="w-7 h-7 rounded-full bg-[#fff6e0] text-[#7c5231] text-sm flex items-center justify-center shadow"><i className="fa-solid fa-plus"></i></span></button>
+                  : <div className="plot plot-empty"></div>}</div>;
                 const g = goalMap[id], c = view.cells[id];
                 return (
-                  <button key={i} type="button" data-cell={id} onClick={() => setOpenId(id)} aria-label={`${g.title}，${everyText(g)}${sortMonths(g.months).length ? `，想在${padNum(monthsText(g.months))}做` : ''}${phase === 'before' ? '' : '，' + BINGO_STAGE[c.stage]}`} style={seasonTint(g.months)} className={`${box} pt-1.5 active:scale-95 transition ${BINGO_CELL[c.stage]}`}>
+                  <div key={i} className={spot}><button type="button" data-cell={id} onClick={() => setOpenId(id)} aria-label={`${g.title}，${everyText(g)}${sortMonths(g.months).length ? `，想在${padNum(monthsText(g.months))}做` : ''}${phase === 'before' ? '' : '，' + BINGO_STAGE[c.stage]}`} style={seasonTint(g.months)} className={`plot pt-1 active:scale-95 transition ${BINGO_CELL[c.stage]}`}>
                     <span className="text-base sm:text-2xl leading-none">{g.emoji}</span>
-                    <span className={`mt-1 w-full px-0.5 text-[11px] sm:text-[13px] font-bold leading-[1.15] text-slate-800 text-center break-words sm:line-clamp-2 ${g.level && phase !== 'before' ? 'line-clamp-1' : g.avg && phase === 'before' ? 'line-clamp-2' : 'line-clamp-3'}`}>{g.title}</span>
+                    <span className={`mt-1 w-full px-px sm:px-1 text-[11px] sm:text-[13px] font-bold leading-[1.15] text-slate-800 text-center break-words sm:line-clamp-2 ${g.level && phase !== 'before' ? 'line-clamp-1' : g.avg && phase === 'before' ? 'line-clamp-2' : 'line-clamp-3'}`}>{g.title}</span>
                     {g.level && phase !== 'before' && <span data-value className="text-[11px] sm:text-[13px] leading-tight text-brand-700 whitespace-nowrap">{lvText(g.level, c.value).replace(' ', '')}</span>}
-                    {phase === 'before' ? <span className="absolute inset-x-0 bottom-1 text-[11px] leading-tight text-brand-700 text-center whitespace-nowrap">{g.avg ? <React.Fragment>平均<br />{everyShort(g).slice(2).replace(/ /g, '')}</React.Fragment> : everyShort(g).replace(/ /g, '')}</span> : <React.Fragment>
-                      <span className="absolute inset-x-0 bottom-0 h-2 sm:h-3" style={{ background: '#9a6b43', borderTop: '2px solid #7c5231' }}></span>
-                      <span className="absolute left-1/2 -translate-x-1/2 bottom-1 sm:bottom-2"><PixelPlant stage={plantLook(g, c)} season={lastSeason(c)} scale={big ? 3 : 2} /></span>
+                    {phase === 'before' ? <span className="plot-soil !bg-[#7c5231] !bg-none py-0.5 text-[11px] leading-tight font-bold text-[#fff6e0] text-center whitespace-nowrap">{g.avg ? <React.Fragment>平均<br />{everyShort(g).slice(2).replace(/ /g, '')}</React.Fragment> : everyShort(g).replace(/ /g, '')}</span> : <React.Fragment>
+                      <span className="plot-soil h-3 sm:h-5"></span>
+                      <span className="absolute left-1/2 -translate-x-1/2 bottom-1 sm:bottom-2.5"><PixelPlant stage={plantLook(g, c)} season={lastSeason(c)} scale={big ? 3 : 2} /></span>
                     </React.Fragment>}
-                    {g.who.length > 1 && <span className="absolute left-0.5 top-0.5 text-[10px] leading-none font-bold bg-brand-600 text-white rounded px-1 py-0.5">合</span>}
-                  </button>
+                    {g.who.length > 1 && <span className="absolute left-0 top-0 text-[10px] leading-none font-bold bg-brand-600 text-white rounded-br px-1 py-0.5">合</span>}
+                  </button></div>
                 );
               })}
+              </div>
             </div>
             {cards[viewing].some(id => id && sortMonths(goalMap[id].months).length) && <p data-when-key className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600">底色是想做的季節<span className="flex items-center gap-x-3">{SEASONS.map(x => <span key={x.id} className="flex items-center gap-1"><span className="w-4 h-4 rounded border border-slate-300" style={{ backgroundColor: x.tint }}></span>{x.name[0]}</span>)}</span></p>}
             {phase === 'before'
               ? <p className="mt-3 text-[13px] text-slate-600 leading-relaxed">{mineView ? '點空格可以加，點目標可以改。不用一次填滿，過了 1 月 1 日也可以加和改。' : `${nameOf(viewing)} 的目標由${nameOf(viewing)}自己填。`}「合」是一起做的，誰打卡都算。</p>
               : <React.Fragment>
-                <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2 text-[13px] text-slate-600">{BINGO_STAGE.map((w, i) => <span key={w} className="flex items-end gap-1"><PixelPlant stage={i} season={season} scale={1.5} />{w}</span>)}</div>
+                <div className="mt-3 grid grid-cols-4 gap-1.5 text-[13px] font-bold text-slate-700 text-center">{BINGO_STAGE.map((w, i) => <span key={w} className="rounded-xl overflow-hidden border-2 border-[#e6d3b1] bg-[#fffaf0]"><span className="relative h-[46px] flex items-end justify-center pb-1"><span className="plot-soil h-2.5"></span><span className="relative"><PixelPlant stage={i} season={season} scale={2} /></span></span><span className="block py-1">{w}</span></span>)}</div>
                 <p className="mt-2 text-[13px] text-slate-600 leading-relaxed">發芽就可以連線，連起來的格子會圍成花徑。「合」是一起做的，誰打卡都算。</p>
               </React.Fragment>}
           </section>
 
           <section data-journal data-tour="bingo-journal" className={card}>
             <h2 className={h2}>📖 我們的日誌</h2>
-            {me && <div className="mt-3"><BingoWrite id="page" hint="今天有甚麼想記下？" onSend={t => { writeLog(t, goalMap[about]); setAbout(''); }}>
-              <select data-about aria-label="關於哪個目標" value={about} onChange={e => setAbout(e.target.value)} className="w-full h-12 rounded-2xl border-2 border-slate-200 bg-white px-2 text-sm text-slate-700">
-                <option value="">隨便寫寫</option>
-                {cards[me].filter(Boolean).map(id => <option key={id} value={id}>{goalMap[id].emoji} {goalMap[id].title}</option>)}
-              </select>
-            </BingoWrite></div>}
-            {feed.length ? <BingoLogs {...logProps} feed={feed} first={8} onOpen={openGoal} /> : <p className="mt-3 text-[13px] text-slate-600">還是空白的。寫下的每一句都會記下日期和時間，三個人都看得到。</p>}
+            <p className="text-[13px] text-slate-600 mt-1 mb-5 leading-relaxed">三個人共用的本子。甚麼都可以寫，也可以在室友那一則下面回一句、送朵花。</p>
+            <div className="jr-book">
+              {me && <div className="space-y-3">
+                {phase !== 'after' && <GoatAsk day={today} answered={q => people.filter(p => feed.some(l => l.ask === q && l.by === p.id && Date.parse(l.at) > Date.now() - 7 * 864e5)).map(p => p.name)} onAnswer={answerAsk} />}
+                <JournalWrite key={'page' + redo} id="page" me={me} hint="今天有甚麼想記下？" ask={ask} onAsk={setAsk} onSend={(t, more) => { writeLog(t, goalMap[about], null, more, 'page'); setAbout(''); }}>
+                  <select data-about aria-label="關於哪個目標" value={about} onChange={e => setAbout(e.target.value)} className="w-full h-12 rounded-2xl border-2 border-slate-200 bg-white px-2 text-sm text-slate-700">
+                    <option value="">隨便寫寫</option>
+                    {cards[me].filter(Boolean).map(id => <option key={id} value={id}>{goalMap[id].emoji} {goalMap[id].title}</option>)}
+                  </select>
+                </JournalWrite>
+              </div>}
+              {feed.length ? <BingoLogs {...logProps} feed={feed} first={8} onOpen={openGoal} onAnswer={answerAsk} /> : <p className="mt-4 text-center text-[13px] leading-6 text-slate-600">第一頁還是空白的，等你來寫。</p>}
+            </div>
           </section>
 
           {open && openCell && !form && (
@@ -3191,10 +3411,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(n => { const d = isoAdd(day, -n), on = openCell.dates.has(d), off = d < BINGO_START; return <button key={d} type="button" data-day={d} disabled={off} aria-pressed={on} aria-label={d} onClick={() => tap(open, d, true)} className={`h-12 rounded-xl border-2 text-sm font-bold ${off ? 'opacity-30' : ''} ${on ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 text-slate-600'}`}>{n ? '一二三四五六日'[isoDow(d)] : '今'}</button>; })}</div>
                   </div>
                 )}
-                {(() => { const list = (data.logs || []).filter(l => l.goal === open.id && !l.bare).sort((a, b) => a.at < b.at ? 1 : -1); return (me || list.length > 0) && (
+                {(() => { const list = feed.filter(l => l.goal === open.id && l.text); return (me || list.length > 0) && (
                   <section data-goal-logs>
                     <h4 className="text-base font-bold text-slate-800 mb-2">📖 日誌</h4>
-                    {me && <BingoWrite key={'write' + open.id} id={'goal' + open.id} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={t => writeLog(t, open)} />}
+                    {me && <JournalWrite key={'write' + open.id + redo} small id={'goal' + open.id} me={me} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={(t, more) => writeLog(t, open, null, more, 'goal' + open.id)} />}
                     <BingoLogs key={'logs' + open.id} {...logProps} feed={list} first={4} />
                   </section>); })()}
                 {mineOpen && <button type="button" data-edit onClick={() => setForm({ goal: open })} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-700'}>✏️ 改這個目標</button>}
