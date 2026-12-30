@@ -195,7 +195,7 @@
     .spine-2::before { bottom: 0; height: 12px; } .spine-2::after { top: 6px; left: 5px; right: 5px; height: 2px; }
     .spine-3::before { top: 5px; left: calc(50% - 3px); right: auto; width: 6px; height: 6px; transform: rotate(45deg); } .spine-3::after { bottom: 6px; height: 4px; }
     .spine-text { writing-mode: vertical-rl; position: absolute; inset: 0; margin: auto; width: max-content; text-align: center; clip-path: inset(0 -8px); letter-spacing: .04em; }
-    .spine-text b, .cover-label b { text-combine-upright: all; font-weight: inherit; letter-spacing: 0; font-size: .88em; }
+    .spine-text b, .cover-label b { writing-mode: horizontal-tb; display: inline-flex; justify-content: center; vertical-align: middle; position: relative; left: -.23em; width: 1.1em; line-height: 1.05; font-size: .9em; font-weight: inherit; letter-spacing: 0; } /* 直排裡的一兩位數字正著寫，置中 */
     .book-slot { position: relative; flex: none; transition: transform .22s ease-out; } .book-slot[data-out] { transform: translateY(-9px); } .book-slot[data-out] .spine { box-shadow: inset 2px 0 0 rgba(255, 255, 255, .25), inset -3px 0 0 rgba(0, 0, 0, .13), 0 0 0 2px #fff, 0 9px 8px 1px rgba(80, 48, 16, .5); }
     .book-friend { position: absolute; bottom: 100%; left: 50%; margin-left: -10.5px; } .book-friend.hop { animation: friend-hop .7s ease-out; }
     @keyframes friend-hop { 0% { transform: translateY(26px) scale(.4); opacity: 0; } 55% { transform: translateY(-9px); opacity: 1; } 100% { transform: none; } }
