@@ -203,6 +203,10 @@
     .cover-label { position: absolute; top: 9px; right: 9px; background: #fffaf0; color: #33241a; border: 1px solid rgba(51, 36, 26, .35); outline: 2px solid #fffaf0; border-radius: 1px; padding: 5px 3px; line-height: 1.22; }
     .cover-label.up { writing-mode: vertical-rl; box-sizing: content-box; }
     @media (prefers-reduced-motion: reduce) { .book-friend.hop { animation: none; } .book-slot { transition: none; } }
+    /* 看到哪裡：書背的紅書籤越讀越長，封面由下至上上色 */
+    .ribbon { position: absolute; z-index: 2; top: -5px; right: 1px; width: 6px; background: #d8433f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); transition: height .7s cubic-bezier(.3, 0, .2, 1); } .ribbon-s { top: -4px; right: 0; width: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 3px), 0 100%); }
+    .cover-veil { position: absolute; top: 0; left: 0; right: 0; background: rgba(253, 248, 238, .64); border-bottom: 2px dashed #fffaf0; transition: height .7s cubic-bezier(.3, 0, .2, 1); }
+    @media (prefers-reduced-motion: reduce) { .ribbon, .cover-veil { transition: none; } }
     /* 片單在書架上是一盒盒菲林，右邊有齒孔 */
     .spine-film::before { top: 0; bottom: 0; left: auto; right: 0; width: 7px; border-radius: 0 4px 1px 0; background: linear-gradient(#0000 2px, #fff6e0 2px 5px, #0000 5px) 50% 0 / 3px 7px repeat-y, #2a211f; } .spine-film::after { display: none; } .spine-film .spine-text { right: 7px; }
 
@@ -495,15 +499,16 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-6'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-7'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 4, 3: 3, 4: 2, 5: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 5, 3: 4, 4: 3, 5: 2, 6: 1 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 8;
+    const WHATS_NEW_NEW_COUNT = 9;
     const WHATS_NEW_ITEMS = [
-      { emoji: '🎬', title: '小戲院，還會推薦電影', text: '點開 Bingo 裡看電影的目標，會見到一間小戲院：寫下片名就貼出海報，看完有一張票根。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套，喜歡就放進片單。' },
+      { emoji: '🔖', title: '看到哪裡，夾個書籤', text: '點開書架上的一本書，填今天看到第幾頁，再按「夾書籤」。書背的紅書籤會越來越長，封面慢慢上色，下面還有這本書的足跡和大約幾時讀完。電子書可以用 % 記。' },
+      { emoji: '🎬', title: '小戲院，還會推薦電影', text: '點開 Bingo 裡看電影的目標，會見到一間小戲院：寫下片名就貼出海報，看完有一張票根。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套，喜歡就放進片單。片庫每星期自動加新片。' },
       { emoji: '📚', title: '204 書架', text: '書單變成真的書架，每本都有自己的書背和封面。點開 Bingo 裡讀書的目標，一行一本貼進去。1 月 1 日開始，讀完按一下，就有小苗伙伴坐上去，也算做了一次。三個人的書都放在 Bingo 頁的「204 書架」。' },
       { emoji: '🗓️', title: '平均多久做一次，想在哪個季節做', text: '寫「一年學 8 道菜」，馬上看到平均大約一個半月一道。也可以選春、夏、秋、冬或者月份，Bingo 格子的底色會淡淡變成那個季節。之前寫好的目標，點開按「改這個目標」就可以加。' },
       { emoji: '📖', title: '日誌', text: '在 Bingo 頁最下面，每個目標裡面也有。寫下的會自動記日期和時間，三個人都看得到，也可以在室友的目標留言。' },
@@ -536,7 +541,8 @@
       { added: 3, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '想記下甚麼就寫在這裡，會自動記日期和時間。三個人都看得到，也可以點開室友的目標留言。' },
       { added: 4, tab: 'bingo', target: 'bingo-garden', emoji: '🗓️', title: '選一個季節', text: '點開自己的目標，按「改這個目標」，選大概哪個季節或月份想做，格子的底色就會淡淡變成那個季節。' },
       { added: 5, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '放書上架', text: '點開讀書的目標，一行一本貼進去，就會排上書架。大家的書都在上面的「204 書架」，點一本可以看封面。' },
-      { added: 6, tab: 'bingo', target: 'bingo-garden', emoji: '🎬', title: '今晚看甚麼？', text: '點開看電影的目標，寫下想看的片，或按「幫我們選」看看推薦。看完按一下，就撕下一張票根。' }
+      { added: 6, tab: 'bingo', target: 'bingo-garden', emoji: '🎬', title: '今晚看甚麼？', text: '點開看電影的目標，寫下想看的片，或按「幫我們選」看看推薦。看完按一下，就撕下一張票根。' },
+      { added: 7, tab: 'bingo', target: 'bingo-garden', emoji: '🔖', title: '看到哪裡？', text: '點開讀書的目標，選正在讀的那一本，填看到第幾頁再夾書籤。讀完整本才算做了一次。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
     const CHANGELOG = [
@@ -1474,11 +1480,26 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     }
     // 日誌：留言加上劃掉的項目，新的在前。劃掉之後自己寫了感想的，合成一則
     function bingoFeed(data, goalMap) {
-      const logs = data.logs || [], out = [...logs];
+      const logs = (data.logs || []).filter(l => !l.bare), out = [...logs];
       Object.entries(data.lists || {}).forEach(([gid, items]) => goalMap[gid] && items.forEach(it => {
-        if (it.done && it.doneAt && !logs.some(l => l.itemId === it.id && l.by === it.doneBy)) out.push({ id: 'done' + it.id, goal: gid, item: it.text, by: it.doneBy, at: it.doneAt });
+        if (it.done && it.doneAt && !logs.some(l => l.itemId === it.id && l.by === it.doneBy && l.page == null)) out.push({ id: 'done' + it.id, goal: gid, item: it.text, by: it.doneBy, at: it.doneAt });
       }));
       return out.sort((a, b) => a.at < b.at ? 1 : -1);
+    }
+
+    // ===== 看書進度 =====
+    // 每次夾書籤是日誌裡的一則：page 是看到哪裡，unit 是頁、章或 %，of 是當時的全書頁數。bare：沒有寫感想的，只在那本書的足跡出現
+    const READ_UNITS = ['頁', '章', '%'];
+    const placeText = (n, unit) => unit === '%' ? `${n}%` : `第 ${n} ${unit}`;
+    const bookMarks = (data) => { const out = {}; (data.logs || []).forEach(l => { if (l.page != null && l.itemId) (out[l.itemId] = out[l.itemId] || []).push(l); }); Object.values(out).forEach(l => l.sort((a, b) => a.at < b.at ? -1 : 1)); return out; };
+    function readingOf(it, list, who) {
+      const mine = (list || []).filter(l => l.by === who), last = mine[mine.length - 1]; if (!last) return null;
+      const total = it.unit === '%' ? 100 : it.pages || 0, part = (l) => l.unit === (it.unit || l.unit) && total ? l.page / total : l.of ? l.page / l.of : null, clamp = (x) => x === null ? null : Math.min(1, Math.max(0, x));
+      const at = clamp(part(last)), few = mine.slice(-5).map(l => ({ p: clamp(part(l)), t: Date.parse(l.at) })).filter(x => x.p !== null), a = few[0], b = few[few.length - 1];
+      // 大約幾時讀完：記過三次、隔了至少一天才估；放下了三星期就不提
+      let end = null;
+      if (few.length > 2 && b.t - a.t >= 864e5 && b.p > a.p && b.p < 1 && Date.now() - b.t < 21 * 864e5) { const days = (1 - b.p) / ((b.p - a.p) / ((b.t - a.t) / 864e5)); if (days < 400) end = formatLocalDate(new Date(b.t + Math.ceil(days) * 864e5)); }
+      return { last, at, total, end, since: formatLocalDate(new Date(mine[0].at)), text: `看到${placeText(last.page, last.unit)}` };
     }
 
     // 某人的 25 格。位置撞到（兩台裝置同時加）就排去下一個空格，每台裝置算出來都一樣
@@ -2050,13 +2071,13 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <section>
               <Bookcase><BookShelf books={['小王子', '西遊記', '傲慢與偏見', '老人與海', '紅樓夢', 'Emma', '三國演義'].map((text, i) => ({ g: { title: '讀書' }, skin: [2, 6, 0, 8, 9, 10, 1][i], it: { id: 'demo' + i * 7, text, done: i < 3 ? `${BINGO_YEAR}-0${2 + i * 3}-10` : null } }))} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
               <h4 className={h + ' mt-2'}>📚 書架和日誌</h4>
-              <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 書架」。</p>
+              <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 書架」。</p>
               <p className={p}>每個目標都可以寫日誌，會自動記下時間。三個人都看得到，也可以在室友的目標留言。</p>
             </section>
             <section>
               <div className="cinema pt-4"><div className="flex justify-center gap-3 pb-3">{['千與千尋', '柏靈頓', '星際啟示錄'].map(x => <FilmPoster key={x} text={x} w={78} />)}</div><CinemaSeats who={people.slice(0, 2).map(x => x.id)} /></div>
               <h4 className={h + ' mt-2'}>🎬 小戲院</h4>
-              <p className={p}>電影的目標有自己的小戲院。寫下片名就會貼出海報，看完撕一張票根，也當那天做了一次。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套。</p>
+              <p className={p}>電影的目標有自己的小戲院。寫下片名就會貼出海報，看完撕一張票根，也當那天做了一次。不知道看甚麼，按「幫我們選」，選心情和片長，每次推薦三套，片庫每星期自動加新片。</p>
             </section>
             <section>
               <div className="rounded-2xl bg-slate-50 p-3 grid grid-cols-5 gap-1.5">{[0, 1, 2, 3, 4].map(i => <span key={i} className={`h-14 rounded-xl border-2 flex items-end justify-center pb-1 ${i === 2 ? 'bg-brand-600 text-xl' : BINGO_CELL[[1, 2, 0, 1, 3][i]]} bingo-line`}>{i === 2 ? <span className="self-center">🏡</span> : <PixelPlant stage={[1, 2, 0, 1, 3][i]} season={season} scale={2} />}</span>)}</div>
@@ -2195,7 +2216,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       ['#96bdd3', '#1c3240', '#fff6e0'], ['#8c3b34', '#f9e5c9', '#dfae5c'], ['#adc096', '#2b3924', '#fff5df'], ['#4a4658', '#f3ebdf', '#dd9566']
     ];
     const LIST_KINDS = {
-      book: { name: '書架', unit: '本', verb: '讀完', hint: '一行一本，可以貼整張書單' },
+      book: { book: true, name: '書架', unit: '本', verb: '讀完', hint: '一行一本，可以貼整張書單' },
       film: { film: true, name: '片單', unit: '套', verb: '看完', hint: '一行一套，可以貼整張片單' },
       other: { name: '清單', unit: '項', verb: '做完', hint: '一行一項，可以貼多行' }
     };
@@ -2240,9 +2261,9 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <div key={r}>
               <div ref={r ? null : ref} className="shelf-wall flex items-end" style={{ gap: gap + 'px', padding: `${row.some(b => b.it.done) ? (small ? 32 : 42) : small ? 12 : 18}px ${pad}px 0`, minHeight: (small ? 76 : 120) + 'px' }}>
                 {row.map((b, i) => { const [bg, ink, a] = BOOK_SKINS[b.skin], tilt = lean(r, i); return (
-                  <Slot key={b.it.id} {...(onPick ? { type: 'button', onClick: () => onPick(b.it, b.g), 'aria-pressed': picked === b.it.id, 'aria-label': `${b.it.text}，${b.it.done ? listKind(b.g).verb + '了' : '未' + listKind(b.g).verb}` } : {})} data-book={b.it.id} data-out={picked === b.it.id ? '' : undefined} className="book-slot" style={tilt ? { transformOrigin: '0 100%', transform: `rotate(-6deg)${picked === b.it.id ? ' translateY(-9px)' : ''}`, marginLeft: b.tall * .105 + 'px' } : undefined}>
+                  <Slot key={b.it.id} {...(onPick ? { type: 'button', onClick: () => onPick(b.it, b.g), 'aria-pressed': picked === b.it.id, 'aria-label': `${b.it.text}，${b.it.done ? listKind(b.g).verb + '了' : '未' + listKind(b.g).verb}${!b.it.done && b.read ? '，' + b.read.text : ''}` } : {})} data-book={b.it.id} data-out={picked === b.it.id ? '' : undefined} className="book-slot" style={tilt ? { transformOrigin: '0 100%', transform: `rotate(-6deg)${picked === b.it.id ? ' translateY(-9px)' : ''}`, marginLeft: b.tall * .105 + 'px' } : undefined}>
                     {b.it.done && <span className={`book-friend ${fresh === b.it.id ? 'hop' : ''}`}><PixelPic sprite={sproutSprite('flower', b.tone, seasonOf(b.it.done))} scale={3} /></span>}
-                    <span className={`spine spine-${b.band}`} style={{ width: b.w + 'px', height: b.tall + 'px', background: bg, color: ink, '--a': a }}><span aria-hidden="true" className="spine-text font-book" style={{ fontSize: b.fs + 'px', lineHeight: b.two ? 1.25 : 1.4, whiteSpace: b.two ? 'normal' : 'nowrap', height: b.high + 'px' }}>{upText(b.text)}</span></span>
+                    <span className={`spine spine-${b.band}`} style={{ width: b.w + 'px', height: b.tall + 'px', background: bg, color: ink, '--a': a }}><span aria-hidden="true" className="spine-text font-book" style={{ fontSize: b.fs + 'px', lineHeight: b.two ? 1.25 : 1.4, whiteSpace: b.two ? 'normal' : 'nowrap', height: b.high + 'px' }}>{upText(b.text)}</span>{!b.it.done && b.read && <span data-ribbon className={`ribbon ${small || b.two ? 'ribbon-s' : ''}`} style={{ height: Math.round(14 + (b.read.at || 0) * (b.tall - 12)) + 'px', background: bg === '#b94a35' || bg === '#8c3b34' ? '#ffe3a3' : undefined }}></span>}</span>
                   </Slot>); })}
                 {end && r === rows.length - 1 && room - x >= endWidth && <span className="ml-auto shrink-0">{end}</span>}
               </div>
@@ -2256,7 +2277,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     }
     const Bookcase = ({ children }) => <div className="rounded-2xl overflow-hidden border-[6px] border-[#a06d3e] bg-[#8e5f35]">{children}</div>;
     // 抽出來那本的封面：書皮和書背同一種顏色，圖案由 id 決定
-    function BookCover({ it, skin }) {
+    function BookCover({ it, skin, read }) {
       const h = bookHash(it.id), { title } = bookName(it.text), [bg, ink, a] = BOOK_SKINS[skin], up = hasHan(title), text = clipText(title, up ? 21 : 26), n = textUnits(text), cols = n <= 6 ? 1 : n <= 14 ? 2 : 3, size = up ? [15, 13.5, 11.5][cols - 1] : n <= 9 ? 15 : 12.5;
       const art = [
         <React.Fragment><circle cx="34" cy="74" r="18" fill={a} /><path d="M0 100Q24 80 48 98T96 92V134H0Z" fill={ink} opacity=".3" /><path d="M0 116Q30 98 60 113T96 109V134H0Z" fill={ink} opacity=".45" /></React.Fragment>,
@@ -2271,6 +2292,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       return (
         <div aria-hidden="true" data-cover className="book-cover" style={{ background: bg }}>
           <svg viewBox="0 0 96 134" className="absolute inset-0 w-full h-full">{art}<rect width="5" height="134" fill="#000" opacity=".16" /><rect x="5" width="1.5" height="134" fill="#fff" opacity=".22" /></svg>
+          {!it.done && read && read.at !== null && <span data-veil className="cover-veil" style={{ height: Math.round((1 - read.at) * 134) + 'px', borderBottomWidth: read.at < 1 ? undefined : 0 }}></span>}
           <span className={`cover-label font-book ${up ? 'up' : 'left-[15px] text-center break-words'}`} style={{ fontSize: size + 'px', height: up ? Math.ceil(n / cols) + .2 + 'em' : undefined }}>{upText(text)}</span>
         </div>
       );
@@ -2372,9 +2394,23 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 星光伴我心|Cinema Paradiso|1988|124|Giuseppe Tornatore|cw|22|9|小鎮戲院裡，放映員和小男孩的友情。
 驕陽似我|Good Will Hunting|1997|126|Gus Van Sant|wc|2|8|清潔工原來是數學天才，但他不肯面對自己。
 媽媽咪呀！|Mamma Mia!|2008|108|Phyllida Lloyd|sh|2|5|希臘小島的婚禮，全程 ABBA 大合唱。`.trim().split('\n').map(l => { const [zh, en, year, min, by, tags, art, pal, why] = l.split('|'); return { zh, en, year: +year, min: +min, by, tags, art: +art, pal: +pal, why, text: `${zh} / ${en}` }; });
-    const FILM_MOODS = [['', '隨便'], ['h', '想笑'], ['w', '暖心'], ['c', '想哭'], ['t', '刺激'], ['m', '燒腦'], ['l', '談情'], ['a', '動畫'], ['k', '港產片'], ['j', '日韓台馬新'], ['u', '英國'], ['s', '音樂'], ['f', '美食'], ['new', '近年新片']];
+    const FILM_MOODS = [['', '隨便'], ['h', '想笑'], ['w', '暖心'], ['c', '想哭'], ['t', '刺激'], ['m', '燒腦'], ['l', '談情'], ['a', '動畫'], ['k', '港產片'], ['j', '日韓台馬新'], ['u', '英國'], ['s', '音樂'], ['f', '美食'], ['new', '新片']];
     const filmKey = (t) => t.replace(/\s*[（(]\d{4}[)）]\s*$/, '').normalize('NFD').toLowerCase().replace(/^the\s+/, '').replace('neighbour', 'neighbor').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g, '');
     const FILM_INDEX = new Map(FILMS.flatMap(f => [f.zh, f.text, ...(/^(Secret|The Last Dance)$/.test(f.en) ? [] : [f.en])].map(t => [filmKey(t), f]))); // 這兩個英文名太多同名的，要連中文名才算
+    // 新片在 films.json，GitHub 每星期自動更新；拿不到就只用上面的
+    const FILM_LIB = { at: '' }, FILM_ART = [['s', [10, 16]], ['f', [11]], ['l', [5, 17]], ['a', [3, 12, 2]], ['m', [4, 8, 9, 18]], ['t', [13, 1, 6, 7]], ['h', [14, 22, 12]], ['w', [19, 21, 18]], ['c', [15, 0, 2]]];
+    let filmLoading = null;
+    const loadFilms = () => filmLoading || (filmLoading = fetch('films.json?d=' + formatLocalDate(new Date())).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+      j.films.forEach(x => {
+        if (!x || typeof x.zh !== 'string' || !x.zh.trim() || !/^\d{4}/.test(x.date)) return;
+        const zh = x.zh.trim(), en = String(x.en || ''), tags = String(x.tags || ''), h = bookHash(filmKey(zh) || zh), arts = (FILM_ART.find(([t]) => tags.includes(t)) || [0, [0, 1, 2, 6, 14, 17, 22]])[1];
+        const f = { zh, en, text: en ? `${zh} / ${en}` : zh, year: +x.date.slice(0, 4), month: +x.date.slice(5, 7), date: x.date, min: +x.min || 0, by: String(x.by || ''), tags, why: String(x.why || ''), art: arts[h % arts.length], pal: (h >> 6) % 10, auto: true };
+        const keys = [f.zh, f.text, ...(en ? [en] : [])].map(filmKey).filter(Boolean), same = keys.map(k => FILM_INDEX.get(k)).find(Boolean);
+        if (same && Math.abs(same.year - f.year) < 2) return; // 本來就有
+        FILMS.push(f); keys.forEach(k => { if (!FILM_INDEX.has(k)) FILM_INDEX.set(k, f); });
+      });
+      FILM_LIB.at = j.updated || ''; Object.keys(filmCache).forEach(k => delete filmCache[k]); return true;
+    }).catch(() => { filmLoading = null; return false; }));
     // 片名：片庫有的就知道年份和導演；其他的寫甚麼就顯示甚麼（「Stand by Me」不會當成作者）
     const filmCache = {};
     function filmOf(text) {
@@ -2415,7 +2451,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const look = filmOf(text), han = hasHan(look.title), n = textUnits(look.title), size = Math.max(11, w * (han ? (n <= 4 ? .2 : n <= 8 ? .165 : .145) : n <= 6 ? .18 : .135));
       return <span data-poster aria-hidden="true" className="poster" style={{ width: w + 'px', height: Math.round(w * 1.5) + 'px' }}><FilmScene look={look} /><span className="poster-name font-book" style={{ color: FILM_PALS[look.pal][3], fontSize: size + 'px' }}><span>{look.title}</span></span></span>;
     }
-    const filmBy = (f) => `${f.by}${hasHan(f.by.slice(-1)) ? '' : ' '}導演`, filmLong = (f) => <React.Fragment><span className="inline-block">{f.year} 年，</span><span className="inline-block">約 {Math.round(f.min / 5) * 5} 分鐘</span></React.Fragment>;
+    const filmBy = (f) => `${f.by}${hasHan(f.by.slice(-1)) ? '' : ' '}導演`, filmLong = (f) => <React.Fragment><span className="inline-block">{f.year} 年{f.month ? ` ${f.month} 月` : ''}{f.min ? '，' : ''}</span>{f.min > 0 && <span className="inline-block">約 {Math.round(f.min / 5) * 5} 分鐘</span>}</React.Fragment>;
     // 觀眾席：坐著一起做這個目標的人，由後面看過去；小羊也來了
     const PIX_SEAT = ['...RRRRRRRRRR...', '..RrrrrrrrrrrR..', '..RrrrrrrrrrrR..', '..RrrrrrrrrrrR..', '.RRrrrrrrrrrrRR.', '.RrRrrrrrrrrRrR.', '.RrRrrrrrrrrRrR.', '.RrRRRRRRRRRRrR.'];
     const PIX_POPCORN = ['..ww.w..', '.wwywww.', 'wywwwwyw', 'wwwywwww', 'rwwrrwwr', 'rwwrrwwr', '.rwrrwr.', '.rwrrwr.'];
@@ -2443,7 +2479,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     {status && <p className="text-[13px] leading-5 font-bold text-[#8d1f2c] mt-1.5">{status}</p>}
                   </div>
                 </div>
-                {f && <p className="text-[14px] leading-6 text-[#3d2726] mt-2.5">{f.why}</p>}
+                {f && f.why && <p className="text-[14px] leading-6 text-[#3d2726] mt-2.5">{f.why}</p>}
               </React.Fragment> : <p className="text-center text-[#5f4a44] leading-7"><b className="font-book text-[20px] text-[#2d1a1c]">第一套看甚麼？</b><br /><span className="text-[14px]">寫下想看的，海報就會貼出來。</span></p>}
             </div>
             <span key={'l' + (it ? it.id : '')} className="curtain curtain-l" aria-hidden="true"></span><span key={'r' + (it ? it.id : '')} className="curtain curtain-r" aria-hidden="true"></span><span className="valance" aria-hidden="true"></span>
@@ -2457,11 +2493,12 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const have = new Set(items.map(i => filmOf(i.text).f).filter(Boolean)), ref = React.useRef(null);
       const taste = {}; have.forEach(f => [...f.tags].forEach(t => { taste[t] = (taste[t] || 0) + 1; }));
       const moods = have.size > 1 ? [FILM_MOODS[0], ['like', '合我們口味'], ...FILM_MOODS.slice(1)] : FILM_MOODS;
+      const lately = isoAdd(formatLocalDate(new Date()), -550).slice(0, 7); // 新片：近一年半上映的
       const draw = (mood, short, used) => {
-        const fit = FILMS.filter(f => !have.has(f) && (!short || f.min <= 120) && (!mood || mood === 'like' || (mood === 'new' ? f.year >= 2022 : f.tags.includes(mood))));
-        let left = fit.filter(f => !used.includes(f)); if (left.length < Math.min(3, fit.length)) { used = []; left = fit; }
-        const rank = left.map(f => ({ f, n: Math.random() + (mood === 'like' ? [...f.tags].reduce((n, t) => n + (taste[t] || 0), 0) / f.tags.length / have.size * 3 : 0) })).sort((a, b) => b.n - a.n), films = rank.slice(0, 3).map(x => x.f);
-        return { mood, short, films, used: [...used, ...films] };
+        const fit = FILMS.filter(f => !have.has(f) && (!short || (f.min > 0 && f.min <= 120)) && (!mood || mood === 'like' || (mood === 'new' ? (FILM_LIB.at ? f.auto && f.date >= lately : f.year >= 2022) : f.tags.includes(mood))));
+        const pick = (l, k) => l.map(f => ({ f, n: Math.random() + (f.auto ? .12 : 0) + (mood === 'like' ? [...f.tags].reduce((n, t) => n + (taste[t] || 0), 0) / (f.tags.length || 1) / have.size * 3 : 0) })).sort((a, b) => b.n - a.n).slice(0, k).map(x => x.f);
+        const left = pick(fit.filter(f => !used.includes(f)), 3), again = pick(fit.filter(f => !left.includes(f)), 3 - left.length); // 先出未推薦過的，不夠才由頭再來
+        return { mood, short, films: [...left, ...again], used: again.length ? [...left, ...again] : [...used, ...left] };
       };
       const [now, setNow] = useState(() => draw('', false, []));
       useEffect(() => { ref.current.scrollIntoView({ block: 'nearest' }); }, []);
@@ -2480,7 +2517,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     <p className="font-book text-[16px] leading-snug text-slate-800 break-words">{f.zh}</p>
                     <p className="text-[13px] leading-5 text-slate-600 break-words">{f.en}</p>
                     <p className="text-[13px] leading-5 text-slate-600">{filmLong(f)}</p>
-                    <p className="text-[14px] leading-6 text-slate-800 mt-1">{f.why}</p>
+                    {f.why && <p className="text-[14px] leading-6 text-slate-800 mt-1">{f.why}</p>}
                     {too.length > 0 && <p className="text-[13px] leading-5 font-bold text-[#8d1f2c]">{too.join('、')} 的片單也有</p>}
                     <button type="button" data-film-add disabled={added} onClick={() => onAdd(f.text)} className={`mt-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-bold ${added ? 'text-emerald-700' : 'border-2 border-brand-300 bg-white text-brand-700'}`}>{added ? <React.Fragment><i className="fa-solid fa-check mr-1.5"></i>放進片單了</React.Fragment> : '＋ 放進片單'}</button>
                   </div>
@@ -2488,6 +2525,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             </div>
             {!now.films.length && <p className="py-5 text-center text-sm text-slate-600">這一類的都在你們的片單上了。</p>}
             <button type="button" data-more-films onClick={() => setNow(draw(now.mood, now.short, now.used))} className={bingoBtnMain + ' w-full'}>換三套看看</button>
+            {FILM_LIB.at && <p data-film-lib className="mt-2 text-[13px] leading-5 text-slate-600 text-center">片庫有 {FILMS.length} 套，每星期自動加新片，上次是 {dayText(FILM_LIB.at)}。新片簡介來自維基百科。</p>}
           </div>
         </div>
       );
@@ -2531,7 +2569,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                         {onOpen && g && <button type="button" onClick={() => onOpen(g)} className="ml-1.5 px-2 rounded-full bg-brand-50 border border-brand-200 text-brand-700 font-bold max-w-full truncate align-bottom">{g.emoji} {goalShort(g)}</button>}</p>
                       {mine && edit === null && <button type="button" data-pen aria-label="改這則日誌" onClick={() => { setEdit(l.id); setSure(false); bingoDrafts['edit' + l.id] = l.text; }} className="absolute -top-2.5 -right-2 w-11 h-11 text-slate-400"><i className="fa-solid fa-pen text-xs"></i></button>}
                     </div>
-                    {l.item && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{g && listKind(g).film ? itemTitle(l.item, g) : l.item}</p>}
+                    {l.item && l.page != null && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-bookmark text-xs mr-1 text-[#d8433f]"></i>{itemTitle(l.item, g || { title: '' })}，看到{placeText(l.page, l.unit)}</p>}
+                    {l.item && l.page == null && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{g && listKind(g).film ? itemTitle(l.item, g) : l.item}</p>}
                     {edit === l.id ? <div className="mt-1">
                       <BingoWrite id={'edit' + l.id} hint="改這則日誌" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
                         <button type="button" data-tear onClick={() => { if (!sure) { setSure(true); return; } delete bingoDrafts['edit' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ` px-3 ${sure ? 'bg-red-50 text-red-700' : 'text-slate-500'}`}>{sure ? '確定刪除？' : '刪除'}</button>
@@ -2547,16 +2586,64 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       );
     }
 
+    // 今天看到哪裡：第一次順便填全書幾頁，之後只填一個數字
+    function BookmarkForm({ it, read, onMark, onTotal }) {
+      const known = it.unit === '%' || !!it.pages, [setup, setSetup] = useState(!known), [unit, setUnit] = useState(it.unit || '頁'), [total, setTotal] = useState(it.pages ? String(it.pages) : ''), [n, setN] = useState('');
+      const digits = (t) => t.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/\D/g, '').slice(0, 5), whole = unit === '%' ? 100 : Number(total) || 0, over = n !== '' && whole > 0 && Number(n) > whole, same = unit === (it.unit || '頁') && (unit === '%' || (Number(total) || 0) === (it.pages || 0));
+      const box = 'flex items-center gap-1.5 min-h-[48px] rounded-2xl border-2 border-slate-200 bg-white px-3 text-[15px] text-slate-600 focus-within:border-brand-400', field = 'flex-1 min-w-0 w-0 h-11 bg-transparent text-base font-bold text-slate-800 focus:outline-none placeholder:font-normal placeholder:text-slate-400';
+      const about = { unit, pages: unit === '%' ? null : Number(total) || null };
+      return (
+        <div data-bookmark className="mt-3 pt-3 border-t-2 border-dotted border-[#ecdfc6]">
+          <div className="flex items-center justify-between min-h-[32px]"><h5 className="text-[14px] font-bold text-slate-700">今天看到哪裡？</h5>
+            {known && <button type="button" data-total-edit aria-expanded={setup} onClick={() => setSetup(!setup)} className="min-h-[44px] min-w-[44px] -my-1.5 px-1 text-right text-[13px] text-slate-500 underline underline-offset-4 decoration-slate-300">{setup ? '收起' : it.unit === '%' ? '用 % 記' : `全書 ${it.pages} ${it.unit || '頁'}`}</button>}</div>
+          {setup && <div className="mt-1.5 mb-2 flex gap-2">
+            <div role="group" aria-label="用甚麼來記" className="flex shrink-0 rounded-2xl border-2 border-slate-200 bg-white p-0.5">{READ_UNITS.map(u => <button key={u} type="button" data-unit={u} aria-pressed={unit === u} onClick={() => setUnit(u)} className={`w-10 min-h-[44px] rounded-xl text-[15px] font-bold ${unit === u ? 'bg-brand-100 text-brand-800' : 'text-slate-500'}`}>{u}</button>)}</div>
+            {unit === '%' ? <p className="flex-1 self-center text-[13px] leading-5 text-slate-600">電子書用這個最方便。</p> : <label className={box + ' flex-1 min-w-0'}><span className="shrink-0">全書</span><input data-total inputMode="numeric" value={total} onChange={e => setTotal(digits(e.target.value))} aria-label={`全書多少${unit}`} placeholder="可不填" className={field} /><span className="shrink-0">{unit}</span></label>}
+          </div>}
+          <div className="flex gap-2">
+            <label className={box + ' flex-1 min-w-0'}>{unit !== '%' && <span className="shrink-0">第</span>}<input data-page inputMode="numeric" value={n} onChange={e => setN(digits(e.target.value))} aria-label={unit === '%' ? '看到百分之幾' : `看到第幾${unit}`} placeholder={read && read.last.unit === unit ? String(read.last.page) : ''} className={field} /><span className="shrink-0">{unit}</span></label>
+            {setup && known && n === '' ? <button type="button" data-total-save disabled={same} onClick={() => { onTotal(about); setSetup(false); }} className={bingoBtnMain + ' px-5 shrink-0'}>改好</button> : <button type="button" data-mark disabled={!Number(n) || over} onClick={() => { onMark(Number(n), about); setN(''); setSetup(false); }} className={bingoBtnMain + ' px-5 shrink-0'}>夾書籤</button>}
+          </div>
+          {over && <p className="mt-1.5 text-[13px] font-bold text-red-700">{unit === '%' ? '最多是 100%。' : `全書是 ${whole} ${unit}，要改可以按上面。`}</p>}
+        </div>
+      );
+    }
+    // 這本書的足跡：自己的可以補一句感想，或者拿走
+    function BookSteps({ list, me, today, many, nameOf, edit, setEdit, onText, onRemove }) {
+      const [all, setAll] = useState(false), shown = all ? list : list.slice(0, 5);
+      return (
+        <div data-steps className="mt-4">
+          <h5 className="text-[14px] font-bold text-slate-700 mb-1">這本書的足跡</h5>
+          {shown.map(l => { const day = formatLocalDate(new Date(l.at)), mine = l.by === me, text = l.bare ? '' : l.text, Row = mine && edit !== l.id ? 'button' : 'div'; return (
+            <div key={l.id} data-step={l.id}>
+              <Row {...(Row === 'button' ? { type: 'button', onClick: () => { bingoDrafts['step' + l.id] = text; setEdit(l.id); }, 'aria-label': `${dayText(day)}，${placeText(l.page, l.unit)}，改這一筆` } : {})} className="w-full flex gap-2.5 min-h-[44px] py-2.5 text-left text-[14px] leading-6">
+                <span className="w-[72px] shrink-0 text-slate-500">{day === today ? '今天' : dayText(day)}{many && <b className="block text-[13px] leading-5 truncate">{nameOf(l.by)}</b>}</span>
+                <span className="shrink-0 min-w-[62px] font-bold text-slate-800">{placeText(l.page, l.unit)}</span>
+                <span className="flex-1 min-w-0 text-slate-700 break-words whitespace-pre-wrap">{edit === l.id ? '' : text}</span>
+                {Row === 'button' && <i className="fa-solid fa-pen text-[11px] text-slate-300 self-center"></i>}
+              </Row>
+              {mine && edit === l.id && <div className="mb-2"><BingoWrite id={'step' + l.id} hint="寫句感想？會放進日誌" onSend={t => { onText(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['step' + l.id]; setEdit(null); }}>
+                <button type="button" data-step-drop onClick={() => { delete bingoDrafts['step' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ' px-3 text-slate-500'}>拿走這筆</button>
+              </BingoWrite></div>}
+            </div>); })}
+          {!all && list.length > 5 && <button type="button" data-steps-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看更早的</button>}
+        </div>
+      );
+    }
+
     // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由大家的書架點進來的那一本
-    function BingoItems({ goal, items, mine, on, title, first, nameOf, wanted, onAdd, onCross, onDrop, onNote }) {
+    function BingoItems({ goal, items, mine, on, title, first, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
       const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(goal.title))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false);
-      const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), it = items.find(i => i.id === pick) || items.find(i => !i.done) || items[0];
+      const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), [step, setStep] = useState(null);
+      // 打開時先抽出正在讀的那一本：最近夾過書籤的
+      const reads = {}; if (kind.book) items.forEach(i => { reads[i.id] = readingOf(i, steps[i.id], person); });
+      const reading = items.filter(i => !i.done && reads[i.id]).sort((a, b) => reads[a.id].last.at < reads[b.id].last.at ? 1 : -1)[0], it = items.find(i => i.id === pick) || reading || items.find(i => !i.done) || items[0], read = it && reads[it.id];
       useEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; } }, [text, open]);
       useEffect(() => { if (first && top.current) setTimeout(() => top.current && top.current.scrollIntoView({ block: 'start' }), 60); }, []);
       if (!items.length && !mine) return null;
       if (!items.length && !open && !film) return <button type="button" data-list-open onClick={() => setOpen(true)} className={bingoBtn + ' w-full border-2 border-dashed border-slate-300 text-slate-600'}>＋ 加一張清單，做完一項按一下</button>;
-      const looks = bookSkins(items), name = it && bookName(it.text), look = it && film && filmOf(it.text), choose = (x) => { setPick(x.id); setAsk(false); if (note !== x.id) setNote(null); if (film && ref2.current) ref2.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
-      const status = it && (it.done ? `🌼 ${dayText(it.done)}${kind.verb}${goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}` : on ? `還未${kind.verb}` : '1 月 1 日開始');
+      const looks = bookSkins(items), name = it && bookName(it.text), look = it && film && filmOf(it.text), choose = (x) => { setPick(x.id); setAsk(false); setStep(null); if (note !== x.id) setNote(null); if (film && ref2.current) ref2.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+      const status = it && (it.done ? `🌼 ${dayText(it.done)}${kind.verb}${goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}` : read ? `${dayText(read.since)}開始讀` : on ? `還未${kind.verb}` : '1 月 1 日開始');
       const actions = it && mine && <React.Fragment>
         {!it.done && on && <button type="button" data-cross onClick={() => { setPick(it.id); setAsk(false); setNote(it.id); onCross(it, true); }} className={bingoBtnMain + ' flex-1 !px-2'}>{kind.verb}了</button>}
         {!it.done && <button type="button" data-item-drop onClick={() => { if (ask) { setAsk(false); setPick(null); onDrop(it); } else { setPick(it.id); setAsk(true); } }} className={bingoBtn + ` px-3 border-2 ${ask ? 'border-red-300 bg-red-50 text-red-700' : 'border-[#ecdfc6] bg-white text-slate-600'}`}>{ask ? '確定拿走？' : '拿走'}</button>}
@@ -2578,7 +2665,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </div>}
           {it && film && <div ref={ref2} data-item={it.id} className="scroll-mt-4">
             <Cinema it={it} who={goal.who} sign={it.done ? '看過了' : on ? '今晚看這套？' : '即將上映'} status={status} />
-            {(mine || (look && look.f)) && <div className="mt-2.5 flex gap-2">{actions}{look && look.f && <a data-where href={'https://www.justwatch.com/uk/search?q=' + encodeURIComponent(look.f.en)} target="_blank" rel="noreferrer" className={bingoBtn + ' px-3 border-2 border-[#ecdfc6] bg-white text-slate-600 inline-flex items-center justify-center whitespace-nowrap'}>哪裡有得看</a>}</div>}
+            {mine && <div className="mt-2.5 flex gap-2">{actions}</div>}
             {writeNote}
           </div>}
           {picks && (shop ? <div className="mt-3"><FilmPicker items={items} wanted={wanted} onAdd={t => { onAdd([t]); setOpen(false); }} onClose={() => setShop(false)} /></div> : <button type="button" data-pick-films onClick={() => setShop(true)} className={bingoBtn + ` w-full border-2 border-[#ecd6ab] bg-[#fff6e0] text-[#7a1822] ${items.length ? 'mt-2.5' : ''}`}>🍿 不知道看甚麼？幫{goal.who.length > 1 ? '我們' : '我'}選</button>)}
@@ -2597,19 +2684,24 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </div>}
           {it && film && !all && (todo.length > 12 || seen.length > 5) && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整張片單</button>}
           {it && !film && <React.Fragment>
-            <Bookcase><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
+            <Bookcase><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id], read: reads[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
             {!all && items.length > 28 && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整個{kind.name}</button>}
             <div data-item={it.id} className="mt-3 rounded-2xl border-2 border-[#ecdfc6] bg-[#fdf8ee] p-3">
               <div className="flex gap-3.5">
-                <BookCover key={it.id} it={it} skin={looks[it.id]} />
+                <BookCover key={it.id} it={it} skin={looks[it.id]} read={read} />
                 <div className="flex-1 min-w-0 flex flex-col">
                   <p data-item-name className="font-book text-[17px] leading-snug text-slate-800 break-words">{name.title}</p>
                   {name.by && <p className="text-[13px] text-slate-600 mt-0.5 break-words">{name.by}</p>}
                   <p className="text-[13px] text-slate-600 mt-1">{status}</p>
+                  {!it.done && read && <p data-place className="text-[14px] leading-6 font-bold text-brand-700">{read.total > 0 && read.last.unit !== '%' && read.last.unit === (it.unit || '頁') ? <React.Fragment><span className="inline-block">{read.text}，</span><span className="inline-block">共 {read.total} {read.last.unit}</span></React.Fragment> : read.text}</p>}
+                  {!it.done && kind.book && goal.who.filter(p => p !== person).map(p => { const o = readingOf(it, steps[it.id], p); return o && <p key={p} className="text-[13px] leading-5 text-slate-600">{nameOf(p)} {o.text}</p>; })}
                   {mine && <div className="mt-auto pt-2 flex gap-2">{actions}</div>}
                 </div>
               </div>
               {writeNote}
+              {kind.book && mine && !it.done && <BookmarkForm key={'mark' + it.id + (it.unit || '') + (it.pages || '')} it={it} read={read} onTotal={v => onTotal(it, v)} onMark={(n, v) => { setPick(it.id); setAsk(false); setStep(onMark(it, n, v)); }} />}
+              {mine && !it.done && read && (read.at === 1 ? <p data-end className="mt-2 text-[13px] text-slate-600">{on ? '看到最後了，讀完就按上面的「讀完了」。' : '看到最後了，1 月 1 日就可以按「讀完了」。'}</p> : read.end && <p data-end className="mt-2 text-[13px] text-slate-600">{read.end > today ? `照最近的速度，大約 ${dayText(read.end)}讀完` : '照最近的速度，差不多讀完了'}</p>)}
+              {kind.book && (steps[it.id] || []).length > 0 && <BookSteps key={'steps' + it.id} list={[...steps[it.id]].reverse()} me={mine ? me : null} today={today} many={goal.who.length > 1} nameOf={nameOf} edit={step} setEdit={setStep} onText={onStepText} onRemove={onStepDrop} />}
             </div>
           </React.Fragment>}
           {mine && <p className="text-[13px] text-slate-600 mt-2">{!on ? `現在可以先放上來，1 月 1 日開始${kind.verb}一${kind.unit}就按一下。` : goal.every === 'year' && items.length ? `${kind.verb}一${kind.unit}，就算做了一次，${film ? '會撕下一張票根' : '也有小苗伙伴坐上去'}。` : `${kind.verb}一${kind.unit}，就當今天做了一次。`}</p>}
@@ -2785,12 +2877,28 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         onOp('add', ['logs'], id, { id, by: me, at: bingoNow().toISOString(), text, ...(g ? { goal: g.id } : {}), ...(it ? { itemId: it.id, item: it.text } : {}) });
         setNote({ text: '📖 寫進日誌了' });
       };
+      // 夾書籤：同一天再夾，就改今天那一筆
+      const steps = useMemo(() => bookMarks(data), [data]);
+      const markPage = (g, it, page, about) => {
+        const at = bingoNow().toISOString(), old = (steps[it.id] || []).filter(l => l.by === me && formatLocalDate(new Date(l.at)) === today).pop(), place = { at, page, unit: about.unit, of: about.unit === '%' ? 100 : about.pages }, plain = `看到${placeText(page, about.unit)}`;
+        const id = old ? old.id : 'l' + bingoId(), ops = [old ? { kind: 'update', sub: ['logs'], id, value: { ...place, ...(old.bare ? { text: plain } : {}) } } : { kind: 'add', sub: ['logs'], id, value: { id, by: me, text: plain, bare: true, goal: g.id, itemId: it.id, item: it.text, ...place } }];
+        if ((it.unit || null) !== about.unit || (it.pages || null) !== about.pages) ops.push({ kind: 'update', sub: ['lists', g.id], id: it.id, value: about });
+        onOps(ops); if (phase === 'on') answered(g); setNote({ text: `🔖 夾好了，${placeText(page, about.unit)}` });
+        return id;
+      };
+      const bookProps = (g) => ({ me, today, person: g.who.includes(viewing) ? viewing : g.who[0], steps,
+        onMark: (it, n, about) => markPage(g, it, n, about), onTotal: (it, about) => { onOp('update', ['lists', g.id], it.id, about); setNote({ text: '📚 改好了' }); },
+        onStepText: (l, text) => { onOp('update', ['logs'], l.id, l.bare ? { text, bare: null } : { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 寫進日誌了' }); }, onStepDrop: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '拿走了這一筆' }); } });
+      // 拿走一本書，沒有寫感想的書籤也一起拿走
+      const dropItem = (g, it) => onOps([{ kind: 'remove', sub: ['lists', g.id], id: it.id }, ...(steps[it.id] || []).filter(l => l.bare).map(l => ({ kind: 'remove', sub: ['logs'], id: l.id }))]);
       const logProps = { goalMap, me, people, onEdit: (l, text) => { onOp('update', ['logs'], l.id, { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 改好了' }); }, onRemove: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '刪除了這則日誌' }); } };
       const feed = useMemo(() => bingoFeed(data, goalMap), [data]);
-      // 每人一層：先放最近讀完的，再放未讀的
-      const shelves = people.map(p => ({ p, books: cards[p.id].filter(Boolean).flatMap(id => { const l = bingoItems(data, id), looks = bookSkins(l); return [...l.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1).slice(-6), ...l.filter(i => !i.done)].map(it => ({ it, g: goalMap[id], skin: looks[it.id] })); }) })).filter(x => x.books.length);
+      // 每人一層：先放最近讀完的，再放正在讀的，然後是未讀的
+      const shelves = people.map(p => ({ p, books: cards[p.id].filter(Boolean).flatMap(id => { const l = bingoItems(data, id), looks = bookSkins(l); return [...l.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1).slice(-6), ...l.filter(i => !i.done && steps[i.id]), ...l.filter(i => !i.done && !steps[i.id])].map(it => ({ it, g: goalMap[id], skin: looks[it.id], read: readingOf(it, steps[it.id], p.id) })); }) })).filter(x => x.books.length);
       // 室友片單上想看的片：推薦時順便說一聲
-      const wantedFilms = useMemo(() => { const out = new Map(); people.filter(p => p.id !== me).forEach(p => cards[p.id].filter(Boolean).forEach(id => { const g = goalMap[id]; if (g && listKind(g).film) bingoItems(data, id).forEach(i => { const f = !i.done && filmOf(i.text).f; if (f && !(out.get(f) || []).includes(p.name)) out.set(f, [...(out.get(f) || []), p.name]); }); })); return out; }, [data, me]);
+      const [filmsIn, setFilmsIn] = useState(false);
+      useEffect(() => { let off = false; loadFilms().then(ok => { if (ok && !off) setFilmsIn(true); }); return () => { off = true; }; }, []);
+      const wantedFilms = useMemo(() => { const out = new Map(); people.filter(p => p.id !== me).forEach(p => cards[p.id].filter(Boolean).forEach(id => { const g = goalMap[id]; if (g && listKind(g).film) bingoItems(data, id).forEach(i => { const f = !i.done && filmOf(i.text).f; if (f && !(out.get(f) || []).includes(p.name)) out.set(f, [...(out.get(f) || []), p.name]); }); })); return out; }, [data, me, filmsIn]);
       const openGoal = (g) => { const p = g.who.includes(me) ? me : g.who[0]; setViewing(p); setOpenId(g.id); };
       const celebrate = (g, cell, after, plain) => {
         const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
@@ -3014,14 +3122,14 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 {mineOpen && phase === 'on' && open.level && <BingoLevelLog key={open.id} goal={open} cell={openCell} onSet={v => setLevel(open, v)} onDrop={x => dropLevel(open, x)} />}
                 {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && !byList && !openCell.listed.has(day) && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
                   <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
-                {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} title={(open.who.length > 1 ? '一起的' : mineOpen ? '我的' : `${nameOf(viewing)} 的`) + listKind(open).name} first={picked} nameOf={nameOf} wanted={wantedFilms} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} onDrop={it => onOp('remove', ['lists', open.id], it.id)} onNote={(it, t) => writeLog(t, open, it)} />}
+                {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} title={(open.who.length > 1 ? '一起的' : mineOpen ? '我的' : `${nameOf(viewing)} 的`) + listKind(open).name} first={picked} nameOf={nameOf} wanted={wantedFilms} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} {...bookProps(open)} onDrop={it => dropItem(open, it)} onNote={(it, t) => writeLog(t, open, it)} />}
                 {mineOpen && phase === 'on' && !open.level && !byList && (
                   <div>
                     <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
                     <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(n => { const d = isoAdd(day, -n), on = openCell.dates.has(d), off = d < BINGO_START; return <button key={d} type="button" data-day={d} disabled={off} aria-pressed={on} aria-label={d} onClick={() => tap(open, d, true)} className={`h-12 rounded-xl border-2 text-sm font-bold ${off ? 'opacity-30' : ''} ${on ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 text-slate-600'}`}>{n ? '一二三四五六日'[isoDow(d)] : '今'}</button>; })}</div>
                   </div>
                 )}
-                {(() => { const list = (data.logs || []).filter(l => l.goal === open.id).sort((a, b) => a.at < b.at ? 1 : -1); return (me || list.length > 0) && (
+                {(() => { const list = (data.logs || []).filter(l => l.goal === open.id && !l.bare).sort((a, b) => a.at < b.at ? 1 : -1); return (me || list.length > 0) && (
                   <section data-goal-logs>
                     <h4 className="text-base font-bold text-slate-800 mb-2">📖 日誌</h4>
                     {me && <BingoWrite key={'write' + open.id} id={'goal' + open.id} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={t => writeLog(t, open)} />}
