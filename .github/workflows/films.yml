@@ -1,0 +1,30 @@
+name: 每星期更新片庫
+on:
+  schedule:
+    - cron: '23 5 * * 1' # 每星期一早上
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/update-films.mjs', '.github/workflows/films.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: films
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/scripts/update-films.mjs
+      - name: 存回倉庫，請 Pages 重新發佈
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add films.json
+          if git diff --cached --quiet; then echo "沒有改變"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "片庫自動更新 $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::未能請 Pages 重新發佈"

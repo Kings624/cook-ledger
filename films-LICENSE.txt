@@ -1,0 +1,9 @@
+films.json is generated weekly by .github/scripts/update-films.mjs.
+
+Titles, dates, running times, directors, cast and genres: Wikidata, CC0 1.0.
+https://www.wikidata.org/
+
+Hong Kong titles and the one-line story descriptions ("why") are taken, sometimes shortened,
+from Chinese Wikipedia articles by their contributors, CC BY-SA 4.0. Each film's "wiki" field
+is the article title: https://zh.wikipedia.org/wiki/<title>
+https://creativecommons.org/licenses/by-sa/4.0/
