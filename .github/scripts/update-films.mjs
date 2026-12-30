@@ -58,10 +58,10 @@ for (const e of films) {
   const min = Math.round(Math.max(0, ...vals(e, 'P2047').filter(v => /Q7727$/.test(v.unit)).map(v => +v.amount))); if (min && min < 60) { skip('短片'); continue; }
   const rt = ((e.claims || {}).P444 || []).filter(c => c.mainsnak.datavalue && ((c.qualifiers || {}).P447 || []).some(q => q.datavalue && q.datavalue.value.id === 'Q105584')).map(c => parseInt(c.mainsnak.datavalue.value)).filter(n => n <= 100); if (rt.length && Math.max(...rt) < 50) { skip('口碑'); continue; }
   const from = refs(e, 'P495'), asian = from.length && ASIA.has(from[0]), names = (p, n) => refs(e, p).slice(0, n).map(x => { const z = label(x, ZH), en = label(x, ['en', 'mul']); return (asian && han(z) ? z : en || z).replace(/\s*[（(][^（()）]*[)）]$/, ''); }).filter(Boolean), by = names('P57', 2); if (!by.length) { skip('沒有導演'); continue; }
-  good.push({ e, date, genres, min, from, names, by });
+  good.push({ e, date, genres, min, from, asian, names, by });
 }
 const pages = await wiki(good.filter(x => !have.has(x.e.id)).map(x => x.e.sitelinks.zhwiki.title));
-for (const { e, date, genres, min, from, names, by } of good) {
+for (const { e, date, genres, min, from, asian, names, by } of good) {
   const was = out.get(e.id), w = pages[e.sitelinks.zhwiki.title] || { title: '', why: '' }, zh = w.title || (was && was.zh) || label(e.id, ZH) || e.sitelinks.zhwiki.title.replace(/\s*[（(][^（()）]*[)）]$/, '');
   const en = (e.sitelinks.enwiki ? e.sitelinks.enwiki.title : label(e.id, ['en', 'mul'])).replace(/\s*\([^)]*film[^)]*\)$/, ''), docu = genres.some(g => /documentary/.test(g)), cast = docu ? [] : names('P161', 3), voice = docu ? [] : names('P725', 3), tags = Object.keys(TAG).filter(k => genres.some(g => TAG[k].test(g)));
   if (!tags.includes('a') && refs(e, 'P31').some(x => ['Q29168811', 'Q20650540', 'Q202866'].includes(x))) tags.push('a'); if (!tags.length && genres.some(g => /science fiction/.test(g))) tags.push('t');
