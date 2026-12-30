@@ -203,6 +203,13 @@
     .cover-label { position: absolute; top: 9px; right: 9px; background: #fffaf0; color: #33241a; border: 1px solid rgba(51, 36, 26, .35); outline: 2px solid #fffaf0; border-radius: 1px; padding: 5px 3px; line-height: 1.22; }
     .cover-label.up { writing-mode: vertical-rl; box-sizing: content-box; }
     @media (prefers-reduced-motion: reduce) { .book-friend.hop { animation: none; } .book-slot { transition: none; } }
+    /* 書架可以收起：收起時是關上門的書櫃 */
+    .case-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1); } .case-fold > div { min-height: 0; overflow: hidden; } .case-fold[data-folded] { grid-template-rows: 0fr; } .case-fold[data-folded] > div { visibility: hidden; transition: visibility 0s .32s; }
+    .case-bar { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; color: #fff6e0; background: linear-gradient(#a8743f, #96642f); transition: height .32s cubic-bezier(.4, 0, .2, 1); }
+    .case-bar[aria-expanded=false] { height: 84px; background: radial-gradient(circle at calc(50% - 13px) 50%, #ffd98a 4px, #6d451f 4.5px 5.5px, #0000 6px), radial-gradient(circle at calc(50% + 13px) 50%, #ffd98a 4px, #6d451f 4.5px 5.5px, #0000 6px), linear-gradient(90deg, #0000 calc(50% - 1px), #6d451f calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px)), #a8743f; }
+    .case-bar[aria-expanded=false]::before, .case-bar[aria-expanded=false]::after { content: ''; position: absolute; top: 9px; bottom: 9px; width: calc(50% - 40px); border: 2px solid #8a5a2c; border-radius: 6px; box-shadow: inset 0 2px 0 rgba(60, 34, 10, .25), 0 1px 0 rgba(255, 235, 200, .28); } .case-bar::before { left: 11px; } .case-bar::after { right: 11px; }
+    .case-plate { position: absolute; z-index: 1; left: min(24px, calc(50% - 108px)); white-space: nowrap; top: 50%; transform: translateY(-50%); border: 1px solid #7a4f2a; border-radius: 4px; background: #fff6e0; padding: 2px 9px; color: #4a3018; }
+    @media (prefers-reduced-motion: reduce) { .case-fold, .case-bar, .case-fold[data-folded] > div { transition: none; } }
     /* 看到哪裡：書背的紅書籤越讀越長，封面由下至上上色 */
     .ribbon { position: absolute; z-index: 2; top: -5px; right: 1px; width: 6px; background: #d8433f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); transition: height .7s cubic-bezier(.3, 0, .2, 1); } .ribbon-s { top: -4px; right: 0; width: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 3px), 0 100%); }
     .cover-veil { position: absolute; top: 0; left: 0; right: 0; background: rgba(253, 248, 238, .64); border-bottom: 2px dashed #fffaf0; transition: height .7s cubic-bezier(.3, 0, .2, 1); }
@@ -2071,7 +2078,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <section>
               <Bookcase><BookShelf books={['小王子', '西遊記', '傲慢與偏見', '老人與海', '紅樓夢', 'Emma', '三國演義'].map((text, i) => ({ g: { title: '讀書' }, skin: [2, 6, 0, 8, 9, 10, 1][i], it: { id: 'demo' + i * 7, text, done: i < 3 ? `${BINGO_YEAR}-0${2 + i * 3}-10` : null } }))} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
               <h4 className={h + ' mt-2'}>📚 書架和日誌</h4>
-              <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 書架」。</p>
+              <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 書架」，不看的時候可以收起。</p>
               <p className={p}>每個目標都可以寫日誌，會自動記下時間。三個人都看得到，也可以在室友的目標留言。</p>
             </section>
             <section>
@@ -2275,7 +2282,17 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
         </div>
       );
     }
-    const Bookcase = ({ children }) => <div className="rounded-2xl overflow-hidden border-[6px] border-[#a06d3e] bg-[#8e5f35]">{children}</div>;
+    // fold：[收起了嗎, 改]，有給就多一條「收起」；記在這部裝置
+    const Bookcase = ({ children, fold, name = '書架' }) => <div className="rounded-2xl overflow-hidden border-[6px] border-[#a06d3e] bg-[#8e5f35]">
+      {fold ? <React.Fragment>
+        <div className="case-fold" data-folded={fold[0] ? '' : undefined}><div inert={fold[0] ? '' : undefined}>{children}</div></div>
+        <button type="button" data-fold aria-expanded={!fold[0]} onClick={() => fold[1](!fold[0])} className="case-bar text-[13px] font-bold"><span className={fold[0] ? 'case-plate' : ''}>{fold[0] ? '打開' : '收起'}{name}<i className={`fa-solid fa-chevron-${fold[0] ? 'down' : 'up'} text-[11px] ml-1.5`}></i></span></button>
+      </React.Fragment> : children}
+    </div>;
+    function useFold(id) {
+      const key = 'ROOM204_SHELF_FOLDED_' + id, [on, setOn] = useState(() => { try { return localStorage.getItem(key) === '1'; } catch (e) { return false; } });
+      return [on, (v) => { setOn(v); try { if (v) localStorage.setItem(key, '1'); else localStorage.removeItem(key); } catch (e) {} }];
+    }
     // 抽出來那本的封面：書皮和書背同一種顏色，圖案由 id 決定
     function BookCover({ it, skin, read }) {
       const h = bookHash(it.id), { title } = bookName(it.text), [bg, ink, a] = BOOK_SKINS[skin], up = hasHan(title), text = clipText(title, up ? 21 : 26), n = textUnits(text), cols = n <= 6 ? 1 : n <= 14 ? 2 : 3, size = up ? [15, 13.5, 11.5][cols - 1] : n <= 9 ? 15 : 12.5;
@@ -2596,9 +2613,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         <div data-bookmark className="mt-3 pt-3 border-t-2 border-dotted border-[#ecdfc6]">
           <div className="flex items-center justify-between min-h-[32px]"><h5 className="text-[14px] font-bold text-slate-700">今天看到哪裡？</h5>
             {known && <button type="button" data-total-edit aria-expanded={setup} onClick={() => setSetup(!setup)} className="min-h-[44px] min-w-[44px] -my-1.5 px-1 text-right text-[13px] text-slate-500 underline underline-offset-4 decoration-slate-300">{setup ? '收起' : it.unit === '%' ? '用 % 記' : `全書 ${it.pages} ${it.unit || '頁'}`}</button>}</div>
-          {setup && <div className="mt-1.5 mb-2 flex gap-2">
+          {setup && <div className="mt-1.5 mb-2 flex flex-wrap gap-2">
             <div role="group" aria-label="用甚麼來記" className="flex shrink-0 rounded-2xl border-2 border-slate-200 bg-white p-0.5">{READ_UNITS.map(u => <button key={u} type="button" data-unit={u} aria-pressed={unit === u} onClick={() => setUnit(u)} className={`w-10 min-h-[44px] rounded-xl text-[15px] font-bold ${unit === u ? 'bg-brand-100 text-brand-800' : 'text-slate-500'}`}>{u}</button>)}</div>
-            {unit === '%' ? <p className="flex-1 self-center text-[13px] leading-5 text-slate-600">電子書用這個最方便。</p> : <label className={box + ' flex-1 min-w-0'}><span className="shrink-0">全書</span><input data-total inputMode="numeric" value={total} onChange={e => setTotal(digits(e.target.value))} aria-label={`全書多少${unit}`} placeholder="可不填" className={field} /><span className="shrink-0">{unit}</span></label>}
+            {unit === '%' ? <p className="flex-1 self-center text-[13px] leading-5 text-slate-600">電子書用這個最方便。</p> : <label className={box + ' flex-1 min-w-[9.5rem]'}><span className="shrink-0">全書</span><input data-total inputMode="numeric" value={total} onChange={e => setTotal(digits(e.target.value))} aria-label={`全書多少${unit}`} placeholder="可不填" className={field} /><span className="shrink-0">{unit}</span></label>}
           </div>}
           <div className="flex gap-2">
             <label className={box + ' flex-1 min-w-0'}>{unit !== '%' && <span className="shrink-0">第</span>}<input data-page inputMode="numeric" value={n} onChange={e => setN(digits(e.target.value))} aria-label={unit === '%' ? '看到百分之幾' : `看到第幾${unit}`} placeholder={read && read.last.unit === unit ? String(read.last.page) : ''} className={field} /><span className="shrink-0">{unit}</span></label>
@@ -2633,7 +2650,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
     // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由大家的書架點進來的那一本
     function BingoItems({ goal, items, mine, on, title, first, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
-      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(goal.title))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false);
+      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(goal.title))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
       const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), [step, setStep] = useState(null);
       // 打開時先抽出正在讀的那一本：最近夾過書籤的
       const reads = {}; if (kind.book) items.forEach(i => { reads[i.id] = readingOf(i, steps[i.id], person); });
@@ -2645,7 +2662,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const looks = bookSkins(items), name = it && bookName(it.text), look = it && film && filmOf(it.text), choose = (x) => { setPick(x.id); setAsk(false); setStep(null); if (note !== x.id) setNote(null); if (film && ref2.current) ref2.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
       const status = it && (it.done ? `🌼 ${dayText(it.done)}${kind.verb}${goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}` : read ? `${dayText(read.since)}開始讀` : on ? `還未${kind.verb}` : '1 月 1 日開始');
       const actions = it && mine && <React.Fragment>
-        {!it.done && on && <button type="button" data-cross onClick={() => { setPick(it.id); setAsk(false); setNote(it.id); onCross(it, true); }} className={bingoBtnMain + ' flex-1 !px-2'}>{kind.verb}了</button>}
+        {!it.done && on && <button type="button" data-cross onClick={() => { setPick(it.id); setAsk(false); setNote(it.id); onCross(it, true); }} className={bingoBtnMain + ' flex-1 min-w-[4.5rem] whitespace-nowrap !px-2'}>{kind.verb}了</button>}
         {!it.done && <button type="button" data-item-drop onClick={() => { if (ask) { setAsk(false); setPick(null); onDrop(it); } else { setPick(it.id); setAsk(true); } }} className={bingoBtn + ` px-3 border-2 ${ask ? 'border-red-300 bg-red-50 text-red-700' : 'border-[#ecdfc6] bg-white text-slate-600'}`}>{ask ? '確定拿走？' : '拿走'}</button>}
         {it.done && on && note !== it.id && <button type="button" data-item-note onClick={() => { setPick(it.id); setNote(it.id); }} className={bingoBtn + ' flex-1 px-2 border-2 border-brand-200 bg-white text-brand-700'}>寫感想</button>}
         {it.done && on && <button type="button" data-item-back onClick={() => { setPick(it.id); setNote(null); onCross(it, false); }} className={bingoBtn + ' px-3 border-2 border-[#ecdfc6] bg-white text-slate-600'}>未{kind.verb}</button>}
@@ -2661,11 +2678,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           {film && !items.length && <div className="mb-3"><Cinema who={goal.who} sign={on ? '今晚放映' : '即將上映'} /></div>}
           {mine && open && <div className="flex items-end gap-2 mb-3">
             <textarea ref={ref} data-item-text rows={1} value={text} aria-label="加到清單" placeholder={kind.hint} onChange={e => setText(e.target.value)} className="flex-1 min-w-0 min-h-[48px] rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-base leading-6 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
-            <button type="button" data-item-add disabled={!many.length} onClick={() => { onAdd(many); setText(''); setOpen(false); }} className={bingoBtn + ' shrink-0 px-5 border-2 border-brand-300 text-brand-700 disabled:opacity-40'}>{many.length > 1 ? `加 ${many.length} ${kind.unit}` : '加'}</button>
+            <button type="button" data-item-add disabled={!many.length} onClick={() => { onAdd(many); setText(''); setOpen(false); if (!film) fold[1](false); }} className={bingoBtn + ' shrink-0 px-5 border-2 border-brand-300 text-brand-700 disabled:opacity-40'}>{many.length > 1 ? `加 ${many.length} ${kind.unit}` : '加'}</button>
           </div>}
           {it && film && <div ref={ref2} data-item={it.id} className="scroll-mt-4">
             <Cinema it={it} who={goal.who} sign={it.done ? '看過了' : on ? '今晚看這套？' : '即將上映'} status={status} />
-            {mine && <div className="mt-2.5 flex gap-2">{actions}</div>}
+            {mine && <div className="mt-2.5 flex flex-wrap gap-2">{actions}</div>}
             {writeNote}
           </div>}
           {picks && (shop ? <div className="mt-3"><FilmPicker items={items} wanted={wanted} onAdd={t => { onAdd([t]); setOpen(false); }} onClose={() => setShop(false)} /></div> : <button type="button" data-pick-films onClick={() => setShop(true)} className={bingoBtn + ` w-full border-2 border-[#ecd6ab] bg-[#fff6e0] text-[#7a1822] ${items.length ? 'mt-2.5' : ''}`}>🍿 不知道看甚麼？幫{goal.who.length > 1 ? '我們' : '我'}選</button>)}
@@ -2684,8 +2701,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </div>}
           {it && film && !all && (todo.length > 12 || seen.length > 5) && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整張片單</button>}
           {it && !film && <React.Fragment>
-            <Bookcase><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id], read: reads[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
-            {!all && items.length > 28 && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整個{kind.name}</button>}
+            <Bookcase fold={fold} name={kind.name}><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id], read: reads[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
+            {!all && !fold[0] && items.length > 28 && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整個{kind.name}</button>}
             <div data-item={it.id} className="mt-3 rounded-2xl border-2 border-[#ecdfc6] bg-[#fdf8ee] p-3">
               <div className="flex gap-3.5">
                 <BookCover key={it.id} it={it} skin={looks[it.id]} read={read} />
@@ -2695,7 +2712,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   <p className="text-[13px] text-slate-600 mt-1">{status}</p>
                   {!it.done && read && <p data-place className="text-[14px] leading-6 font-bold text-brand-700">{read.total > 0 && read.last.unit !== '%' && read.last.unit === (it.unit || '頁') ? <React.Fragment><span className="inline-block">{read.text}，</span><span className="inline-block">共 {read.total} {read.last.unit}</span></React.Fragment> : read.text}</p>}
                   {!it.done && kind.book && goal.who.filter(p => p !== person).map(p => { const o = readingOf(it, steps[it.id], p); return o && <p key={p} className="text-[13px] leading-5 text-slate-600">{nameOf(p)} {o.text}</p>; })}
-                  {mine && <div className="mt-auto pt-2 flex gap-2">{actions}</div>}
+                  {mine && <div className="mt-auto pt-2 flex flex-wrap gap-2">{actions}</div>}
                 </div>
               </div>
               {writeNote}
@@ -2801,7 +2818,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [openId, setOpenId] = useState(null);
       const [picked, setPicked] = useState(null); // 由書架點進來的那一本
       useEffect(() => { if (!openId) setPicked(null); }, [openId]);
-      const [guide, setGuide] = useState(false);
+      const [guide, setGuide] = useState(false), houseFold = useFold('house');
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
       const [visit, setVisit] = useState(null);
@@ -3017,7 +3034,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           {shelves.length > 0 && <section data-house-shelf className={card}>
             <h2 className={h2}>📚 204 書架</h2>
             <p className="text-[13px] text-slate-600 mt-1 mb-3">大家想讀的、想看的都在這裡，點一本看看。</p>
-            <Bookcase>{shelves.map(({ p, books }) => <BookShelf key={p.id} small books={books} maxRows={2} plate={p.name} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} end={<PixelPic id={p.id} scale={2} />} endWidth={36} />)}</Bookcase>
+            <Bookcase fold={houseFold}>{shelves.map(({ p, books }) => <BookShelf key={p.id} small books={books} maxRows={2} plate={p.name} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} end={<PixelPic id={p.id} scale={2} />} endWidth={36} />)}</Bookcase>
           </section>}
 
           {me && phase === 'on' && <section className={card}>
