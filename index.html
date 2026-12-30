@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Bingo 頁用的粉圓體，和書名用的思源宋體；不擋住第一次開啟 -->
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <script>
     // Windows 沒有國旗圖案，只會顯示 NL、GB 這樣的字母；測到畫不出來，才改用 flags.woff2（授權見 flags-LICENSE.txt）
     (function () {
@@ -44,6 +46,14 @@
     @font-face { font-family: 'Flags'; src: url('flags.woff2') format('woff2'); font-display: swap; unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F; }
     .no-flags body { font-family: 'Flags', 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
     body { font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .bingo-font { font-family: 'Fredoka', 'Huninn', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .no-flags .bingo-font { font-family: 'Flags', 'Fredoka', 'Huninn', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .bingo-font { font-synthesis: none; } .bingo-font :is(.font-bold, b, h2, h3, h4) { font-weight: 600; -webkit-text-stroke: .4px currentColor; } /* 粉圓只有一種粗幼，描一條細邊比瀏覽器硬加粗清楚 */
+    .bingo-font .font-book, .bingo-font .font-book b { font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif; font-weight: 700; -webkit-text-stroke: 0; }
+    /* 電腦上的捲軸：細一點，不切掉視窗的圓角 */
+    [role="dialog"]::-webkit-scrollbar { width: 14px; }
+    [role="dialog"]::-webkit-scrollbar-track { background: transparent; margin: 24px 0; }
+    [role="dialog"]::-webkit-scrollbar-thumb { background: #cbd5e1; border: 4px solid #fff; border-radius: 9px; }
     .cute-card { border-radius: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
     .cute-card:hover { transform: translateY(-2px); }
 
@@ -175,8 +185,24 @@
     /* Bingo：連成線的格子、還沒長到的植物剪影 */
     .bingo-line { border-color: #ec6f9c !important; box-shadow: 0 0 0 2px #ec6f9c; }
     .log-paper { line-height: 28px; background-image: repeating-linear-gradient(transparent 0 27px, #eadfc8 27px 28px); }
-    .item-line { background: linear-gradient(#10b981, #10b981) no-repeat 0 55% / 0% 2px; transition: background-size .35s ease-out, color .35s; }
-    .item-line.off { background-size: 100% 2px; color: #64748b; }
+    /* 書架。--a 是書背上的花紋顏色 */
+    .shelf-wall { background: linear-gradient(#fdf5e6, #f3e4c8); }
+    .shelf-plank { background: linear-gradient(#cf9a63 0 2px, #b07a47 2px 80%, #8e5f35 80%); box-shadow: 0 5px 7px -3px rgba(80, 48, 16, .35); }
+    .spine { position: relative; display: block; border-radius: 4px 4px 1px 1px; box-shadow: inset 2px 0 0 rgba(255, 255, 255, .25), inset -3px 0 0 rgba(0, 0, 0, .13); }
+    .spine::before, .spine::after { content: ''; position: absolute; left: 0; right: 0; background: var(--a); }
+    .spine-0::before { top: 6px; height: 1.5px; box-shadow: 0 4px 0 var(--a); } .spine-0::after { bottom: 7px; height: 1.5px; box-shadow: 0 -4px 0 var(--a); }
+    .spine-1::before { top: 0; height: 8px; border-radius: 4px 4px 0 0; } .spine-1::after { bottom: 7px; left: calc(50% - 3px); right: auto; width: 6px; height: 6px; border-radius: 50%; }
+    .spine-2::before { bottom: 0; height: 12px; } .spine-2::after { top: 6px; left: 5px; right: 5px; height: 2px; }
+    .spine-3::before { top: 5px; left: calc(50% - 3px); right: auto; width: 6px; height: 6px; transform: rotate(45deg); } .spine-3::after { bottom: 6px; height: 4px; }
+    .spine-text { writing-mode: vertical-rl; position: absolute; inset: 0; margin: auto; width: max-content; text-align: center; clip-path: inset(0 -8px); letter-spacing: .04em; }
+    .spine-text b, .cover-label b { text-combine-upright: all; font-weight: inherit; letter-spacing: 0; font-size: .88em; }
+    .book-slot { position: relative; flex: none; transition: transform .22s ease-out; } .book-slot[data-out] { transform: translateY(-9px); } .book-slot[data-out] .spine { box-shadow: inset 2px 0 0 rgba(255, 255, 255, .25), inset -3px 0 0 rgba(0, 0, 0, .13), 0 0 0 2px #fff, 0 9px 8px 1px rgba(80, 48, 16, .5); }
+    .book-friend { position: absolute; bottom: 100%; left: 50%; margin-left: -10.5px; } .book-friend.hop { animation: friend-hop .7s ease-out; }
+    @keyframes friend-hop { 0% { transform: translateY(26px) scale(.4); opacity: 0; } 55% { transform: translateY(-9px); opacity: 1; } 100% { transform: none; } }
+    .book-cover { position: relative; flex: none; width: 96px; height: 134px; border-radius: 3px 8px 8px 3px; overflow: hidden; box-shadow: 0 6px 14px -4px rgba(70, 42, 16, .5); }
+    .cover-label { position: absolute; top: 9px; right: 9px; background: #fffaf0; color: #33241a; border: 1px solid rgba(51, 36, 26, .35); outline: 2px solid #fffaf0; border-radius: 1px; padding: 5px 3px; line-height: 1.22; }
+    .cover-label.up { writing-mode: vertical-rl; box-sizing: content-box; }
+    @media (prefers-reduced-motion: reduce) { .book-friend.hop { animation: none; } .book-slot { transition: none; } }
     .plant-later { filter: brightness(0); opacity: .13; }
 
     /* 從提醒跳過去時，閃一下目標 */
@@ -445,16 +471,16 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-4'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-5'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 3, 3: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 3, 3: 2, 4: 1 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
     const WHATS_NEW_NEW_COUNT = 7;
     const WHATS_NEW_ITEMS = [
+      { emoji: '📚', title: '204 書架', text: '書單和片單變成真的書架，每本都有自己的書背和封面。點開 Bingo 裡讀書或追劇的目標，一行一本貼進去。1 月 1 日開始，讀完按一下，就有小苗伙伴坐上去，也算做了一次。三個人的書都放在 Bingo 頁的「204 書架」。' },
       { emoji: '🗓️', title: '平均多久做一次，想在哪個季節做', text: '寫「一年學 8 道菜」，馬上看到平均大約一個半月一道。也可以選春、夏、秋、冬或者月份，Bingo 格子的底色會淡淡變成那個季節。之前寫好的目標，點開按「改這個目標」就可以加。' },
-      { emoji: '📚', title: '目標可以加清單', text: '想看的書、想追的劇，點開 Bingo 的目標，一行一項貼進去。1 月 1 日開始，做完按一下就劃掉，書架上那本會有顏色，也算做了一次。' },
       { emoji: '📖', title: '日誌', text: '在 Bingo 頁最下面，每個目標裡面也有。寫下的會自動記日期和時間，三個人都看得到，也可以在室友的目標留言。' },
       { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
       { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
@@ -482,9 +508,9 @@
       { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '一起走回家', text: '1 月 1 日開始，每做一件事，你的小人就走近 204 一點。這星期做到七成左右就到家，窗口會亮起你的燈。' },
       { tab: 'bingo', target: 'bingo-walk', emoji: '🐐', title: '小羊負責送信', text: '看到室友有事還沒做，點一下那個圖案，小羊就會跑過去提醒。對方打開小帳本就看到，做好了按一下就打卡。也可以請小羊去讚人。' },
       { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' },
-      { added: 3, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '目標可以加清單', text: '想看的書、想追的劇，點開那個目標，一行一項貼進去。1 月 1 日開始，做完按一下就劃掉。' },
       { added: 3, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '想記下甚麼就寫在這裡，會自動記日期和時間。三個人都看得到，也可以點開室友的目標留言。' },
-      { added: 4, tab: 'bingo', target: 'bingo-garden', emoji: '🗓️', title: '選一個季節', text: '點開自己的目標，按「改這個目標」，選大概哪個季節或月份想做，格子的底色就會淡淡變成那個季節。' }
+      { added: 4, tab: 'bingo', target: 'bingo-garden', emoji: '🗓️', title: '選一個季節', text: '點開自己的目標，按「改這個目標」，選大概哪個季節或月份想做，格子的底色就會淡淡變成那個季節。' },
+      { added: 5, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '放書上架', text: '點開讀書或追劇的目標，一行一本貼進去，就會排上書架。大家的書都在上面的「204 書架」，點一本可以看封面。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
     const CHANGELOG = [
@@ -1363,7 +1389,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     //            months: [想在哪幾個月做，1–12，可以沒有],
     //            level: { from, to, unit } }]　有 level 就是「由 92 升到 130」這種，every 照存 'year'，舊版本看到也不會出錯
     //   marks  { 目標id: [{ id: 'MMDD', by, v: 升級目標那天的數字 }] }　同一個目標一天只記一次；id 刻意寫短，全年下來才不會太大
-    //   lists  { 目標id: [{ id, text, by, done: 'YYYY-MM-DD'|null, doneAt, doneBy }] }　書單、片單；劃掉一個就當做了一次，不另外寫 marks
+    //   lists  { 目標id: [{ id, text, by, done: 'YYYY-MM-DD'|null, doneAt, doneBy }] }　書單、片單，畫面上是書架；讀完一本就當做了一次，不另外寫 marks
     //   logs   [{ id, goal: 目標id, itemId, item: 清單那項的名字, by, at, text, edited }]　日誌，goal 可以沒有
     //   nudges [{ id, kind: 'remind'|'cheer', from, to, goalId, date }]
     const BINGO_YEAR = 2027;
@@ -1963,8 +1989,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     }
 
     // 小羊和小人的靜態圖
-    function PixelPic({ id, pose = 'idle', scale = 3 }) {
-      const ref = React.useRef(null), all = pixSprites(), spr = id === 'goat' ? all.goat[0] : all[id][pose];
+    function PixelPic({ id, pose = 'idle', scale = 3, sprite }) {
+      const ref = React.useRef(null), all = pixSprites(), spr = sprite || (id === 'goat' ? all.goat[0] : all[id][pose]);
       useEffect(() => { const g = ref.current.getContext('2d'); g.clearRect(0, 0, spr.width, spr.height); g.drawImage(spr, 0, 0); }, [spr]);
       return <canvas ref={ref} width={spr.width} height={spr.height} aria-hidden="true" style={{ width: spr.width * scale + 'px', height: spr.height * scale + 'px', imageRendering: 'pixelated' }}></canvas>;
     }
@@ -1996,9 +2022,9 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <p className={p}>遊戲等級、儲錢這些，選「升級」，填現在和目標。每升一級，就有一個小苗伙伴由泥土跳出來。</p>
             </section>
             <section>
-              <BookShelf items={Array.from({ length: 12 }, (_, i) => ({ id: 'demo' + i * 7, done: i < 7 ? 'x' : null, doneAt: String(10 + i) }))} />
-              <h4 className={h + ' mt-2'}>📚 清單和日誌</h4>
-              <p className={p}>想看的書、想追的劇，點開目標就可以列成清單。做完按一下劃掉，書架上那本就有顏色，也當那天做了一次。</p>
+              <Bookcase><BookShelf books={['小王子', '西遊記', '傲慢與偏見', '老人與海', '紅樓夢', 'Emma', '三國演義'].map((text, i) => ({ g: { title: '讀書' }, skin: [2, 6, 0, 8, 9, 10, 1][i], it: { id: 'demo' + i * 7, text, done: i < 3 ? `${BINGO_YEAR}-0${2 + i * 3}-10` : null } }))} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
+              <h4 className={h + ' mt-2'}>📚 書架和日誌</h4>
+              <p className={p}>想看的書、想追的劇，點開目標就可以放上書架。點一本會抽出封面，讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書都在「204 書架」。</p>
               <p className={p}>每個目標都可以寫日誌，會自動記下時間。三個人都看得到，也可以在室友的目標留言。</p>
             </section>
             <section>
@@ -2130,33 +2156,93 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     const logTime = (at) => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
     const LIST_HINT = /書|书|讀|读|閱|阅|小說|漫畫|劇|剧|戲|戏|電影|电影|電視|电视|片|番|動畫|煲|追|睇|看|餐廳|景點|食譜|菜式|book|read|movie|film|drama|netflix/i;
 
-    // 書架：每項一本，劃掉的就有顏色。mini 只排一行
-    const SHELF_TONES = ['#d95f4b', '#3f8f86', '#e0a02e', '#5b7fc4', '#8a68b0', '#6d9c4a', '#cf6f93', '#3d6480'];
-    function BookShelf({ items, mini }) {
-      const ref = React.useRef(null), W = mini ? 88 : 116, H = 24;
-      const books = useMemo(() => {
-        let x = 4, row = 0; const out = [];
-        for (const it of [...items.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1), ...items.filter(i => !i.done)]) {
-          let h = 7; for (const c of it.id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ h >>> 15, 2246822507) >>> 5;
-          const w = 6 + h % 3, tall = 14 + (h >> 3) % 6; if (x + w > W - 3) { if (mini) break; x = 4; row++; }
-          out.push({ x, row, w, tall, on: !!it.done, tone: SHELF_TONES[(h >> 2) % SHELF_TONES.length], band: h % 3 }); x += w + 1;
-        }
-        return out;
-      }, [items, mini]);
-      const h = ((books.length ? books[books.length - 1].row : 0) + 1) * H, done = items.filter(i => i.done).length;
-      useEffect(() => {
-        const g = ref.current.getContext('2d'), box = (c, x, y, w, t) => { g.fillStyle = c; g.fillRect(x, y, w, t); };
-        box('#fbf1de', 0, 0, W, h);
-        for (let y = H - 3; y < h; y += H) { box('#b98253', 0, y, W, 1); box('#9a6b43', 0, y + 1, W, 2); }
-        books.forEach(b => {
-          const y = (b.row + 1) * H - 3 - b.tall;
-          box(b.on ? '#33201c' : '#cbbfa8', b.x, y, b.w, b.tall); box(b.on ? b.tone : '#f1e6d0', b.x + 1, y + 1, b.w - 2, b.tall - 1);
-          if (!b.on) return;
-          box('rgba(255,255,255,.35)', b.x + 1, y + 1, 1, b.tall - 1);
-          if (b.band !== 1) box('#fff3cf', b.x + 1, y + 3, b.w - 2, 1); if (b.band) box('#fff3cf', b.x + 1, y + b.tall - 4, b.w - 2, 2);
-        });
-      }, [books, h]);
-      return <canvas ref={ref} data-shelf={done} width={W} height={h} role="img" aria-label={`書架，${items.length} 項之中劃掉了 ${done} 項`} className={`block border-2 border-slate-200 ${mini ? 'rounded-lg w-[176px] max-w-full' : 'rounded-2xl w-full'}`} style={{ imageRendering: 'pixelated' }}></canvas>;
+    // ===== 書架 =====
+    // 清單的每一項都是一本書，書背直接寫著書名。顏色和高矮由 id 決定，三個人看到的都一樣；讀完的，有小苗伙伴坐在上面
+    const BOOK_SKINS = [ // 書皮、書名、花紋
+      ['#b94a35', '#fff1dc', '#f2c14e'], ['#2f4858', '#f6ead2', '#f2a65a'], ['#e3ad45', '#3b2a1a', '#a63d2f'], ['#3f6b4f', '#f6f0da', '#e9c46a'],
+      ['#f6e7cb', '#4a3527', '#c4593f'], ['#6b4460', '#fae9e2', '#e8a87c'], ['#2c7776', '#f7f3e2', '#f4c95d'], ['#e2a0a6', '#40212a', '#fff1e6'],
+      ['#96bdd3', '#1c3240', '#fff6e0'], ['#8c3b34', '#f9e5c9', '#dfae5c'], ['#adc096', '#2b3924', '#fff5df'], ['#4a4658', '#f3ebdf', '#dd9566']
+    ];
+    const LIST_KINDS = {
+      book: { name: '書架', unit: '本', verb: '讀完', hint: '一行一本，可以貼整張書單' },
+      film: { name: '片單', unit: '套', verb: '看完', hint: '一行一套，可以貼整張片單' },
+      other: { name: '清單', unit: '項', verb: '做完', hint: '一行一項，可以貼多行' }
+    };
+    const listKind = (g) => {
+      const t = g.title, e = g.emoji || '';
+      if (/書|书|讀|读|閱|阅|小說|漫畫|book|\bread/i.test(t)) return LIST_KINDS.book;
+      if (/劇|剧|戲|戏|電影|电影|電視|电视|影集|番|動畫|煲|movie|film|drama|series|netflix/i.test(t)) return LIST_KINDS.film;
+      return LIST_KINDS[/[📖📚📕📗📘📙]/u.test(e) ? 'book' : /[🎬📺🍿]/u.test(e) ? 'film' : 'other'];
+    };
+    const bookHash = (id) => { let h = 7; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return Math.imul(h ^ h >>> 15, 2246822507) >>> 5; };
+    // 「《自深深處》王爾德」「三體 / 劉慈欣」「Dune by Frank Herbert」：書背只寫書名，作者放在封面旁
+    const bookName = (t) => {
+      const m = t.match(/^《([^》]+)》\s*[-–—·,，、/／|｜:：]*\s*(.*)$/) || t.match(/^(.+?)\s+(?:[-–—/／|｜]|by)\s+(.+)$/i) || t.match(/^(.+?)[/／|｜](.+)$/);
+      return m ? { title: m[1].trim(), by: m[2].trim() } : { title: t, by: '' };
+    };
+    const hasHan = (t) => /[\u3040-\u30ff\u3400-\u9fff]/.test(t);
+    const textUnits = (t) => Array.from(t).reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : .62), 0);
+    const clipText = (t, max) => { if (textUnits(t) <= max) return t; let n = .9, out = ''; for (const c of t) { n += c.charCodeAt(0) > 255 ? 1 : .62; if (n > max) break; out += c; } return out.trim() + '…'; };
+    // 每本的書皮：id 決定，跟前面三本撞色就換一個
+    const bookSkins = (items) => { const out = {}, last = []; items.forEach(it => { let k = bookHash(it.id) % BOOK_SKINS.length; while (last.includes(k)) k = (k + 5) % BOOK_SKINS.length; last.push(k); if (last.length > 3) last.shift(); out[it.id] = k; }); return out; };
+    const upText = (t) => hasHan(t) ? t.split(/(\d+)/).map((x, i) => i % 2 && x.length < 3 ? <b key={i}>{x}</b> : x) : t; // 直排時，一兩位的數字正著寫
+    function bookLook(it, small) {
+      const h = bookHash(it.id), { title } = bookName(it.text), fs = small ? 12 : 15, cap = small ? 112 : 166, line = fs * 1.045, edge = small ? 12 : 16, room = cap - edge * 2;
+      const n = textUnits(title), len = n * line, two = !small && len > room, text = clipText(title, room / line * (two ? 1.85 : 1)); // 太長的書名在書背排兩行，兩行差不多長
+      const tall = two ? cap - (h >> 7) % 10 : Math.min(cap, Math.max(len + edge * 2 + 1, (small ? 82 : 128) + (h >> 7) % (small ? 24 : 30)));
+      return { fs, two, text, tall, high: two && hasHan(title) ? Math.min(room, (Math.ceil(textUnits(text) / 2) + .4) * line) : tall - edge * 2 + 2, band: small && tall - len < 40 ? 4 : (h >> 9) % 4, tone: (h >> 5) % 4, w: two ? 45 : small ? 21 + (h >> 4) % 5 : 29 + (h >> 4) % 8 };
+    }
+    // books：[{ it, g, skin }]；end：排完還有位就站在最後面的擺設；plate：貼在層板上的名牌
+    function BookShelf({ books, small, picked, fresh, onPick, end, endWidth = 0, plate, maxRows = 99 }) {
+      const ref = React.useRef(null), [room, setRoom] = useState(0), gap = 2, pad = small ? 10 : 12;
+      React.useLayoutEffect(() => { const el = ref.current, f = () => setRoom(el.clientWidth - pad * 2); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []);
+      const rows = [[]]; let x = 0, left = 0;
+      if (room) for (const b of books) {
+        const k = bookLook(b.it, small), wide = small ? room - endWidth : room;
+        if (x && x + k.w > wide) { if (rows.length >= maxRows) { left = books.length - rows.flat().length; break; } rows.push([]); x = 0; }
+        rows[rows.length - 1].push({ ...b, ...k }); x += k.w + gap;
+      }
+      const Slot = onPick ? 'button' : 'span', lean = (r, i) => !small && r === rows.length - 1 && i === rows[r].length - 1 && i > 1 && room - x > rows[r][i].tall * .12 + (end ? endWidth : 0) + 6;
+      return (
+        <div data-shelf={books.filter(b => b.it.done).length} role="group" aria-label={`${plate ? plate + '，' : ''}書架，${books.length} 項`}>
+          {rows.map((row, r) => (
+            <div key={r}>
+              <div ref={r ? null : ref} className="shelf-wall flex items-end" style={{ gap: gap + 'px', padding: `${row.some(b => b.it.done) ? (small ? 32 : 42) : small ? 12 : 18}px ${pad}px 0`, minHeight: (small ? 76 : 120) + 'px' }}>
+                {row.map((b, i) => { const [bg, ink, a] = BOOK_SKINS[b.skin], tilt = lean(r, i); return (
+                  <Slot key={b.it.id} {...(onPick ? { type: 'button', onClick: () => onPick(b.it, b.g), 'aria-pressed': picked === b.it.id, 'aria-label': `${b.it.text}，${b.it.done ? listKind(b.g).verb + '了' : '未' + listKind(b.g).verb}` } : {})} data-book={b.it.id} data-out={picked === b.it.id ? '' : undefined} className="book-slot" style={tilt ? { transformOrigin: '0 100%', transform: `rotate(-6deg)${picked === b.it.id ? ' translateY(-9px)' : ''}`, marginLeft: b.tall * .105 + 'px' } : undefined}>
+                    {b.it.done && <span className={`book-friend ${fresh === b.it.id ? 'hop' : ''}`}><PixelPic sprite={sproutSprite('flower', b.tone, seasonOf(b.it.done))} scale={3} /></span>}
+                    <span className={`spine spine-${b.band}`} style={{ width: b.w + 'px', height: b.tall + 'px', background: bg, color: ink, '--a': a }}><span aria-hidden="true" className="spine-text font-book" style={{ fontSize: b.fs + 'px', lineHeight: b.two ? 1.25 : 1.4, whiteSpace: b.two ? 'normal' : 'nowrap', height: b.high + 'px' }}>{upText(b.text)}</span></span>
+                  </Slot>); })}
+                {end && r === rows.length - 1 && room - x >= endWidth && <span className="ml-auto shrink-0">{end}</span>}
+              </div>
+              <div className="shelf-plank relative z-[1] flex items-center" style={{ height: plate && r === rows.length - 1 ? '26px' : '11px' }}>
+                {plate && r === rows.length - 1 && <span className="ml-2.5 rounded bg-[#fff6e0] border border-[#7a4f2a] px-2 text-[12px] leading-[18px] font-bold text-[#4a3018]">{plate}</span>}
+                {left > 0 && plate && r === rows.length - 1 && <span className="ml-auto mr-3 text-[12px] font-bold text-white">還有 {left} 項</span>}
+              </div>
+            </div>))}
+        </div>
+      );
+    }
+    const Bookcase = ({ children }) => <div className="rounded-2xl overflow-hidden border-[6px] border-[#a06d3e] bg-[#8e5f35]">{children}</div>;
+    // 抽出來那本的封面：書皮和書背同一種顏色，圖案由 id 決定
+    function BookCover({ it, skin }) {
+      const h = bookHash(it.id), { title } = bookName(it.text), [bg, ink, a] = BOOK_SKINS[skin], up = hasHan(title), text = clipText(title, up ? 21 : 26), n = textUnits(text), cols = n <= 6 ? 1 : n <= 14 ? 2 : 3, size = up ? [15, 13.5, 11.5][cols - 1] : n <= 9 ? 15 : 12.5;
+      const art = [
+        <React.Fragment><circle cx="34" cy="74" r="18" fill={a} /><path d="M0 100Q24 80 48 98T96 92V134H0Z" fill={ink} opacity=".3" /><path d="M0 116Q30 98 60 113T96 109V134H0Z" fill={ink} opacity=".45" /></React.Fragment>,
+        <React.Fragment><circle cx="32" cy="92" r="21" fill={a} /><circle cx="41" cy="85" r="18" fill={bg} />{[[16, 30], [40, 52], [22, 62], [74, 120], [56, 108], [12, 118]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.8" fill={ink} />)}</React.Fragment>,
+        <g fill="none" strokeWidth="4" strokeLinecap="round">{[82, 94, 106, 118].map((y, i) => <path key={y} d={`M-4 ${y}q12-10 24 0t24 0t24 0t24 0t24 0`} stroke={i === 1 ? a : ink} opacity={i === 1 ? 1 : .45} />)}</g>,
+        <g fill="none" strokeWidth="6">{[44, 33, 22, 11].map((r, i) => <circle key={r} cx="36" cy="134" r={r} stroke={i % 2 ? ink : a} opacity={i % 2 ? .5 : 1} />)}</g>,
+        <React.Fragment><path d="M30 134Q26 92 40 48" stroke={ink} strokeWidth="2.5" fill="none" opacity=".7" />{[[22, 112, -35], [40, 100, 35], [23, 88, -35], [43, 76, 35], [31, 60, -30]].map(([x, y, r], i) => <ellipse key={y} cx={x} cy={y} rx="11" ry="5.5" fill={i % 2 ? ink : a} opacity={i % 2 ? .55 : 1} transform={`rotate(${r} ${x} ${y})`} />)}</React.Fragment>,
+        <React.Fragment>{Array.from({ length: 20 }, (_, i) => <circle key={i} cx={14 + i % 4 * 17} cy={58 + Math.floor(i / 4) * 16} r="4.5" fill={i === h % 20 ? a : ink} opacity={i === h % 20 ? 1 : .35} />)}</React.Fragment>,
+        <React.Fragment><path d="M-6 134L30 66L66 134Z" fill={ink} opacity=".5" /><path d="M34 134L68 84L104 134Z" fill={ink} opacity=".32" /><path d="M30 66L41 87L34 82L29 88L24 83L19 87Z" fill={a} /></React.Fragment>,
+        <g strokeWidth="7">{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M-6 ${70 + i * 17}L${64 - i * 4} ${140 + i * 8}`} stroke={i % 2 ? ink : a} opacity={i % 2 ? .4 : 1} />)}</g>
+      ][(h >> 3) % 8];
+      return (
+        <div aria-hidden="true" data-cover className="book-cover" style={{ background: bg }}>
+          <svg viewBox="0 0 96 134" className="absolute inset-0 w-full h-full">{art}<rect width="5" height="134" fill="#000" opacity=".16" /><rect x="5" width="1.5" height="134" fill="#fff" opacity=".22" /></svg>
+          <span className={`cover-label font-book ${up ? 'up' : 'left-[15px] text-center break-words'}`} style={{ fontSize: size + 'px', height: up ? Math.ceil(n / cols) + .2 + 'em' : undefined }}>{upText(text)}</span>
+        </div>
+      );
     }
 
     // 寫字的地方。沒寫完就關掉，草稿會留著
@@ -2197,7 +2283,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
                         {onOpen && g && <button type="button" onClick={() => onOpen(g)} className="ml-1.5 px-2 rounded-full bg-brand-50 border border-brand-200 text-brand-700 font-bold max-w-full truncate align-bottom">{g.emoji} {goalShort(g)}</button>}</p>
                       {mine && edit === null && <button type="button" data-pen aria-label="改這則日誌" onClick={() => { setEdit(l.id); setSure(false); bingoDrafts['edit' + l.id] = l.text; }} className="absolute -top-2.5 -right-2 w-11 h-11 text-slate-400"><i className="fa-solid fa-pen text-xs"></i></button>}
                     </div>
-                    {l.item && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : '劃掉了 '}{l.item}</p>}
+                    {l.item && <p className="text-sm font-bold text-emerald-700 leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{l.item}</p>}
                     {edit === l.id ? <div className="mt-1">
                       <BingoWrite id={'edit' + l.id} hint="改這則日誌" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
                         <button type="button" data-tear onClick={() => { if (!sure) { setSure(true); return; } delete bingoDrafts['edit' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ` px-3 ${sure ? 'bg-red-50 text-red-700' : 'text-slate-500'}`}>{sure ? '確定刪除？' : '刪除'}</button>
@@ -2213,39 +2299,47 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       );
     }
 
-    // 目標裡的清單：按一下就劃掉。剛劃掉的留在原位，下次打開才排到後面
-    function BingoItems({ goal, items, mine, on, nameOf, onAdd, onCross, onDrop, onNote }) {
-      const [sunk] = useState(() => new Set(items.filter(i => i.done).map(i => i.id)));
-      const [text, setText] = useState(''), [open, setOpen] = useState(LIST_HINT.test(goal.title)), [ask, setAsk] = useState(null), [note, setNote] = useState(null), [old, setOld] = useState(false);
-      const rows = [...items.filter(i => !sunk.has(i.id)), ...(old ? items.filter(i => sunk.has(i.id)).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? 1 : -1) : [])], hidden = items.filter(i => sunk.has(i.id)).length;
-      const ref = React.useRef(null), many = splitItems(text);
+    // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由大家的書架點進來的那一本
+    function BingoItems({ goal, items, mine, on, title, first, nameOf, onAdd, onCross, onDrop, onNote }) {
+      const kind = listKind(goal), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && LIST_HINT.test(goal.title)), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false);
+      const ref = React.useRef(null), top = React.useRef(null), many = splitItems(text), it = items.find(i => i.id === pick) || items.find(i => !i.done) || items[0];
       useEffect(() => { const el = ref.current; if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; } }, [text, open]);
+      useEffect(() => { if (first && top.current) setTimeout(() => top.current && top.current.scrollIntoView({ block: 'start' }), 60); }, []);
       if (!items.length && !mine) return null;
-      if (!items.length && !open) return <button type="button" data-list-open onClick={() => setOpen(true)} className={bingoBtn + ' w-full border-2 border-dashed border-slate-300 text-slate-600'}>＋ 加一張清單，做完可以劃掉</button>;
+      if (!items.length && !open) return <button type="button" data-list-open onClick={() => setOpen(true)} className={bingoBtn + ' w-full border-2 border-dashed border-slate-300 text-slate-600'}>＋ 加一張清單，做完一項按一下</button>;
+      const looks = bookSkins(items), name = it && bookName(it.text), choose = (x) => { setPick(x.id); setAsk(false); if (note !== x.id) setNote(null); };
       return (
-        <section data-list>
-          <h4 className="text-base font-bold text-slate-800 mb-2">📚 清單</h4>
-          {items.length > 0 && <BookShelf items={items} />}
-          <ul className="mt-1">{rows.map(it => (
-            <li key={it.id} data-item={it.id} className="border-b border-slate-100 last:border-0">
-              <div className="flex items-start gap-1">
-                <button type="button" data-cross aria-pressed={!!it.done} disabled={!mine || !on} onClick={() => { if (it.done) { setAsk(ask === it.id ? null : it.id); return; } setAsk(null); setNote(it.id); onCross(it, true); }} className="flex-1 min-w-0 flex items-start gap-3 py-2.5 min-h-[48px] text-left">
-                  <span className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] ${it.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}`}>{it.done && <i className="fa-solid fa-check"></i>}</span>
-                  <span className="flex-1 min-w-0"><span className={`item-line text-[15px] leading-6 text-slate-800 break-words ${it.done ? 'off' : ''}`}>{it.text}</span>
-                    {it.done && <span className="block text-[13px] text-slate-500">{dayText(it.done)}{goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}</span>}</span>
-                </button>
-                {mine && !it.done && <button type="button" data-item-drop aria-label={`拿走 ${it.text}`} onClick={() => { if (ask === it.id) { setAsk(null); onDrop(it); } else setAsk(it.id); }} className={`shrink-0 min-w-[44px] h-12 text-[13px] font-bold ${ask === it.id ? 'text-red-700' : 'text-slate-300'}`}>{ask === it.id ? '拿走？' : <i className="fa-solid fa-xmark"></i>}</button>}
-                {mine && on && it.done && note !== it.id && <button type="button" data-item-note onClick={() => setNote(it.id)} className="shrink-0 h-12 px-2 text-[13px] font-bold text-brand-700">寫感想</button>}
-              </div>
-              {ask === it.id && it.done && mine && on && <button type="button" data-item-back onClick={() => { setAsk(null); setNote(null); onCross(it, false); }} className={bingoBtn + ' w-full mb-2 bg-slate-100 text-slate-600'}>未做完，放回清單</button>}
-              {note === it.id && it.done && <div className="pb-3"><BingoWrite id={'item' + it.id} hint="寫句感想？會放進日誌" onSend={t => { onNote(it, t); setNote(null); }} onSkip={() => setNote(null)} /></div>}
-            </li>))}</ul>
-          {hidden > 0 && !old && <button type="button" data-old onClick={() => setOld(true)} className={bingoBtn + ' w-full text-slate-500'}>看之前劃掉的</button>}
-          {mine && <div className="flex items-end gap-2 mt-2">
-            <textarea ref={ref} data-item-text rows={1} value={text} aria-label="加到清單" placeholder="一行一項，可貼多行" onChange={e => setText(e.target.value)} className="flex-1 min-w-0 min-h-[48px] rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-base leading-6 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
-            <button type="button" data-item-add disabled={!many.length} onClick={() => { onAdd(many); setText(''); }} className={bingoBtn + ' shrink-0 px-5 border-2 border-brand-300 text-brand-700 disabled:opacity-40'}>{many.length > 1 ? `加 ${many.length} 項` : '加'}</button>
+        <section data-list ref={top}>
+          <div className="flex items-center justify-between min-h-[44px] mb-1">
+            <h4 className="text-base font-bold text-slate-800">📚 {title}</h4>
+            {mine && items.length > 0 && <button type="button" data-item-more aria-expanded={open} onClick={() => setOpen(!open)} className="min-h-[36px] px-3.5 rounded-full border-2 border-brand-200 bg-brand-50 text-[13px] font-bold text-brand-700">{open ? '收起' : `＋ 加幾${kind.unit}`}</button>}
+          </div>
+          {mine && open && <div className="flex items-end gap-2 mb-3">
+            <textarea ref={ref} data-item-text rows={1} value={text} aria-label="加到清單" placeholder={kind.hint} onChange={e => setText(e.target.value)} className="flex-1 min-w-0 min-h-[48px] rounded-2xl border-2 border-slate-200 px-3 py-2.5 text-base leading-6 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
+            <button type="button" data-item-add disabled={!many.length} onClick={() => { onAdd(many); setText(''); setOpen(false); }} className={bingoBtn + ' shrink-0 px-5 border-2 border-brand-300 text-brand-700 disabled:opacity-40'}>{many.length > 1 ? `加 ${many.length} ${kind.unit}` : '加'}</button>
           </div>}
-          {mine && <p className="text-[13px] text-slate-500 mt-2">{on ? (goal.every === 'year' && items.length ? '劃掉一項，就算做了一次。不在清單上的，加進去再劃掉。' : '劃掉一項，就當今天做了一次。') : '現在可以先列好，1 月 1 日開始劃掉。'}</p>}
+          {it && <React.Fragment>
+            <Bookcase><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
+            {!all && items.length > 28 && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整個{kind.name}</button>}
+            <div data-item={it.id} className="mt-3 rounded-2xl border-2 border-[#ecdfc6] bg-[#fdf8ee] p-3">
+              <div className="flex gap-3.5">
+                <BookCover key={it.id} it={it} skin={looks[it.id]} />
+                <div className="flex-1 min-w-0 flex flex-col">
+                  <p data-item-name className="font-book text-[17px] leading-snug text-slate-800 break-words">{name.title}</p>
+                  {name.by && <p className="text-[13px] text-slate-600 mt-0.5 break-words">{name.by}</p>}
+                  <p className="text-[13px] text-slate-600 mt-1">{it.done ? `🌼 ${dayText(it.done)}${kind.verb}${goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}` : on ? `還未${kind.verb}` : '1 月 1 日開始'}</p>
+                  {mine && <div className="mt-auto pt-2 flex gap-2">
+                    {!it.done && on && <button type="button" data-cross onClick={() => { setPick(it.id); setAsk(false); setNote(it.id); onCross(it, true); }} className={bingoBtnMain + ' flex-1 !px-2'}>{kind.verb}了</button>}
+                    {!it.done && <button type="button" data-item-drop onClick={() => { if (ask) { setAsk(false); setPick(null); onDrop(it); } else { setPick(it.id); setAsk(true); } }} className={bingoBtn + ` px-3 border-2 ${ask ? 'border-red-300 bg-red-50 text-red-700' : 'border-[#ecdfc6] bg-white text-slate-600'}`}>{ask ? '確定拿走？' : '拿走'}</button>}
+                    {it.done && on && note !== it.id && <button type="button" data-item-note onClick={() => { setPick(it.id); setNote(it.id); }} className={bingoBtn + ' flex-1 px-2 border-2 border-brand-200 bg-white text-brand-700'}>寫感想</button>}
+                    {it.done && on && <button type="button" data-item-back onClick={() => { setPick(it.id); setNote(null); onCross(it, false); }} className={bingoBtn + ' px-3 border-2 border-[#ecdfc6] bg-white text-slate-600'}>未{kind.verb}</button>}
+                  </div>}
+                </div>
+              </div>
+              {note === it.id && it.done && <div className="mt-3"><BingoWrite id={'item' + it.id} hint="寫句感想？會放進日誌" onSend={t => { onNote(it, t); setNote(null); }} onSkip={() => setNote(null)} /></div>}
+            </div>
+          </React.Fragment>}
+          {mine && <p className="text-[13px] text-slate-600 mt-2">{!on ? `現在可以先放上來，1 月 1 日開始${kind.verb}一${kind.unit}就按一下。` : goal.every === 'year' && items.length ? `${kind.verb}一${kind.unit}，就算做了一次，也有小苗伙伴坐上去。` : `${kind.verb}一${kind.unit}，就當今天做了一次。`}</p>}
         </section>
       );
     }
@@ -2340,6 +2434,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       const [mode, setMode] = useState('week');
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
+      const [picked, setPicked] = useState(null); // 由書架點進來的那一本
+      useEffect(() => { if (!openId) setPicked(null); }, [openId]);
       const [guide, setGuide] = useState(false);
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
@@ -2385,7 +2481,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
           if (fromStrip) { setNote({ text: `那段時間已經做夠了` }); return; }
           drop = [...cell.dates.keys()].filter(d => bingoSlot(g.every, d) === slot).sort().pop();
         }
-        if (drop && cell.listed.has(drop)) { setNote({ text: '那天劃掉了清單，要取消就到清單按一下' }); return; }
+        if (drop && cell.listed.has(drop)) { setNote({ text: '那天是清單計的，要改就到清單點那一項' }); return; }
         if (drop) {
           const by = cell.dates.get(drop);
           if (by && by !== me) { setNote({ text: `這次是 ${nameOf(by)} 打的卡` }); return; }
@@ -2407,8 +2503,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
         const patch = on ? { done: day, doneAt: bingoNow().toISOString(), doneBy: me } : { done: null, doneAt: null, doneBy: null }, cell = my.cells[g.id];
         const after = bingoState(cards[me], goalMap, bingoMarks({ ...data, lists: { ...(data.lists || {}), [g.id]: bingoItems(data, g.id).map(x => x.id === it.id ? { ...x, ...patch } : x) } }), day);
         onOp('update', ['lists', g.id], it.id, patch);
-        if (!on) { setNote({ text: `「${it.text}」放回清單了` }); return; }
-        answered(g); celebrate(g, cell, after, `劃掉了「${it.text}」`);
+        if (!on) { setNote({ text: `「${bookName(it.text).title}」放回${listKind(g).name}了` }); return; }
+        answered(g); celebrate(g, cell, after, `${listKind(g).verb}「${bookName(it.text).title}」`);
       };
       // 日誌
       const writeLog = (text, g, it) => {
@@ -2418,21 +2514,9 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       };
       const logProps = { goalMap, me, people, onEdit: (l, text) => { onOp('update', ['logs'], l.id, { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 改好了' }); }, onRemove: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '刪除了這則日誌' }); } };
       const feed = useMemo(() => bingoFeed(data, goalMap), [data]);
+      // 每人一層：先放最近讀完的，再放未讀的
+      const shelves = people.map(p => ({ p, books: cards[p.id].filter(Boolean).flatMap(id => { const l = bingoItems(data, id), looks = bookSkins(l); return [...l.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1).slice(-6), ...l.filter(i => !i.done)].map(it => ({ it, g: goalMap[id], skin: looks[it.id] })); }) })).filter(x => x.books.length);
       const openGoal = (g) => { const p = g.who.includes(me) ? me : g.who[0]; setViewing(p); setOpenId(g.id); };
-      const listButton = (g) => {
-        const items = bingoItems(data, g.id), next = items.find(i => !i.done);
-        return (
-          <button key={g.id} type="button" data-list-row={g.id} onClick={() => openGoal(g)} className="w-full flex items-center gap-3 text-left rounded-2xl border-2 border-slate-200 bg-white px-3 py-2.5 active:scale-[.98] transition">
-            <span className="text-xl leading-none">{g.emoji}</span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[13px] font-bold leading-tight text-slate-700 break-words mb-1.5">{g.title}</span>
-              <BookShelf items={items} mini />
-              <span className="block mt-1.5 text-[13px] text-slate-600 truncate">{next ? `下一個：${next.text}` : '全部劃掉了 🎉'}</span>
-            </span>
-            <i className="fa-solid fa-chevron-right text-xs text-slate-400"></i>
-          </button>
-        );
-      };
       const celebrate = (g, cell, after, plain) => {
         const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
         setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${goalShort(g)}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${plain}`, big: line || up || home });
@@ -2512,7 +2596,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       );
 
       return (
-        <div className="space-y-5">
+        <div className="bingo-font space-y-5">
           {note && <div role="status" className={`fixed z-[60] left-1/2 -translate-x-1/2 top-4 w-max max-w-[92vw] rounded-2xl px-4 py-2.5 text-sm font-bold shadow-xl border-2 border-slate-800 ${note.big ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-800'}`}>{note.text}</div>}
 
           {notes.map(n => (
@@ -2544,12 +2628,14 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <h2 className={h2 + ' mt-4 mb-2'}>📈 慢慢升上去</h2>
               <div className="space-y-2">{listOf(me, 'year').filter(g => g.level).map(levelButton)}</div>
             </div>}
-            {me && phase === 'on' && cards[me].some(id => id && bingoItems(data, id).length) && <div>
-              <h2 className={h2 + ' mt-4 mb-2'}>📚 清單</h2>
-              <div className="space-y-2">{cards[me].filter(id => id && bingoItems(data, id).length).map(id => listButton(goalMap[id]))}</div>
-            </div>}
             {me && phase === 'on' && listOf(me, 'year').some(g => !g.level) && <p className="mt-3 text-[13px] text-slate-600">今年做幾次的目標在下面的花園，點那一格打卡。</p>}
           </section>
+
+          {shelves.length > 0 && <section data-house-shelf className={card}>
+            <h2 className={h2}>📚 204 書架</h2>
+            <p className="text-[13px] text-slate-600 mt-1 mb-3">大家想讀的、想看的都在這裡，點一本看看。</p>
+            <Bookcase>{shelves.map(({ p, books }) => <BookShelf key={p.id} small books={books} maxRows={2} plate={p.name} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} end={<PixelPic id={p.id} scale={2} />} endWidth={36} />)}</Bookcase>
+          </section>}
 
           {me && phase === 'on' && <section className={card}>
             <h2 className={h2}>💬 互相提一提</h2>
@@ -2653,7 +2739,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
                 {mineOpen && phase === 'on' && open.level && <BingoLevelLog key={open.id} goal={open} cell={openCell} onSet={v => setLevel(open, v)} onDrop={x => dropLevel(open, x)} />}
                 {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && !byList && !openCell.listed.has(day) && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
                   <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
-                {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} nameOf={nameOf} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} onDrop={it => onOp('remove', ['lists', open.id], it.id)} onNote={(it, t) => writeLog(t, open, it)} />}
+                {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} title={(open.who.length > 1 ? '一起的' : mineOpen ? '我的' : `${nameOf(viewing)} 的`) + listKind(open).name} first={picked} nameOf={nameOf} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} onDrop={it => onOp('remove', ['lists', open.id], it.id)} onNote={(it, t) => writeLog(t, open, it)} />}
                 {mineOpen && phase === 'on' && !open.level && !byList && (
                   <div>
                     <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
