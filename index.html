@@ -328,9 +328,19 @@
       var current = null;
       try { localStorage.removeItem('ROOM204_THEME_PREF'); } catch (e) {} // 舊版手動選的佈景，現在一律按日期
 
+      // 英國現在是幾月幾日（1 月 1 日 = 101），不管手機設在哪個時區
+      function ukDay() {
+        var d = new Date();
+        try {
+          var o = {};
+          new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', month: 'numeric', day: 'numeric' }).formatToParts(d).forEach(function (p) { o[p.type] = Number(p.value); });
+          if (o.month && o.day) return o.month * 100 + o.day;
+        } catch (e) {}
+        return (d.getMonth() + 1) * 100 + d.getDate();
+      }
       function autoId() {
-        var d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
-        if (md >= 1231 || md <= 220) return 'newyear';
+        var md = ukDay();
+        if (md <= 220) return 'newyear';
         if (md >= 1201) return 'christmas';
         if (md >= 901) return 'autumn';
         return md >= 601 ? 'summer' : 'spring';
@@ -459,8 +469,10 @@
         return true;
       }
       apply();
-      // 頁面一直開著跨過換季那天，回到頁面時補換
-      document.addEventListener('visibilitychange', function () { if (!document.hidden && apply()) window.dispatchEvent(new Event('room204-theme')); });
+      // 頁面一直開著跨過換季那天，英國時間一過 12 點就換，回到頁面時也會補換
+      var sync = function () { if (!document.hidden && apply()) window.dispatchEvent(new Event('room204-theme')); };
+      document.addEventListener('visibilitychange', sync);
+      setInterval(sync, 20000);
 
       // 等 React 畫面真的出現才撒花，否則會在編譯 JSX 的空白頁上就播完
       document.addEventListener('DOMContentLoaded', function () {
