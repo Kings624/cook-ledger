@@ -248,6 +248,17 @@
     .nook-lights { position: absolute; top: 0; left: 0; right: 0; height: 13px; background: radial-gradient(circle at 50% 9px, #fff0bd 1.4px, #ffcf5c 2px 3px, rgba(255, 207, 92, .3) 3.6px 5px, #0000 5.6px) 50% 0 / 22px 13px repeat-x, radial-gradient(ellipse 12px 5px at 50% 0, #0000 86%, #2a1424 90% 100%, #0000 104%) 50% 0 / 22px 13px repeat-x; }
     .nook-rail { background: linear-gradient(#e0b054 0 2px, #8d1f2c 2px 80%, #5e131d 80%); box-shadow: 0 5px 7px -3px rgba(20, 6, 16, .5); }
     .nook-post { width: 6px; flex: none; background: linear-gradient(90deg, #8e5f35, #b98149 45%, #8e5f35); }
+    /* 互相提一提：房間的牆紙、便條、門牌 */
+    .rm-wall { position: relative; } .rm-Janice { background: radial-gradient(circle, #f6bfca 1.6px, #0000 2.2px) 0 0 / 18px 18px, radial-gradient(circle, #f6bfca 1.6px, #0000 2.2px) 9px 9px / 18px 18px, #fdecee; } .rm-Carrie { background: repeating-linear-gradient(90deg, #fae9bb 0 12px, #fff6da 12px 24px); } .rm-Kingsley { background: linear-gradient(#0000 50%, rgba(120, 160, 215, .2) 0) 0 0 / 100% 20px, linear-gradient(90deg, #0000 50%, rgba(120, 160, 215, .2) 0) 0 0 / 20px 100%, #edf4fc; }
+    .rm-lights { background: radial-gradient(circle at 50% 9px, #fff0bd 1.4px, #ffc23c 2px 3px, rgba(255, 194, 60, .35) 3.6px 5px, #0000 5.6px) 50% 0 / 22px 13px repeat-x, radial-gradient(ellipse 12px 5px at 50% 0, #0000 86%, #7a4f2a 90% 100%, #0000 104%) 50% 0 / 22px 13px repeat-x; }
+    .rm-sign { position: relative; display: inline-block; max-width: 100%; border: 1px solid #7a4f2a; border-radius: 6px; background: linear-gradient(#cf9a63 0 3px, #fff6e0 3px); padding: 6px 10px 4px; font-size: 13px; line-height: 20px; color: #4a3018; box-shadow: 0 2px 3px rgba(80, 48, 16, .28); }
+    .rm-note { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 72px; padding: 12px 4px 6px; border-radius: 2px 2px 8px 2px; color: #33261a; box-shadow: 0 2px 4px rgba(80, 48, 16, .3); transition: transform .15s ease-out; } .rm-note::before { content: ''; position: absolute; top: 3px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffb0a6, #d8433f 60%); box-shadow: 0 1px 1px rgba(60, 30, 10, .45); }
+    .rm-day { background: linear-gradient(#fff3a8, #ffe98a); } .rm-week { background: linear-gradient(#d3f0c8, #bde5b1); } .rm-month { background: linear-gradient(#e6dbfb, #d5c5f5); } button.rm-note:active { transform: scale(.94); } .rm-note[data-state=done] { background: #fffdf5; } .rm-note[data-state=done] > :first-child { opacity: .55; }
+    .rm-stamp { position: absolute; right: 2px; top: 2px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 2px solid #2f8a4b; border-radius: 50%; color: #2f8a4b; background: rgba(255, 255, 255, .85); font-size: 12px; transform: rotate(-12deg); } .rm-sent { position: absolute; right: -3px; top: -6px; font-size: 17px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(60, 30, 10, .4)); animation: jr-hop .28s ease-out; } .rm-note .bg-slate-300 { background: rgba(60, 40, 20, .3); }
+    .rm-goat { position: absolute; bottom: 6px; left: 100%; animation: rm-goat 3.4s ease-out both; } .rm-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 3px 7px; border: 2px solid #2b1714; border-radius: 10px; background: #fff; font-size: 18px; line-height: 1.2; }
+    @keyframes rm-goat { 0% { left: 100%; } 10% { transform: translateY(-4px); } 20% { transform: none; } 30% { transform: translateY(-4px); } 40% { transform: none; } 50% { left: 122px; transform: translateY(-4px); } 56%, 88% { left: 122px; transform: none; opacity: 1; } 100% { left: 122px; opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .rm-goat { left: 122px; animation: none; } .rm-sent { animation: none; } }
+    .case-bar:focus-visible { outline: 3px solid #ffd98a; outline-offset: -6px; }
     .nook-poster { position: relative; flex: none; transition: transform .2s ease-out; } .nook-poster .poster { border-width: 2px; } .nook-poster .poster-name { left: 1px; right: 1px; top: auto; bottom: 1px; min-height: 31%; text-shadow: 0 0 3px rgba(0, 0, 0, .35); } .nook-poster svg > path:last-child { display: none; }
 
     /* ===== 小戲院 ===== */
@@ -552,14 +563,15 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-10'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-11'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 7, 3: 7, 4: 6, 5: 5, 6: 4, 7: 3, 8: 2, 9: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 8, 3: 8, 4: 7, 5: 6, 6: 5, 7: 4, 8: 3, 9: 2, 10: 1 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 11;
+    const WHATS_NEW_NEW_COUNT = 12;
     const WHATS_NEW_ITEMS = [
+      { emoji: '🛋️', title: '「互相提一提」變成室友的房間', text: '每人一間房，要做的事是牆上的便條，按一下就請小羊去提醒。還沒開始的在睡覺，做了一件就會起身。可以按「收起房間」。' },
       { emoji: '📣', title: '在日誌＠室友', text: '寫日誌或回覆時，按＠和名字，對方打開小帳本就會看到你叫了他們。一起做的目標，伙伴的名字會排在前面。' },
       { emoji: '🎁', title: '花園正中間的每日驚喜', text: '204 變成一個禮物盒，每天按一下都不一樣：有時是小遊戲，有時是小動畫，有時幫你拿主意。' },
       { emoji: '💌', title: '我們的日誌，變成交換日記', text: '在 Bingo 頁最下面。貼個心情、選張信紙、寫一句，小羊就幫你貼上去。信紙上每天有小羊的一條問題，不想答也可以隨便寫。看到室友寫的，可以送朵花、斟杯茶，或者回一句。' },
@@ -569,7 +581,7 @@
       { emoji: '🗓️', title: '平均多久做一次，想在哪個季節做', text: '寫「一年學 8 道菜」，馬上看到平均大約一個半月一道。也可以選春、夏、秋、冬或者月份，Bingo 格子的底色會淡淡變成那個季節。之前寫好的目標，點開按「改這個目標」就可以加。' },
             { emoji: '🌱', title: '2027 Bingo：種下你的目標', text: '在新的「Bingo」頁。每個目標自己選多久做幾次，也可以看全年平均，或者記遊戲等級這類「由幾多升到幾多」。名字長短不限，圖案自己選，也可以把整張清單貼上，會自動分好。' },
       { emoji: '🌸', title: '每個目標都是一棵植物', text: '1 月 1 日開始打卡，做得越多就由種子發芽、開花、結果。橫、直、斜五格都發芽，就連成一條花徑。' },
-      { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：點室友還沒做的圖案，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
+      { emoji: '🐐', title: '小羊送信，互相提醒', text: '2027 是羊年，小羊負責送信：按室友牆上的便條，牠就跑去提醒對方。不計分、不排名，三個人一起走回 204。' },
       { emoji: '🔍', title: '圖案多了，還可以搜尋', text: 'Bingo、日曆和頭像都可以用。打「跑步」、「開心」或 cake，就會找到相關的圖案；也會看你打的名字，先猜你想要哪個。' },
       { emoji: '👉', title: '提醒可以直接點進去', text: '提醒視窗的每一項都可以點，會跳到要處理的那一格並閃一下。其他提醒先收在左下角，按「還有其他提醒」再看。' },
       { emoji: '📊', title: '每月採購', text: '「日曆和數據」頁改成一個月一行，直接看每個月花了多少；點月份看類別。上傳相片的功能已經拿掉。' },
@@ -591,7 +603,7 @@
     const TOUR_STEPS = [
       { tab: 'bingo', target: 'bingo-add', emoji: '🌱', title: '種下你的 2027 目標', text: '點空格加一個，或按「一次貼上清單」。三個人的目標和次數可以完全不同，不用一次填滿，之後也可以改。' },
       { tab: 'bingo', target: 'bingo-walk', emoji: '🏡', title: '一起走回家', text: '1 月 1 日開始，每做一件事，你的小人就走近 204 一點。這星期做到七成左右就到家，窗口會亮起你的燈。' },
-      { tab: 'bingo', target: 'bingo-walk', emoji: '🐐', title: '小羊負責送信', text: '看到室友有事還沒做，點一下那個圖案，小羊就會跑過去提醒。對方打開小帳本就看到，做好了按一下就打卡。也可以請小羊去讚人。' },
+      { tab: 'bingo', target: 'bingo-walk', emoji: '🐐', title: '小羊負責送信', text: '看到室友有事還沒做，按一下那個人牆上的便條，小羊就會跑過去提醒。對方打開小帳本就看到，做好了按一下就打卡。也可以請小羊去讚人。' },
       { tab: 'bingo', target: 'bingo-guide', emoji: '🌸', title: '目標會開花結果', text: '每個目標是一棵植物，做得越多長得越大。忘了怎樣玩，按這裡的「怎樣玩」，有圖慢慢看。' },
       { added: 8, tab: 'bingo', target: 'bingo-journal', emoji: '📖', title: '我們的日誌', text: '選個心情，寫一句，小羊會幫你貼上去。信紙上有牠今天的問題，不想答就按「不答，隨便寫」。室友寫的，可以送朵花或者回一句。' },
       { added: 4, tab: 'bingo', target: 'bingo-garden', emoji: '🗓️', title: '選一個季節', text: '點開自己的目標，按「改這個目標」，選大概哪個季節或月份想做，格子的底色就會淡淡變成那個季節。' },
@@ -599,7 +611,8 @@
       { added: 6, tab: 'bingo', target: 'bingo-garden', emoji: '🎬', title: '今晚看甚麼？', text: '點開看電影的目標，寫下想看的片，或按「幫我們選」看看推薦。看完按一下，就撕下一張票根。' },
       { added: 7, tab: 'bingo', target: 'bingo-garden', emoji: '🔖', title: '看到哪裡？', text: '點開讀書的目標，選正在讀的那一本，填看到第幾頁再夾書籤。讀完整本才算做了一次。' },
       { added: 9, tab: 'bingo', target: 'bingo-surprise', emoji: '🎁', title: '今天的驚喜', text: '每天按一下這個禮物盒，看看今天有甚麼。明天又是另一份。' },
-      { added: 10, tab: 'bingo', target: 'bingo-journal', emoji: '📣', title: '叫室友來看', text: '寫的時候按＠和名字。對方打開小帳本就會看到，按一下就跳到你寫的那一則。' }
+      { added: 10, tab: 'bingo', target: 'bingo-journal', emoji: '📣', title: '叫室友來看', text: '寫的時候按＠和名字。對方打開小帳本就會看到，按一下就跳到你寫的那一則。' },
+      { added: 11, tab: 'bingo', target: 'bingo-room', emoji: '🛋️', title: '室友的房間', text: '開始打卡之後，下面的「互相提一提」就是室友的房間。按一下牆上的便條，小羊會跑過去提醒。小人還在睡，就是今天還沒開始。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
     const CHANGELOG = [
@@ -2205,7 +2218,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <section>
               <div className="rounded-2xl bg-[#57b356] h-20 flex items-end justify-center gap-3 pb-2"><span className="self-center bg-white border-2 border-slate-800 rounded-xl px-2 py-0.5 text-xl">🏊</span><PixelPic id="goat" /><PixelPic id={people[people.length - 1].id} pose="cheer" /></div>
               <h4 className={h + ' mt-2'}>🐐 小羊送信</h4>
-              <p className={p}>2027 是羊年，小羊是我們的信差。點室友還沒做的圖案，牠就跑過去提醒，同一件事一天只提一次。對方打開小帳本會看到，做好了按一下就打卡。想鼓勵人，就按「讚一下」。</p>
+              <p className={p}>2027 是羊年，小羊是我們的信差。「互相提一提」是室友的房間，按牆上的便條，牠就跑過去提醒，同一件事一天只提一次。對方打開小帳本會看到，做好了按一下就打卡。想鼓勵人，就按「讚一下」。</p>
             </section>
             <section>
               <div className="rounded-2xl overflow-hidden border-2 border-slate-200">
@@ -3268,6 +3281,133 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       );
     }
 
+    // ===== 互相提一提：204 的房間。牆上釘着要做的便條，下面是那個人的房間，小人跟着今天的狀態睡覺或起身 =====
+    const ROOM_TONE = { Janice: ['#ec7f9c', '#c4567a', '#fbd0da'], Carrie: ['#5fae6b', '#3d8450', '#cfe8c4'], Kingsley: ['#4f86d6', '#325fa8', '#cddff7'] };
+    const ROOM_H = 50, ROOM_LINE = '#2b1714';
+    const sleepCache = {}, sleepSprite = (id) => sleepCache[id] || (PIX.lid = '#8d5a45', sleepCache[id] = pixSprite(PIX_HEAD[id], { k: 'lid' }));
+    // 窗邊的季節小擺設，都畫在窗台上面
+    function drawSill(g, px, season, x, y, f) {
+      if (season === 'christmas') { [[3, 1], [2, 3], [1, 5], [0, 7]].forEach(([a, w], k) => px(x + a, y - 10 + k * 2, w, 2, '#1f6b43')); px(x + 3, y - 2, 1, 2, '#5a3a22'); px(x + 3, y - 11, 1, 1, '#ffd97a'); [[2, 7], [4, 5], [5, 3], [1, 3]].forEach(([a, b], i) => px(x + a, y - b, 1, 1, ['#ffd97a', '#e0342b'][(i + f) % 2])); }
+      else if (season === 'newyear') { px(x + 1, y - 3, 6, 3, '#b8332a'); px(x + 2, y - 8, 4, 5, '#3f9b5b'); px(x + 1, y - 7, 6, 3, '#3f9b5b'); [[2, 7], [5, 6], [3, 5]].forEach(([a, b]) => px(x + a, y - b, 1, 1, '#ff9a2e')); }
+      else if (season === 'autumn') { px(x, y - 4, 8, 4, '#f2812e'); px(x + 1, y - 5, 6, 1, '#f2812e'); px(x + 2, y - 4, 1, 4, '#c9561a'); px(x + 5, y - 4, 1, 4, '#c9561a'); px(x + 3, y - 7, 1, 2, '#3f9b5b'); }
+      else { px(x + 1, y - 4, 6, 4, season === 'summer' ? '#3fa6e4' : '#fff6e4'); px(x + 3, y - 8, 1, 4, '#3f9b5b'); px(x + 5, y - 7, 1, 3, '#3f9b5b'); px(x + 2, y - 10, 3, 3, SEASON_FLOWER[season]); px(x + 5, y - 8, 2, 2, SEASON_FLOWER[season]); px(x + 3, y - 9, 1, 1, '#ffc93c'); }
+    }
+    function drawRoom(cv, W, id, season, word, f) {
+      const H = ROOM_H; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+      const g = cv.getContext('2d'), px = spPx(g), S = SEASON_SKY[season], [tone, deep, pale] = ROOM_TONE[id] || ROOM_TONE.Kingsley, floor = H - 11, B = H - 5, asleep = word === '休息中', all = pixSprites(), slim = W < 92, shift = slim ? -5 : Math.max(0, Math.round((W - 88) / 3)); // 最窄的手機放不下立燈
+      const bx = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); px(x, y, w, h, c); };
+      g.clearRect(0, 0, W, H);
+      // 地板、牆腳線
+      px(0, floor, W, H - floor, '#c78f58'); px(0, floor, W, 1, '#8a5a34'); for (let y = floor + 4; y < H; y += 4) { px(0, y, W, 1, '#b07a47'); for (let x = (y % 8 ? 6 : 15); x < W; x += 19) px(x, y - 3, 1, 3, '#b07a47'); }
+      px(0, floor - 3, W, 3, '#fff6e4'); px(0, floor - 3, W, 1, '#dcc9a4');
+      // 窗
+      const wx = 38 + shift, wy = 6, ww = 24, wh = 17;
+      px(wx - 5, wy - 4, ww + 10, 1, '#7a4f2a'); px(wx - 6, wy - 5, 1, 3, '#7a4f2a'); px(wx + ww + 5, wy - 5, 1, 3, '#7a4f2a');
+      bx(wx, wy, ww, wh, S.sky[0]); px(wx, wy + 6, ww, 6, S.sky[1]); px(wx, wy + 11, ww, 6, S.sky[2]); px(wx, wy + 14, ww, 3, S.hedge);
+      if (season === 'christmas') for (let i = 0; i < 11; i++) px(wx + pixRand(i) * ww, wy + (pixRand(i + 40) * wh + f * 2) % wh, 1, 1, '#ffffff');
+      if (season === 'summer') px(wx + 16, wy + 2, 4, 4, '#ffe27a'); if (season === 'newyear') px(wx + 16, wy + 2, 3, 3, '#ffe9a8');
+      if (season === 'spring' || season === 'autumn') for (let i = 0; i < 6; i++) px(wx + (pixRand(i) * ww + f) % ww, wy + (pixRand(i + 40) * wh + f) % wh, 1, 1, S.tree[0]);
+      px(wx + 11, wy, 2, wh, '#fff6e4'); px(wx, wy + 8, ww, 1, '#fff6e4'); bx(wx - 2, wy + wh + 1, ww + 4, 2, '#fff6e4');
+      [[-4, 0], [ww - 1, 1]].forEach(([a, r]) => { px(wx + a, wy - 3, 5, wh + 1, tone); px(wx + a + (r ? 1 : 3), wy - 3, 1, wh + 1, deep); });
+      drawSill(g, px, season, wx + 14, wy + wh, f);
+      // 燈：起了身才亮
+      const lx = W - 31; if (!asleep && !slim) { g.fillStyle = 'rgba(255, 217, 130, .30)'; for (let k = 0; k < 5; k++) g.fillRect(lx - 5 - k * 2, floor - 17 + k * 5, 14 + k * 4, 5); }
+      if (!slim) { px(lx + 1, floor - 16, 2, 20, '#7a4f2a'); px(lx - 1, B - 1, 6, 1, '#7a4f2a'); bx(lx - 2, floor - 22, 8, 5, asleep ? '#cdbb94' : '#ffd982'); px(lx - 1, floor - 22, 2, 5, asleep ? '#ddcdaa' : '#fff0bd'); }
+      // 地氈
+      px(35 + shift, B - 1, 25, 4, deep); px(36 + shift, B, 23, 2, pale); for (let x = 37 + shift; x < 58 + shift; x += 4) px(x, B, 2, 2, tone);
+      // 床
+      bx(3, B - 18, 3, 17, '#a8743f'); px(3, B - 18, 3, 2, '#cf9a63'); bx(34, B - 9, 2, 8, '#a8743f'); bx(7, B - 6, 26, 4, '#fff6e4'); px(7, B - 2, 26, 1, '#8a5a34'); bx(8, B - 10, 8, 4, '#ffffff');
+      if (asleep) g.drawImage(sleepSprite(id) || sleepSprite('Kingsley'), 4, B - 20 + f % 2);
+      const by = asleep ? B - 10 + f % 2 : B - 8; bx(asleep ? 9 : 17, by, asleep ? 24 : 16, B - 3 - by, tone); px(asleep ? 9 : 17, by, asleep ? 24 : 16, 2, pale); for (let x = asleep ? 13 : 20; x < 32; x += 5) px(x, by + 2, 1, B - 5 - by, deep);
+      if (asleep) [[22, 0], [28, 6]].forEach(([x, up], i) => { const y = B - 19 - up - f % 2, n = i ? 5 : 4; px(x, y, n, 1, deep); for (let k = 1; k < n - 1; k++) px(x + n - 1 - k, y + k, 1, 1, deep); px(x, y + n - 1, n, 1, deep); });
+      // 每個人自己的一角
+      const x = W - 21;
+      if (id === 'Janice') { // 煮食爐，鍋子在冒煙
+        bx(x, B - 14, 17, 13, '#eef1f5'); px(x, B - 14, 17, 3, '#c9d0da'); [2, 6, 10].forEach(k => px(x + k, B - 13, 2, 1, '#e0342b')); bx(x + 3, B - 9, 11, 6, '#5b4038'); px(x + 4, B - 6, 9, 2, asleep ? '#7a5648' : '#ff9a3c');
+        bx(x + 4, B - 20, 9, 5, '#e0564b'); px(x + 4, B - 20, 9, 1, '#f4877c'); px(x + 2, B - 18, 1, 1, ROOM_LINE); px(x + 14, B - 18, 1, 1, ROOM_LINE); if (!asleep) [[6, 0], [10, 1]].forEach(([a, o]) => { px(x + a + (f + o) % 2, B - 24, 1, 2, '#ffffff'); px(x + a + 1 - (f + o) % 2, B - 27, 1, 2, '#ffffff'); });
+      } else if (id === 'Carrie') { // 盆栽架和一箱紅蘿蔔
+        bx(x, B - 13, 17, 2, '#a8743f'); px(x + 1, B - 11, 1, 10, '#8a5a34'); px(x + 15, B - 11, 1, 10, '#8a5a34'); bx(x + 2, B - 7, 13, 6, '#cf9a63'); px(x + 2, B - 4, 13, 1, '#8a5a34'); [4, 8, 12].forEach(k => { px(x + k - 1, B - 9, 2, 3, '#f2812e'); px(x + k - 1, B - 10, 1, 1, '#3f9b5b'); });
+        [[0, 2], [8, 1]].forEach(([a, st]) => { const p = plantSprite(st, season === 'christmas' ? 'spring' : season); g.drawImage(p, x + a - 1, B - 17 - p.height + 1); bx(x + a + 2, B - 17, 5, 3, '#c0633a'); });
+      } else { // 書桌、螢幕、一杯茶
+        bx(x, B - 9, 17, 2, '#a8743f'); px(x + 1, B - 7, 2, 7, '#8a5a34'); px(x + 14, B - 7, 2, 7, '#8a5a34'); bx(x + 1, B - 20, 11, 8, asleep ? '#39465c' : '#2f6fb4'); px(x + 6, B - 11, 2, 1, ROOM_LINE); if (!asleep) { px(x + 1, B - 14, 11, 2, '#56b356'); px(x + 3 + (f % 2) * 3, B - 17, 2, 3, '#ffe27a'); px(x + 9, B - 16, 1, 2, '#f79ac0'); }
+        bx(x + 14, B - 12, 2, 2, '#fff6e4');
+      }
+      // 起了身的小人
+      if (!asleep) { const pose = word === '到家了' ? 'sit' : word === '今天做好了' ? (f % 2 ? 'cheer' : 'idle') : 'idle', p = (all[id] || all.Kingsley)[pose], at = 38 + shift; g.drawImage(p, at, B - p.height + 1);
+        if (word !== '在路上') SP_BOOM.forEach((c, i) => px(at - 3 + pixRand(i + f % 4 * 9) * 24, B - 32 + pixRand(i + 30 + f % 4 * 9) * 14, 1, 1, c)); }
+    }
+    function RoomScene({ person, season, word, visit }) {
+      const [wrap, w] = useWidth(), cv = React.useRef(null), W = Math.max(78, Math.round(w / 3));
+      useEffect(() => {
+        if (!w) return; let f = 0; const draw = () => drawRoom(cv.current, W, person.id, season, word, f); draw();
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const t = setInterval(() => { if (document.hidden || !cv.current || !cv.current.offsetParent) return; f++; draw(); }, 700); return () => clearInterval(t);
+      }, [w, person.id, season, word]);
+      return (
+        <div ref={wrap} className="relative overflow-hidden">
+          <canvas ref={cv} data-room-scene={word} role="img" aria-label={`${person.name} 的房間，${word}`} className="block w-full" style={{ height: ROOM_H * 3 + 'px', imageRendering: 'pixelated' }}></canvas>
+          {visit && visit.to === person.id && <span key={visit.key} data-room-goat aria-hidden="true" className="rm-goat"><span className="rm-say">{visit.emoji}</span><span className="block -scale-x-100"><PixelPic id="goat" scale={3} /></span></span>}
+        </div>
+      );
+    }
+    // 便條下面空出來的牆：有多少地方就掛多少東西
+    function drawWall(cv, W, H, id, season) {
+      cv.width = W; cv.height = H; const g = cv.getContext('2d'), px = spPx(g), all = pixSprites(), [tone, deep, pale] = ROOM_TONE[id] || ROOM_TONE.Kingsley, mid = W >> 1;
+      const bx = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); px(x, y, w, h, c); };
+      const shelf = (x, y, flip) => { // 層架：書、盆栽、小擺設
+        bx(x, y + 19, 38, 2, '#a8743f'); px(x + 4, y + 22, 2, 3, '#8a5a34'); px(x + 32, y + 22, 2, 3, '#8a5a34');
+        [[0, 12, tone], [4, 10, '#ffd97a'], [8, 13, deep], [12, 9, pale]].forEach(([a, h, c]) => { bx(x + (flip ? 22 : 1) + a, y + 18 - h, 3, h, c); px(x + (flip ? 22 : 1) + a, y + 20 - h, 3, 1, '#fff6e4'); });
+        const p = plantSprite(flip ? 1 : 2, season === 'christmas' ? 'spring' : season), a = x + (flip ? 5 : 26); g.drawImage(p, Math.round(a + 3 - p.width / 2), y + 13 - p.height + 1); bx(a, y + 14, 6, 4, '#c0633a');
+      };
+      const parts = {
+        frame: [30, (y) => { const crowd = [...SP_CROWD.map(k => all[k].idle), all.goat[0]], w = crowd.reduce((n, c) => n + c.width + 1, 5), x = mid - (w >> 1); bx(x - 2, y + 1, w + 4, 27, '#a8743f'); bx(x + 1, y + 4, w - 2, 21, '#cfe6f7'); px(x + 1, y + 19, w - 2, 6, '#9ccb86'); let a = x + 3; crowd.forEach(c => { g.drawImage(c, a, y + 24 - c.height + 1); a += c.width + 1; }); }],
+        shelf: [25, (y) => { shelf(W - 48, y, false); const cx = 24, cy = y + 12; for (let a = -9; a <= 9; a++) for (let b = -9; b <= 9; b++) { const d = a * a + b * b; if (d <= 88) px(cx + a, cy + b, 1, 1, d > 66 ? ROOM_LINE : d > 44 ? tone : '#fffdf5'); } const h = new Date().getHours() % 12 / 6 * Math.PI, m = new Date().getMinutes() / 30 * Math.PI; for (let k = 0; k < 6; k++) { px(Math.round(cx + Math.sin(m) * k), Math.round(cy - Math.cos(m) * k), 1, 1, ROOM_LINE); if (k < 4) px(Math.round(cx + Math.sin(h) * k), Math.round(cy - Math.cos(h) * k), 1, 1, '#d8433f'); } }],
+        photos: [19, (y) => { px(8, y, W - 16, 1, '#8a5a34'); const n = Math.floor((W - 20) / 17), x = mid - ((n * 17 - 4) >> 1); for (let i = 0; i < n; i++) { const a = x + i * 17, t = y + 3 + i % 2, c = ['#cfe6f7', '#ffe9a8', '#fbd0da', '#cfe8c4', '#e6dbfb'][i % 5]; bx(a, t, 12, 13, '#ffffff'); px(a + 1, t + 1, 10, 8, c); px(a + 5, y - 1, 2, 4, '#d8433f');
+          if (i % 3 === 0) { px(a + 4, t + 3, 2, 2, '#e0564b'); px(a + 7, t + 3, 2, 2, '#e0564b'); px(a + 4, t + 5, 5, 1, '#e0564b'); px(a + 5, t + 6, 3, 1, '#e0564b'); px(a + 6, t + 7, 1, 1, '#e0564b'); } else if (i % 3 === 1) { px(a + 1, t + 7, 10, 2, '#3f9b5b'); px(a + 7, t + 2, 3, 3, '#ff9a3c'); px(a + 3, t + 4, 1, 3, '#7a4f2a'); px(a + 2, t + 3, 3, 2, '#3f9b5b'); } else { px(a + 3, t + 3, 6, 5, '#a8743f'); px(a + 2, t + 3, 8, 1, '#7a4f2a'); px(a + 3, t + 2, 6, 1, '#7a4f2a'); px(a + 5, t + 5, 2, 3, '#fff6e4'); } } }],
+        flags: [10, (y) => { px(4, y, W - 8, 1, '#8a5a34'); for (let x = 7, i = 0; x < W - 14; x += 10, i++) [7, 5, 3, 1].forEach((w, k) => px(x + k, y + 1 + k * 2, w, 2, [tone, '#fff6e4', '#ffd97a', deep][i % 4])); }],
+        shelf2: [25, (y) => shelf(mid - 19, y, true)],
+      };
+      const pick = []; let used = 0; ['frame', 'shelf', 'photos', 'flags', 'shelf2'].forEach(k => { if (used + parts[k][0] + 7 <= H) { pick.push(k); used += parts[k][0]; } });
+      const gap = (H - used) / (pick.length + 1); let y = 0; ['flags', 'frame', 'shelf', 'photos', 'shelf2'].filter(k => pick.includes(k)).forEach(k => { y += gap; parts[k][1](Math.round(y)); y += parts[k][0]; });
+    }
+    function RoomWall({ id, season, tall }) {
+      const wrap = React.useRef(null), cv = React.useRef(null), [[w, h], setSize] = useState([0, 0]);
+      React.useLayoutEffect(() => { const el = wrap.current, f = () => setSize([Math.floor(el.clientWidth / 3), Math.floor(el.clientHeight / 3)]); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []);
+      const show = w > 0 && h >= 34; useEffect(() => { if (show) drawWall(cv.current, w, h, id, season); }, [w, h, id, season]);
+      return <div ref={wrap} data-room-wall aria-hidden="true" className="relative flex-1" style={{ minHeight: tall ? '120px' : 0 }}>{show && <canvas ref={cv} className="absolute left-0 top-0" style={{ width: w * 3 + 'px', height: h * 3 + 'px', imageRendering: 'pixelated' }}></canvas>}</div>;
+    }
+    const NOTE_TILT = ['-rotate-1', 'rotate-1', '-rotate-[.6deg]', 'rotate-[.8deg]'];
+    // groups：[[多久, 目標們]]；state(g)：'done' | 'sent' | ''
+    function Room({ person, word, season, visit, groups, empty, state, dots, onRemind, onCheer }) {
+      const [ref, w] = useWidth(), cols = w ? Math.max(3, Math.floor((w - 14) / 68)) : 4, rows = [];
+      groups.forEach(([every, list]) => { if (!list.length) return; const last = rows[rows.length - 1], n = Math.min(cols, list.length); if (last && last.n + n <= cols) { last.n += n; last.groups.push([every, list, n]); } else rows.push({ n, groups: [[every, list, n]] }); }); // 幾張放得下同一行就並排
+      return (
+        <div ref={ref} data-room={person.id} className={`rm-wall rm-${ROOM_TONE[person.id] ? person.id : 'Kingsley'} flex flex-col min-w-0`}>
+          <div className="nook-lights rm-lights"></div>
+          <div className="relative flex items-center gap-2 px-3 pt-4">
+            <p className="flex-1 min-w-0"><span className="rm-sign"><b>{person.name}</b> <span className="inline-block whitespace-nowrap">{word}</span></span></p>
+            <button type="button" data-cheer={person.id} onClick={onCheer} className="shrink-0 min-h-[44px] flex items-center active:scale-95 transition"><span className="inline-flex items-center h-[34px] px-3 rounded-full bg-white border border-[#7a4f2a] text-[13px] font-bold text-[#4a3018] shadow-sm">👏 讚一下</span></button>
+          </div>
+          <div className="px-2.5 pb-3">
+            {rows.map((row, i) => <div key={i} className="flex gap-1.5">{row.groups.map(([every, list, n]) => <div key={every} role="group" aria-label={BINGO_EVERY[every].now} className="shrink-0" style={{ width: `calc((100% - ${(cols - 1) * 6}px) / ${cols} * ${n} + ${(n - 1) * 6}px)` }}>
+              <p className="mt-1.5 mb-1.5 text-[12px] leading-[18px] font-bold whitespace-nowrap"><span className="washi !px-2.5 !py-0">{BINGO_EVERY[every].now}</span></p>
+              <div className="grid gap-x-1.5 gap-y-2.5" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>{list.map(g => { const st = state(g); return (
+                <button key={g.id} type="button" data-remind={g.id} data-state={st} disabled={st === 'done'} onClick={() => onRemind(g)} aria-label={st === 'done' ? `${g.title}，做好了` : `${st ? '今天提過了，' : ''}提 ${person.name}：${g.title}`} className={`rm-note rm-${every} ${NOTE_TILT[bookHash(g.id) % 4]}`}>
+                  <span className="text-[22px] leading-none">{g.emoji}</span>
+                  <span className="w-full mt-1 text-[12px] leading-[14px] text-center break-words ">{g.title}</span>
+                  {dots(g)}
+                  {st === 'done' && <span className="rm-stamp"><i className="fa-solid fa-check"></i></span>}
+                  {st === 'sent' && <span className="rm-sent">🐐</span>}
+                </button>); })}</div>
+            </div>)}</div>)}
+            {empty && <p className="rm-note rm-day !min-h-0 !px-3 !pb-3 !pt-4 mt-2 text-[13px] leading-5 text-center -rotate-1">{empty}</p>}
+          </div>
+          <RoomWall id={person.id} season={season} tall={!!empty} />
+          <RoomScene person={person} season={season} word={word} visit={visit} />
+        </div>
+      );
+    }
+
     // props：me（沒登入是 null）, people, data（bingo2027）, today, season, failed（剛剛沒存到）, onOp(kind, 路徑, id, 內容), onAddGoals, onLogin
     function BingoBoard({ me, people, data, today, season, failed, onOp, onOps, onAddGoals, onLogin }) {
       const early = eveOpen(data), phase = today < BINGO_START ? today === BINGO_EVE && early ? 'on' : 'before' : today > BINGO_END ? 'after' : 'on';
@@ -3514,7 +3654,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
           <section data-tour="bingo-walk" className={'theme-hero ' + card}>
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className={h2 + ' min-w-0'}>{phase === 'before' ? '🏡 1 月 1 日一起出發' : mode === 'year' ? `🌿 我們的 ${BINGO_YEAR}` : '🏡 一起走回家'}</h2>
+              <h2 data-tour={me && phase === 'on' ? undefined : 'bingo-room'} className={h2 + ' min-w-0'}>{phase === 'before' ? '🏡 1 月 1 日一起出發' : mode === 'year' ? `🌿 我們的 ${BINGO_YEAR}` : '🏡 一起走回家'}</h2>
               {phase === 'before' && <span data-tour="bingo-guide" className="shrink-0">{guideButton}</span>}
               {phase !== 'before' && <div className="flex bg-brand-50 border border-brand-200 rounded-full p-1 text-xs font-bold shrink-0">
                 {[['week', '這星期'], ['year', '今年']].map(([id, label]) => <button key={id} type="button" data-mode={id} aria-pressed={mode === id} onClick={() => setMode(id)} className={`px-3.5 py-1.5 rounded-full transition ${mode === id ? 'bg-brand-600 text-white shadow' : 'text-brand-700'}`}>{label}</button>)}
@@ -3545,27 +3685,17 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </section>}
 
           {me && phase === 'on' && <section className={card}>
-            <h2 className={h2}><button type="button" data-remind-fold aria-expanded={!remindFold[0]} onClick={() => remindFold[1](!remindFold[0])} className="w-full min-h-[44px] -my-2 flex items-center justify-between gap-2 text-left"><span>💬 互相提一提</span><span className="shrink-0 text-[13px] text-brand-700">{remindFold[0] ? '打開' : '收起'}<i className={`fa-solid fa-chevron-${remindFold[0] ? 'down' : 'up'} text-[11px] ml-1.5`}></i></span></button></h2>
-            {remindFold[0] ? <p data-remind-brief className="text-[13px] leading-6 text-slate-600 mt-1">{people.filter(p => p.id !== me).map(p => <span key={p.id} className="inline-block mr-4">{p.emoji} <b className="text-slate-800">{p.name}</b> {wordOf(p.id)}</span>)}</p> : <React.Fragment>
-            <p className="text-[13px] text-slate-600 mt-1 mb-3">點室友還沒做的圖案，小羊會幫你去提醒。</p>
-            <div className="space-y-4">
-              {people.filter(p => p.id !== me).map(p => {
-                const list = [...listOf(p.id, 'day'), ...listOf(p.id, 'week'), ...listOf(p.id, 'month')];
-                const chip = (g) => { const on = isDone(p.id, g) || states[p.id].cells[g.id].dates.has(day), sent = nudges.some(n => n.from === me && n.to === p.id && n.goalId === g.id && n.date === today); return (
-                  <button key={g.id} type="button" data-remind={g.id} disabled={on} onClick={() => send(p, g)} aria-label={on ? `${g.title}，做好了` : `提 ${p.name}：${g.title}`} className={`relative flex flex-col items-center justify-start gap-1 rounded-2xl py-2 px-0.5 border-2 transition ${on ? 'bg-emerald-50 border-emerald-200' : sent ? 'bg-amber-50 border-amber-300' : 'bg-white border-dashed border-slate-300 active:scale-95'}`}>
-                    <span className={`text-xl leading-none ${on || sent ? '' : 'grayscale opacity-60'}`}>{g.emoji}</span>
-                    <span className="w-full text-[11px] leading-tight text-slate-700 text-center break-words line-clamp-3">{g.title}</span>
-                    {dots(g, p.id, true)}
-                    {(on || sent) && <span className={`absolute -top-1.5 -right-1 w-[18px] h-[18px] rounded-full text-[10px] flex items-center justify-center ${on ? 'bg-emerald-500 text-white' : 'bg-amber-400'}`}>{on ? <i className="fa-solid fa-check"></i> : '🐐'}</span>}
-                  </button>); };
-                return (
-                  <div key={p.id}>
-                    <div className="flex items-center gap-2 mb-2"><span className="text-2xl leading-none">{p.emoji}</span><span className="flex-1 min-w-0 text-sm font-bold text-slate-800">{p.name} <span className="font-normal text-slate-500">{wordOf(p.id)}</span></span><button type="button" data-cheer={p.id} onClick={() => send(p, null)} className="min-h-[40px] px-3.5 rounded-full border border-slate-200 text-[13px] font-bold text-slate-700 hover:bg-amber-50 active:scale-95 transition">👏 讚一下</button></div>
-                    {list.length ? <div className="grid grid-cols-5 gap-1.5">{list.map(chip)}</div> : <p className="text-[13px] text-slate-500">{cards[p.id].some(x => x && goalMap[x].every !== 'year') ? '這陣子沒有要做的，等到選好的季節。' : '還沒有種下平日要做的目標。'}</p>}
-                  </div>
-                );
-              })}
-            </div></React.Fragment>}
+            <h2 data-tour="bingo-room" className={h2}>💬 互相提一提</h2>
+            <p className="text-[13px] leading-6 text-slate-600 mt-1 mb-3">{remindFold[0] ? <span data-remind-brief>{people.filter(p => p.id !== me).map(p => <span key={p.id} className="inline-block mr-4"><b className="text-slate-800">{p.name}</b> {wordOf(p.id)}</span>)}</span> : '按一下室友牆上的便條，小羊會跑過去提醒。'}</p>
+            <Bookcase fold={remindFold} name="房間">
+              <div className="grid sm:grid-cols-2 gap-1.5 bg-[#8e5f35]">
+                {people.filter(p => p.id !== me).map(p => { const groups = ['day', 'week', 'month'].map(e => [e, listOf(p.id, e)]), none = !groups.some(([, l]) => l.length); return (
+                  <Room key={p.id} person={p} word={wordOf(p.id)} season={season} visit={visit} groups={groups}
+                    empty={none ? cards[p.id].some(x => x && goalMap[x].every !== 'year') ? '這陣子沒有要做的，等到選好的季節。' : '還沒有種下平日要做的目標。' : ''}
+                    state={g => isDone(p.id, g) || states[p.id].cells[g.id].dates.has(day) ? 'done' : nudges.some(n => n.from === me && n.to === p.id && n.goalId === g.id && n.date === today) ? 'sent' : ''}
+                    dots={g => dots(g, p.id, true)} onRemind={g => send(p, g)} onCheer={() => send(p, null)} />); })}
+              </div>
+            </Bookcase>
           </section>}
 
           <section data-tour="bingo-garden" className={card}>
