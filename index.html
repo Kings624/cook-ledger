@@ -2766,12 +2766,12 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       return (
         <div className="relative overflow-hidden -mx-1 px-1 pt-2">
           <div className={`pp pp-write pp-${paper}`}>
-            {ask && <div className="flex items-start gap-1 -mt-1 mb-1"><p data-ask-now className="flex-1 min-w-0 text-[14px] leading-6 font-bold">{ask}</p><button type="button" aria-label="不答這題" onClick={() => onAsk('')} className="w-11 h-11 -mt-2.5 -mr-2.5 shrink-0 opacity-70"><i className="fa-solid fa-xmark"></i></button></div>}
+            {ask && <div className="flex items-center gap-2 mb-2 pl-2.5 rounded-xl border-2 border-slate-800 bg-white text-slate-800"><span className="shrink-0 text-lg leading-none" aria-hidden="true">🐐</span><p data-ask-now className="flex-1 min-w-0 py-2 text-[15px] leading-6 font-bold">{ask}</p><button type="button" aria-label="不答這題" onClick={() => onAsk('')} className="w-11 h-11 shrink-0 text-slate-500"><i className="fa-solid fa-xmark"></i></button></div>}
             {mood && <button type="button" data-mood-now aria-label={`拿走心情：${mood[1]}`} onClick={() => setDeco({ ...deco, mood: undefined })} className="float-right -mr-1 ml-1 -rotate-6"><PixelPic key={mood[0]} sprite={moodSprite(mood[0])} scale={3.5} /></button>}
-            <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={ask ? '寫在這裡' : mood ? mood[2] : hint} onChange={e => put(e.target.value)} className={`pp-text block !text-base ${mood ? 'w-[calc(100%-64px)]' : 'w-full'} min-h-[60px] bg-transparent resize-none overflow-hidden focus:outline-none`}></textarea>
+            <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={ask ? '寫下你的答案' : mood ? mood[2] : hint} onChange={e => put(e.target.value)} className={`pp-text block !text-base ${mood ? 'w-[calc(100%-64px)]' : 'w-full'} min-h-[60px] bg-transparent resize-none overflow-hidden focus:outline-none`}></textarea>
             <div className="flex items-center gap-1.5 min-h-[44px] clear-both">
               <span key={text ? text.length % 2 : 'x'} className={`shrink-0 ${text ? 'jr-hop' : ''}`}><PixelPic id="goat" scale={1.5} /></span>
-              <p data-goat className="flex-1 min-w-0 text-[13px] leading-[18px]">{text.trim() ? goatSay(text) : small ? '寫好我幫你送去' : '寫一句，或者只貼心情也可以'}</p>
+              <p data-goat className="flex-1 min-w-0 text-[13px] leading-[18px]">{text.trim() ? goatSay(text) : small || ask ? '寫好我幫你送去' : '寫一句，或者只貼心情也可以'}</p>
               <button type="button" data-paper={paper} aria-label={`換張信紙，現在是${PAPERS[paper]}`} onClick={() => setDeco({ ...deco, paper: (paper + 1) % PAPERS.length })} className="shrink-0 min-h-[44px] -mr-1.5 px-1.5 text-[13px] font-bold underline underline-offset-4 decoration-dotted">換信紙</button>
             </div>
           </div>
@@ -2784,17 +2784,23 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         </div>
       );
     }
-    // 小羊的問題。不想答可以一直換
-    function GoatAsk({ day, answered, onAnswer }) {
-      const [n, setN] = useState(0), all = JOURNAL_ASKS, first = askOfDay(day), q = n ? all[(all.indexOf(first) + n * 11) % all.length] : first, who = answered(q);
+    // 選好要答的問題記在這個分頁裡，切去別的頁或重新整理都還在
+    const ASK_KEY = 'ROOM204_JOURNAL_ASK';
+    function useAsk() {
+      const [ask, set] = useState(() => { try { return sessionStorage.getItem(ASK_KEY) || ''; } catch (e) { return ''; } });
+      return [ask, (q) => { set(q); try { if (q) sessionStorage.setItem(ASK_KEY, q); else sessionStorage.removeItem(ASK_KEY); } catch (e) {} }];
+    }
+    // 小羊的問題。不想答可以一直換；已經選了這條再換，下面信紙上的也跟着換
+    function GoatAsk({ day, ask, answered, onAnswer, onSwap }) {
+      const all = JOURNAL_ASKS, first = askOfDay(day), nth = (n) => all[(all.indexOf(first) + n * 11) % all.length], [n, setN] = useState(() => Math.max(0, all.findIndex((_, i) => nth(i) === ask))), q = nth(n), who = answered(q), on = ask === q;
       return (
         <div className="flex items-end gap-3">
           <span className="shrink-0" key={n}><span className={n ? 'block jr-hop' : 'block'}><PixelPic id="goat" scale={3} /></span></span>
           <div className="jr-bubble flex-1 min-w-0 px-3 pt-2 pb-1">
-            <p className="text-[12px] leading-5 text-slate-500">{n ? '那這一條呢？' : '小羊今天想問'}</p>
+            <p className="text-[12px] leading-5 text-slate-500">{on ? '你選了這一條' : n ? '那這一條呢？' : '小羊今天想問'}</p>
             <p data-ask className="text-[15px] leading-6 font-bold text-slate-800">{q}</p>
             {who.length > 0 && <p className="text-[13px] leading-5 text-slate-600">{who.length > 2 ? '三個人都答了，小羊好開心 🎉' : `${who.join('、')} 答了`}</p>}
-            <div className="flex flex-wrap -ml-2"><button type="button" data-ask-go onClick={() => onAnswer(q)} className="min-h-[44px] px-2 text-[14px] font-bold text-brand-700">答這條</button><button type="button" data-ask-next onClick={() => setN(n + 1)} className="min-h-[44px] px-2 text-[14px] text-slate-600">換一條</button></div>
+            <div className="flex flex-wrap -ml-2"><button type="button" data-ask-go aria-pressed={on} onClick={() => onAnswer(q)} className="min-h-[44px] px-2 text-[14px] font-bold text-brand-700">{on ? '👇 寫在下面' : '答這條'}</button><button type="button" data-ask-next onClick={() => { setN(n + 1); if (on) onSwap(nth(n + 1)); }} className="min-h-[44px] px-2 text-[14px] text-slate-600">換一條</button></div>
           </div>
         </div>
       );
@@ -2830,7 +2836,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   {edit === l.id ? editor(l) : <div className={`pp pp-${l.text ? paperOf(l) : 0} ${bookHash(l.id) % 2 ? 'pp-tilt' : ''}`}>
                     {mood && <span role="img" aria-label={`心情：${mood[1]}`} className={`float-right -mr-1 -mt-1 ml-2 ${bookHash(l.id) % 3 ? '-rotate-6' : 'rotate-6'}`}><PixelPic sprite={moodSprite(mood[0])} scale={3} /></span>}
                     {l.to && <p className="text-[13px] leading-6 opacity-80">回應之前的一則</p>}
-                    {l.ask && <p className="text-[13px] leading-6 opacity-80">🐐 {l.ask}</p>}
+                    {l.ask && <p data-asked className="text-[14px] leading-6 font-bold">🐐 {l.ask}</p>}
                     {l.item && l.page != null && <p className="text-sm font-bold leading-6 break-words"><i className="fa-solid fa-bookmark text-xs mr-1 text-[#d8433f]"></i>{itemTitle(l.item, g || { title: '' })}，看到{placeText(l.page, l.unit)}</p>}
                     {l.item && l.page == null && <p className="text-sm font-bold leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{g && listKind(g).film ? itemTitle(l.item, g) : l.item}</p>}
                     {l.text && <p className="pp-text">{l.text}</p>}
@@ -3063,7 +3069,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const phase = today < BINGO_START ? 'before' : today > BINGO_END ? 'after' : 'on';
       const day = phase === 'before' ? BINGO_START : phase === 'after' ? BINGO_END : today; // 只在 2027 年之內打卡
       const goals = data.goals || [], nudges = data.nudges || [], marks = useMemo(() => bingoMarks(data), [data]);
-      const [about, setAbout] = useState(''), [ask, setAsk] = useState(''), [fresh, setFresh] = useState(null); // 日誌：寫的是哪個目標、答哪條問題、剛剛貼上的那一則
+      const [about, setAbout] = useState(''), [ask, setAsk] = useAsk(), [fresh, setFresh] = useState(null); // 日誌：寫的是哪個目標、答哪條問題、剛剛貼上的那一則
       const [mode, setMode] = useState('week');
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
@@ -3376,7 +3382,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             <p className="text-[13px] text-slate-600 mt-1 mb-5 leading-relaxed">三個人共用的本子。甚麼都可以寫，也可以在室友那一則下面回一句、送朵花。</p>
             <div className="jr-book">
               {me && <div className="space-y-3">
-                {phase !== 'after' && <GoatAsk day={today} answered={q => people.filter(p => feed.some(l => l.ask === q && l.by === p.id && Date.parse(l.at) > Date.now() - 7 * 864e5)).map(p => p.name)} onAnswer={answerAsk} />}
+                {phase !== 'after' && <GoatAsk day={today} ask={ask} onSwap={setAsk} answered={q => people.filter(p => feed.some(l => l.ask === q && l.by === p.id && Date.parse(l.at) > Date.now() - 7 * 864e5)).map(p => p.name)} onAnswer={answerAsk} />}
                 <JournalWrite key={'page' + redo} id="page" me={me} hint="今天有甚麼想記下？" ask={ask} onAsk={setAsk} onSend={(t, more) => { writeLog(t, goalMap[about], null, more, 'page'); setAbout(''); }}>
                   <select data-about aria-label="關於哪個目標" value={about} onChange={e => setAbout(e.target.value)} className="w-full h-12 rounded-2xl border-2 border-slate-200 bg-white px-2 text-sm text-slate-700">
                     <option value="">隨便寫寫</option>
