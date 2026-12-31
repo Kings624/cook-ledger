@@ -275,12 +275,13 @@
 
     /* 從提醒跳過去時，閃一下目標 */
     .jump-flash { animation: jump-flash 0.8s ease-in-out 3; }
+    [data-log].jump-flash, [data-reply].jump-flash { animation-name: jump-glow; border-radius: 12px; } @keyframes jump-glow { 0%, 100% { background: rgb(var(--brand-500) / 0); } 50% { background: rgb(var(--brand-500) / .28); } }
     @keyframes jump-flash { 0%, 100% { box-shadow: 0 0 0 0 rgb(var(--brand-500) / 0); } 50% { box-shadow: 0 0 0 5px rgb(var(--brand-500) / 0.65); } }
 
     @media (prefers-reduced-motion: reduce) {
       .g-bulb::after, .festive-garland svg, .g-cracker .spark, .festive-bokeh > *, .festive-badge-pulse { animation: none; }
       .festive-snow { display: none; }
-      .jump-flash { animation: none; box-shadow: 0 0 0 4px rgb(var(--brand-500) / 0.65); }
+      .jump-flash { animation: none; box-shadow: 0 0 0 4px rgb(var(--brand-500) / 0.65); } [data-log].jump-flash, [data-reply].jump-flash { box-shadow: none; background: rgb(var(--brand-500) / .22); }
     }
   </style>
 </head>
@@ -551,14 +552,15 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-9'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-10'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 6, 3: 6, 4: 5, 5: 4, 6: 3, 7: 2, 8: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 7, 3: 7, 4: 6, 5: 5, 6: 4, 7: 3, 8: 2, 9: 1 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 10;
+    const WHATS_NEW_NEW_COUNT = 11;
     const WHATS_NEW_ITEMS = [
+      { emoji: '📣', title: '在日誌＠室友', text: '寫日誌或回覆時，按＠和名字，對方打開小帳本就會看到你叫了他們。一起做的目標，伙伴的名字會排在前面。' },
       { emoji: '🎁', title: '花園正中間的每日驚喜', text: '204 變成一個禮物盒，每天按一下都不一樣：有時是小遊戲，有時是小動畫，有時幫你拿主意。' },
       { emoji: '💌', title: '我們的日誌，變成交換日記', text: '在 Bingo 頁最下面。貼個心情、選張信紙、寫一句，小羊就幫你貼上去。信紙上每天有小羊的一條問題，不想答也可以隨便寫。看到室友寫的，可以送朵花、斟杯茶，或者回一句。' },
       { emoji: '🔖', title: '看到哪裡，夾個書籤', text: '點開書架上的一本書，填今天看到第幾頁，再按「夾書籤」。書背的紅書籤會越來越長，封面慢慢上色，下面還有這本書的足跡和大約幾時讀完。電子書可以用 % 記。' },
@@ -596,7 +598,8 @@
       { added: 5, tab: 'bingo', target: 'bingo-garden', emoji: '📚', title: '放書上架', text: '點開讀書的目標，一行一本貼進去，就會排上書架。大家的書和電影都在上面的「204 小窩時光」，點一個可以看看。' },
       { added: 6, tab: 'bingo', target: 'bingo-garden', emoji: '🎬', title: '今晚看甚麼？', text: '點開看電影的目標，寫下想看的片，或按「幫我們選」看看推薦。看完按一下，就撕下一張票根。' },
       { added: 7, tab: 'bingo', target: 'bingo-garden', emoji: '🔖', title: '看到哪裡？', text: '點開讀書的目標，選正在讀的那一本，填看到第幾頁再夾書籤。讀完整本才算做了一次。' },
-      { added: 9, tab: 'bingo', target: 'bingo-surprise', emoji: '🎁', title: '今天的驚喜', text: '每天按一下這個禮物盒，看看今天有甚麼。明天又是另一份。' }
+      { added: 9, tab: 'bingo', target: 'bingo-surprise', emoji: '🎁', title: '今天的驚喜', text: '每天按一下這個禮物盒，看看今天有甚麼。明天又是另一份。' },
+      { added: 10, tab: 'bingo', target: 'bingo-journal', emoji: '📣', title: '叫室友來看', text: '寫的時候按＠和名字。對方打開小帳本就會看到，按一下就跳到你寫的那一則。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
     const CHANGELOG = [
@@ -1478,6 +1481,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     //   lists  { 目標id: [{ id, text, by, done: 'YYYY-MM-DD'|null, doneAt, doneBy }] }　書單、片單，畫面上是書架；讀完一本就當做了一次，不另外寫 marks
     //   logs   [{ id, goal: 目標id, itemId, item: 清單那項的名字, by, at, text, edited, mood: 心情貼紙, paper: 第幾款信紙, ask: 答的是哪條問題, to: 回哪一則 }]　日誌，goal 可以沒有
     //   送花、抱抱這些回應記在那一則（或那一項）自己身上：re_人名: '🌼'，三個人各寫各的格，不會互相蓋掉
+    //   ＠室友就是字裡的「@Janice」，不另外存；被＠的人看過了，就在那一則記 saw_人名: true
     //   nudges [{ id, kind: 'remind'|'cheer', from, to, goalId, date }]
     const BINGO_YEAR = 2027;
     const BINGO_KEY = 'bingo2027';
@@ -1556,6 +1560,20 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       });
       logs.filter(l => l.to).sort((a, b) => a.at < b.at ? -1 : 1).forEach(l => { if (home[l.to] && !home[l.to].to) home[l.to].replies.push(l); else put(l, [['logs'], l.id]); });
       return out.sort((a, b) => a.at < b.at ? 1 : -1);
+    }
+
+    // ===== ＠室友 =====
+    const atCache = {};
+    const atRe = (people) => { const names = [...new Set(people.flatMap(p => [p.id, p.name]).filter(Boolean))].sort((a, b) => b.length - a.length), k = names.join('|'); return atCache[k] || (atCache[k] = new RegExp('[@＠]\\s?(' + names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi')); };
+    // 字裡＠了誰
+    const atWho = (text, people) => { const out = []; if (people.length && /[@＠]/.test(text || '')) text.replace(atRe(people), (_, n) => { const p = people.find(x => [x.id, x.name].some(y => y && y.toLowerCase() === n.toLowerCase())); if (p && !out.includes(p.id)) out.push(p.id); return _; }); return out; };
+    // 別人＠我、我還沒看的，新的在前
+    const bingoAtsFor = (data, me, people) => !me || !data ? [] : (data.logs || []).filter(l => l.by !== me && !l.bare && !l['saw_' + me] && atWho(l.text, people).includes(me)).sort((a, b) => a.at < b.at ? 1 : -1);
+    const atLine = (l) => { const t = Array.from((l.text || '').replace(/\s+/g, ' ')); return t.length > 36 ? t.slice(0, 36).join('') + '…' : t.join(''); };
+    function AtText({ text, people }) {
+      const out = []; let from = 0;
+      if (people.length) text.replace(atRe(people), (m, n, i) => { out.push(text.slice(from, i), <b key={i} data-at className="px-1 rounded-md bg-amber-200 text-slate-900">{m}</b>); from = i + m.length; return m; });
+      return <React.Fragment>{out}{text.slice(from)}</React.Fragment>;
     }
 
     // ===== 看書進度 =====
@@ -2208,6 +2226,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <h4 className={h + ' mt-2'}>📖 我們的日誌</h4>
               <p className={p}>選個心情，寫一句，按「貼上去」，小羊就會幫你貼好，時間自動記下。只貼心情也可以。信紙上已經有小羊今天的問題，三個人看到的是同一條；想寫別的，按「不答，隨便寫」。</p>
               <p className={p}>看到室友寫的，可以送朵花、斟杯茶，或者回一句。每個目標裡面也可以寫。</p>
+              <p className={p}>想叫室友看，寫的時候按「＠」和名字，尤其是一起做的目標。對方下次打開小帳本，就會看到你叫了他們。</p>
             </section>
             <section>
               <div className="cinema pt-4"><div className="flex justify-center gap-3 pb-3">{['千與千尋', '柏靈頓', '星際啟示錄'].map(x => <FilmPoster key={x} text={x} w={78} />)}</div><CinemaSeats who={people.slice(0, 2).map(x => x.id)} /></div>
@@ -2759,12 +2778,30 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       useEffect(() => { const el = ref.current; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
       return [text, put, ref];
     }
-    function BingoWrite({ id, hint, onSend, onSkip, children, send = '寫下' }) {
+    // ＠一下：按名字就寫進字裡，再按就拿走。一起做的目標，伙伴排前面
+    const AtPeople = React.createContext({ me: null, all: [] });
+    function AtRow({ text, put, box, goal, className = '' }) {
+      const { me, all } = React.useContext(AtPeople), who = goal ? goal.who : [], together = who.includes(me) && who.length > 1;
+      if (!all.length) return null;
+      const tap = (p, on) => {
+        if (on) { put(text.replace(new RegExp(atRe([p]).source + ' ?', 'gi'), '').replace(/^ +| +$/g, '')); return; }
+        const el = box.current, at = document.activeElement === el ? el.selectionStart : text.length, a = text.slice(0, at).replace(/[@＠]\s?$/, ''), next = `${a}${a && !/\s$/.test(a) ? ' ' : ''}@${p.name} `;
+        put(next + text.slice(at).replace(/^ /, '')); el.focus({ preventScroll: true }); requestAnimationFrame(() => el.setSelectionRange(next.length, next.length));
+      };
+      return (
+        <div role="group" aria-label="＠室友" data-at-row className={'flex flex-wrap items-center gap-x-1.5 ' + className}>
+          {together && <span data-at-together className="text-[13px] leading-5">一起做的，叫一聲</span>}
+          {[...all].sort((a, b) => who.includes(b.id) - who.includes(a.id)).map(p => { const on = atWho(text, [p]).length > 0; return <button key={p.id} type="button" data-at-pick={p.id} aria-pressed={on} onMouseDown={e => e.preventDefault()} onClick={() => tap(p, on)} className="min-h-[44px] flex items-center active:scale-95 transition"><span className={`inline-flex items-center h-[32px] px-2.5 rounded-full border text-[13px] font-bold whitespace-nowrap ${on ? 'bg-amber-200 border-amber-500 text-slate-900' : together && who.includes(p.id) ? 'bg-white border-brand-400 text-brand-700' : 'bg-white border-slate-300 text-slate-700'}`}>＠{p.name}</span></button>; })}
+        </div>
+      );
+    }
+    function BingoWrite({ id, hint, goal, onSend, onSkip, children, send = '寫下' }) {
       const [text, put, ref] = useDraft(id);
       return (
         <div>
           <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={hint} onChange={e => put(e.target.value)} className="w-full min-h-[68px] rounded-2xl border-2 border-slate-200 bg-white px-3 py-2 text-base leading-7 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
-          <div className="flex items-center gap-2 mt-1.5">
+          <AtRow text={text} put={put} box={ref} goal={goal} className="mt-0.5 text-slate-600" />
+          <div className="flex items-center gap-2 mt-0.5">
             <div className="flex-1 min-w-0">{children}</div>
             {onSkip && <button type="button" data-skip onClick={onSkip} className={bingoBtn + ' px-4 text-slate-500'}>不寫</button>}
             <button type="button" data-send disabled={!text.trim()} onClick={() => { onSend(text.trim()); put(''); }} className={bingoBtnMain + ' px-6'}>{send}</button>
@@ -2774,8 +2811,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
     // 寫日誌：信紙、心情貼紙，小羊在旁邊搭話。small：目標裡的那個，貼紙先收起
     const journalDeco = {};
-    function JournalWrite({ id, me, hint, small, top, ask, onAsk, onSend, children }) {
+    function JournalWrite({ id, me, hint, small, top, goal, ask, onAsk, onSend, children }) {
       const [text, put, ref] = useDraft(id), [deco, setDecoOnly] = useState(journalDeco[id] || {}), setDeco = (d) => { journalDeco[id] = d; setDecoOnly(d); }, [open, setOpen] = useState(!small || !!deco.mood), [post, setPost] = useState(0);
+      const { all } = React.useContext(AtPeople), called = atWho(text, all).map(x => all.find(p => p.id === x).name), type = (t) => { if (onAsk && !text) onAsk(ask); put(t); };
       const mood = moodOf(deco.mood), paper = paperOf({ by: me, paper: deco.paper }), ready = text.trim() || mood;
       useEffect(() => { if (!post) return; const t = setTimeout(() => setPost(0), 1400); return () => clearTimeout(t); }, [post]);
       const send = () => { onSend(text.trim() || mood[1], { ...(mood ? { mood: mood[0] } : {}), ...(deco.paper !== undefined ? { paper: deco.paper } : {}), ...(ask && text.trim() ? { ask } : {}) }); if (onAsk && ask && text.trim()) onAsk(''); put(''); setDeco(deco.paper !== undefined ? { paper: deco.paper } : {}); if (small) setOpen(false); setPost(Date.now()); };
@@ -2784,10 +2822,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           <div className={`pp pp-write pp-${paper}`}>
             {top}
             {mood && <button type="button" data-mood-now aria-label={`拿走心情：${mood[1]}`} onClick={() => setDeco({ ...deco, mood: undefined })} className="float-right -mr-1 ml-1 -rotate-6"><PixelPic key={mood[0]} sprite={moodSprite(mood[0])} scale={3.5} /></button>}
-            <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={ask ? '寫下你的答案' : mood ? mood[2] : hint} onChange={e => { if (onAsk && !text) onAsk(ask); put(e.target.value); }} className={`pp-text block !text-base ${mood ? 'w-[calc(100%-64px)]' : 'w-full'} min-h-[60px] bg-transparent resize-none overflow-hidden focus:outline-none`}></textarea>
+            <textarea ref={ref} data-write={id} rows={2} value={text} aria-label={hint} placeholder={ask ? '寫下你的答案' : mood ? mood[2] : hint} onChange={e => type(e.target.value)} className={`pp-text block !text-base ${mood ? 'w-[calc(100%-64px)]' : 'w-full'} min-h-[60px] bg-transparent resize-none overflow-hidden focus:outline-none`}></textarea>
+            <AtRow text={text} put={type} box={ref} goal={goal} className="clear-both" />
             <div className="flex items-center gap-1.5 min-h-[44px] clear-both">
               {!ask && <span key={text ? text.length % 2 : 'x'} className={`shrink-0 ${text ? 'jr-hop' : ''}`}><PixelPic id="goat" scale={1.5} /></span>}
-              <p data-goat className="flex-1 min-w-0 text-[13px] leading-[18px]">{text.trim() ? goatSay(text) : small || ask ? '寫好我幫你送去' : '寫一句，或者只貼心情也可以'}</p>
+              <p data-goat className="flex-1 min-w-0 text-[13px] leading-[18px]">{called.length ? `貼好了，我就去告訴 ${called.join(' 和 ')} 📣` : text.trim() ? goatSay(text) : small || ask ? '寫好我幫你送去' : '寫一句，或者只貼心情也可以'}</p>
               <button type="button" data-paper={paper} aria-label={`換張信紙，現在是${PAPERS[paper]}`} onClick={() => setDeco({ ...deco, paper: (paper + 1) % PAPERS.length })} className="shrink-0 min-h-[44px] -mr-1.5 px-1.5 text-[13px] font-bold underline underline-offset-4 decoration-dotted">換信紙</button>
             </div>
           </div>
@@ -2824,20 +2863,21 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
 
     // 日誌：按日子分開，每則是貼在本子上的一張紙，寫的人站在上面。自己寫的可以改
-    function BingoLogs({ feed, goalMap, me, people, first, fresh, onOpen, onEdit, onEditAsk, onRemove, onHug, onReply, onAnswer }) {
+    function BingoLogs({ feed, goalMap, me, people, first, fresh, calls = [], onOpen, onEdit, onEditAsk, onRemove, onHug, onReply, onAnswer }) {
       const [show, setShow] = useState(first), [edit, setEdit] = useState(null), [sure, setSure] = useState(false), [pick, setPick] = useState(null), [reply, setReply] = useState(null), [pop, setPop] = useState(null);
-      const who = (id) => people.find(p => p.id === id) || { name: id, emoji: '🙂' };
+      const who = (id) => people.find(p => p.id === id) || { name: id, emoji: '🙂' }, called = (l) => calls.includes(l.id) && <span data-called className="ml-1.5 px-2 rounded-full bg-amber-200 text-slate-900 font-bold whitespace-nowrap">＠了你</span>;
+      const upTo = calls.length ? feed.reduce((n, l, i) => calls.includes(l.id) || l.replies.some(x => calls.includes(x.id)) ? i + 1 : n, 0) : 0; // ＠我的那一則一定看得到
       useEffect(() => { if (!pop) return; const t = setTimeout(() => setPop(null), 1100); return () => clearTimeout(t); }, [pop]);
       const pen = (l, more = '') => edit === null && <button type="button" data-pen aria-label="改這則日誌" onClick={() => { setEdit(l.id); setSure(false); bingoDrafts['edit' + l.id] = l.text; }} className={`w-11 h-11 shrink-0 text-slate-400 ${more}`}><i className="fa-solid fa-pen text-xs"></i></button>;
       const askFor = (l) => { const q = askOfDay(formatLocalDate(new Date(l.at))); return <button type="button" data-ask-edit aria-pressed={!!l.ask} onClick={() => onEditAsk(l, l.ask ? null : q)} className="w-full min-h-[44px] mb-2 px-3 py-1.5 rounded-xl border-2 border-dashed border-slate-400 bg-white text-slate-700 text-left text-[14px] leading-5">🐐 <b>{l.ask ? '拿走問題：' : '加上那天的問題：'}</b>{l.ask || q}</button>; };
-      const editor = (l) => <div>{!l.to && !l.item && askFor(l)}<BingoWrite id={'edit' + l.id} hint="改這則日誌" send="改好" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
+      const editor = (l) => <div>{!l.to && !l.item && askFor(l)}<BingoWrite id={'edit' + l.id} goal={goalMap[l.goal]} hint="改這則日誌" send="改好" onSend={t => { if (t !== l.text) onEdit(l, t); setEdit(null); }} onSkip={() => { delete bingoDrafts['edit' + l.id]; setEdit(null); }}>
         <button type="button" data-tear onClick={() => { if (!sure) { setSure(true); return; } delete bingoDrafts['edit' + l.id]; onRemove(l); setEdit(null); }} className={bingoBtn + ` px-3 ${sure ? 'bg-red-50 text-red-700' : 'text-slate-500'}`}>{sure ? '確定刪除？' : '刪除'}</button>
       </BingoWrite></div>;
       const pill = 'inline-flex items-center h-[30px] px-2.5 rounded-full text-[13px] font-bold border whitespace-nowrap', tap = 'min-h-[44px] flex items-center active:scale-95 transition';
       let last = '';
       return (
         <div style={{ overflowX: 'clip' }}>
-          {feed.slice(0, show).map(l => {
+          {feed.slice(0, Math.max(show, upTo)).map(l => {
             const day = formatLocalDate(new Date(l.at)), head = day !== last, g = goalMap[l.goal], mine = l.by === me && !!l.text, mood = moodOf(l.mood), my = l.hugs.find(h => h.by === me); last = day;
             const hug = (e) => { const on = !my || my.e !== e; onHug(l, on ? e : null); setPick(null); if (on) setPop({ id: l.id, e }); };
             const hugs = HUGS.map(([e, name]) => ({ e, name, by: l.hugs.filter(h => h.e === e).map(h => who(h.by).name) })).filter(x => x.by.length), canHug = me && l.by !== me;
@@ -2847,7 +2887,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 <article data-log={l.id} className={`relative mb-2 ${fresh === l.id ? 'jr-stick' : ''}`}>
                   <div className="flex items-end gap-2 pl-2 min-h-[44px]">
                     <span className="shrink-0 -mb-[3px] relative z-[2]"><PersonPic id={l.by} emoji={who(l.by).emoji} pose={mood ? mood[3] : l.text ? 'idle' : 'cheer'} /></span>
-                    <p className="relative z-[2] flex-1 min-w-0 text-[13px] text-slate-500 leading-6 pb-1"><b className="text-slate-800">{who(l.by).name}</b> <time dateTime={l.at}>{logTime(l.at)}</time>{l.edited ? '，改過' : ''}
+                    <p className="relative z-[2] flex-1 min-w-0 text-[13px] text-slate-500 leading-6 pb-1"><b className="text-slate-800">{who(l.by).name}</b> <time dateTime={l.at}>{logTime(l.at)}</time>{l.edited ? '，改過' : ''}{called(l)}
                       {onOpen && g && <button type="button" onClick={() => onOpen(g)} className="ml-1.5 px-2 rounded-full bg-white border border-brand-200 text-brand-700 font-bold max-w-full truncate align-bottom">{g.emoji} {goalShort(g)}</button>}</p>
                     {mine && pen(l, '-mr-1')}
                   </div>
@@ -2857,7 +2897,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     {l.ask && <p data-asked className="text-[14px] leading-6 font-bold">🐐 {l.ask}</p>}
                     {l.item && l.page != null && <p className="text-sm font-bold leading-6 break-words"><i className="fa-solid fa-bookmark text-xs mr-1 text-[#d8433f]"></i>{itemTitle(l.item, g || { title: '' })}，看到{placeText(l.page, l.unit)}</p>}
                     {l.item && l.page == null && <p className="text-sm font-bold leading-6 break-words"><i className="fa-solid fa-check text-xs mr-1"></i>{l.text ? '' : `${g ? listKind(g).verb : '做完'}了 `}{g && listKind(g).film ? itemTitle(l.item, g) : l.item}</p>}
-                    {l.text && <p className="pp-text">{l.text}</p>}
+                    {l.text && <p className="pp-text"><AtText text={l.text} people={people} /></p>}
                   </div>}
                   {(me || hugs.length > 0) && <div className="relative flex flex-wrap items-center gap-x-1.5 pl-1">
                     {hugs.map(h => canHug ? <button key={h.e} type="button" data-hug={h.e} aria-pressed={!!my && my.e === h.e} aria-label={`${h.name}：${h.by.join('、')}`} onClick={() => hug(h.e)} className={tap}><span className={`${pill} ${my && my.e === h.e ? 'bg-brand-100 border-brand-300 text-brand-800' : 'bg-white border-slate-200 text-slate-600'}`}><span className="text-base mr-1">{h.e}</span>{h.by.join('、')}</span></button> : <span key={h.e} data-hug={h.e} className="min-h-[44px] flex items-center"><span className={`${pill} bg-white border-slate-200 text-slate-600`}><span className="text-base mr-1">{h.e}</span>{h.by.join('、')}</span></span>)}
@@ -2867,13 +2907,13 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     {pop && pop.id === l.id && <span aria-hidden="true">{[-34, -12, 10, 32, 2].map((x, i) => <span key={i} className="jr-up" style={{ '--x': x + 'px', '--r': x + 'deg', animationDelay: i * .07 + 's' }}>{pop.e}</span>)}</span>}
                   </div>}
                   {pick === l.id && <div role="group" aria-label="送一個" className="mt-0.5 mb-1 grid grid-cols-3 sm:grid-cols-6 gap-1.5">{HUGS.map(([e, name]) => <button key={e} type="button" data-hug-pick={e} onClick={() => hug(e)} className="min-h-[56px] rounded-xl bg-white border-2 border-slate-200 text-[13px] leading-5 text-slate-700 active:scale-90 transition"><span className="block text-xl leading-6">{e}</span>{name}</button>)}</div>}
-                  {l.replies.length > 0 && <div className="ml-3 pl-3 border-l-2 border-dotted border-[#d9c7a3] space-y-1.5 mb-1">{l.replies.map(x => edit === x.id ? <div key={x.id} data-reply={x.id}>{editor(x)}</div> : <div key={x.id} data-reply={x.id} className="flex items-start"><p className="flex-1 min-w-0 text-[14px] leading-6 text-slate-800 whitespace-pre-wrap break-words pt-1.5"><span className="text-[13px] text-slate-500"><b className="text-slate-800">{who(x.by).name}</b> {logTime(x.at)}{x.edited ? '，改過' : ''}</span>{'\n'}{x.text}</p>{x.by === me && pen(x)}</div>)}</div>}
-                  {reply === l.id && <div className="mt-1 ml-3"><BingoWrite id={'reply' + l.id} send="回覆" hint={l.by === me ? '補一句' : `回 ${who(l.by).name} 一句`} onSend={t => { onReply(l, t); setReply(null); }} onSkip={() => { delete bingoDrafts['reply' + l.id]; setReply(null); }} /></div>}
+                  {l.replies.length > 0 && <div className="ml-3 pl-3 border-l-2 border-dotted border-[#d9c7a3] space-y-1.5 mb-1">{l.replies.map(x => edit === x.id ? <div key={x.id} data-reply={x.id}>{editor(x)}</div> : <div key={x.id} data-reply={x.id} className="flex items-start"><p className="flex-1 min-w-0 text-[14px] leading-6 text-slate-800 whitespace-pre-wrap break-words pt-1.5"><span className="text-[13px] text-slate-500"><b className="text-slate-800">{who(x.by).name}</b> {logTime(x.at)}{x.edited ? '，改過' : ''}{called(x)}</span>{'\n'}<AtText text={x.text} people={people} /></p>{x.by === me && pen(x)}</div>)}</div>}
+                  {reply === l.id && <div className="mt-1 ml-3"><BingoWrite id={'reply' + l.id} goal={goalMap[l.goal]} send="回覆" hint={l.by === me ? '補一句' : `回 ${who(l.by).name} 一句`} onSend={t => { onReply(l, t); setReply(null); }} onSkip={() => { delete bingoDrafts['reply' + l.id]; setReply(null); }} /></div>}
                 </article>
               </React.Fragment>
             );
           })}
-          {feed.length > show && <button type="button" data-more onClick={() => setShow(show + 20)} className={bingoBtn + ' w-full border-2 border-slate-200 bg-white text-slate-600'}>看更早的</button>}
+          {feed.length > Math.max(show, upTo) && <button type="button" data-more onClick={() => setShow(Math.max(show, upTo) + 20)} className={bingoBtn + ' w-full border-2 border-slate-200 bg-white text-slate-600'}>看更早的</button>}
         </div>
       );
     }
@@ -2942,7 +2982,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         {it.done && on && note !== it.id && <button type="button" data-item-note onClick={() => { setPick(it.id); setNote(it.id); }} className={bingoBtn + ' flex-1 px-2 border-2 border-brand-200 bg-white text-brand-700'}>寫感想</button>}
         {it.done && on && <button type="button" data-item-back onClick={() => { setPick(it.id); setNote(null); onCross(it, false); }} className={bingoBtn + ' px-3 border-2 border-[#ecdfc6] bg-white text-slate-600'}>未{kind.verb}</button>}
       </React.Fragment>;
-      const writeNote = it && note === it.id && it.done && <div className="mt-3"><BingoWrite id={'item' + it.id} hint="寫句感想？會放進日誌" onSend={t => { onNote(it, t); setNote(null); }} onSkip={() => setNote(null)} /></div>;
+      const writeNote = it && note === it.id && it.done && <div className="mt-3"><BingoWrite id={'item' + it.id} goal={goal} hint="寫句感想？會放進日誌" onSend={t => { onNote(it, t); setNote(null); }} onSkip={() => setNote(null)} /></div>;
       const todo = items.filter(x => !x.done), seen = items.filter(x => x.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? 1 : -1), tag = (x) => ({ 'data-book': x.id, 'data-out': it.id === x.id ? '' : undefined, 'aria-pressed': it.id === x.id, 'aria-label': `${x.text}，${x.done ? '' : '未'}${kind.verb}${x.done ? '了' : ''}` });
       return (
         <section data-list ref={top}>
@@ -3242,7 +3282,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [openId, setOpenId] = useState(null);
       const [picked, setPicked] = useState(null); // 由「204 小窩時光」點進來的那一本
       useEffect(() => { if (!openId) setPicked(null); }, [openId]);
-      const [guide, setGuide] = useState(false), houseFold = useFold('house');
+      const [guide, setGuide] = useState(false), houseFold = useFold('house'), remindFold = useFold('remind');
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
       const [visit, setVisit] = useState(null);
@@ -3329,7 +3369,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const writeLog = (text, g, it, more, from) => {
         const id = 'l' + bingoId(); if (from) sent.current[id] = { text, more: more || {}, from, about: g && from === 'page' ? g.id : '' };
         onOp('add', ['logs'], id, { id, by: me, at: bingoNow().toISOString(), text, ...(g ? { goal: g.id } : {}), ...(it ? { itemId: it.id, item: it.text } : {}), ...(more || {}) });
-        setFresh(id); setNote({ text: more && more.to ? '💬 回覆了' : more ? '💌 小羊幫你貼好了' : '📖 寫進日誌了' });
+        const to = atWho(text, people.filter(p => p.id !== me)).map(nameOf).join(' 和 ');
+        setFresh(id); setNote({ text: to ? `📣 貼好了，小羊去告訴 ${to}` : more && more.to ? '💬 回覆了' : more ? '💌 小羊幫你貼好了' : '📖 寫進日誌了' });
       };
       // 夾書籤：同一天再夾，就改今天那一筆
       const steps = useMemo(() => bookMarks(data), [data]);
@@ -3348,6 +3389,21 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const logProps = { goalMap, me, people, onEdit: (l, text) => { onOp('update', ['logs'], l.id, { text, edited: bingoNow().toISOString() }); setNote({ text: '📖 改好了' }); }, onEditAsk: (l, q) => { onOp('update', ['logs'], l.id, { ask: q }); setNote({ text: q ? '🐐 加上問題了' : '拿走問題了' }); }, onRemove: (l) => { onOp('remove', ['logs'], l.id); setNote({ text: '刪除了這則日誌' }); },
         fresh, onHug: (l, e) => onOp('update', l.src[0], l.src[1], { ['re_' + me]: e }), onReply: (l, t) => writeLog(t, null, null, { to: l.id }, 'reply' + l.id) };
       const feed = useMemo(() => bingoFeed(data, goalMap), [data]);
+      // 有人在日誌＠我：頁頂提一句；真的看到那一則了，才當看過
+      const ats = useMemo(() => bingoAtsFor(data, me, people), [data, me, people]), calls = React.useRef({}), told = React.useRef({});
+      if (calls.current.me !== me) calls.current = { me, ids: [] };
+      ats.forEach(l => { if (!calls.current.ids.includes(l.id)) calls.current.ids.push(l.id); });
+      const sawAt = (l) => { told.current[l.id] = true; onOp('update', ['logs'], l.id, { ['saw_' + me]: true }); };
+      useEffect(() => {
+        const wait = ats.filter(l => !told.current[l.id]), hits = {}; if (!wait.length) return;
+        const t = setInterval(() => wait.forEach(l => {
+          const box = document.querySelector(`[data-log="${l.id}"], [data-reply="${l.id}"]`), el = box && (box.querySelector('.pp') || box); if (!el || document.hidden || told.current[l.id]) return;
+          const q = el.getBoundingClientRect(), y = q.top + Math.min(q.height / 2, 40), on = y > 0 && y < window.innerHeight && el.contains(document.elementFromPoint(q.left + Math.min(q.width / 2, 60), y));
+          hits[l.id] = on ? (hits[l.id] || 0) + 1 : 0; if (hits[l.id] > 2) sawAt(l);
+        }), 500);
+        return () => clearInterval(t);
+      }, [ats]);
+      const goAt = (l) => { const el = document.querySelector(`[data-log="${l.id}"], [data-reply="${l.id}"]`); if (!el) return; const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); el.classList.add('jump-flash'); setTimeout(() => el.classList.remove('jump-flash'), 2600); };
       // 今天還沒答過，信紙上就先放着小羊今天的問題
       const ask = phase === 'after' ? '' : askKept !== null ? askKept : feed.some(l => l.ask && l.by === me && formatLocalDate(new Date(l.at)) === today) ? '' : askOfDay(today);
       const answerAsk = (q) => { setAsk(q); const el = document.querySelector('[data-write=page]'); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
@@ -3436,8 +3492,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         </div>
       );
 
+      const mates = useMemo(() => ({ me, all: me ? people.filter(p => p.id !== me) : [] }), [me, people]);
       return (
-        <div className="bingo-font space-y-5">
+        <AtPeople.Provider value={mates}><div className="bingo-font space-y-5">
           {note && <div role="status" className={`fixed z-[60] left-1/2 -translate-x-1/2 top-4 w-max max-w-[92vw] rounded-2xl px-4 py-2.5 text-sm font-bold shadow-xl border-2 border-slate-800 ${note.big ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-800'}`}>{note.text}</div>}
 
           {notes.map(n => (
@@ -3446,6 +3503,13 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
               <p className="flex-1 min-w-0 text-sm font-bold text-slate-800 leading-snug">{n.from.map(nameOf).join('、')} {n.goal ? `提你：${n.goal.emoji} ${n.goal.title}` : '讚了你'}</p>
               {n.goal && <button type="button" onClick={() => tap(n.goal)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold">做好了</button>}
               <button type="button" aria-label="收起提醒" onClick={() => n.ids.forEach(id => onOp('remove', ['nudges'], id))} className="shrink-0 w-9 h-11 -mr-1 text-slate-400"><i className="fa-solid fa-xmark"></i></button>
+            </section>))}
+
+          {ats.slice(0, 3).map(l => (
+            <section key={l.id} data-at-note className={card + ' !p-3 flex items-center gap-3'}>
+              <span className="text-2xl leading-none">💌</span>
+              <p className="flex-1 min-w-0 text-sm text-slate-700 leading-snug break-words"><b className="text-slate-800">{nameOf(l.by)} 在日誌＠了你{goalMap[l.goal] ? `（${goalMap[l.goal].emoji} ${goalShort(goalMap[l.goal])}）` : ''}</b><br />{atLine(l)}</p>
+              <button type="button" onClick={() => goAt(l)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold">去看看</button>
             </section>))}
 
           <section data-tour="bingo-walk" className={'theme-hero ' + card}>
@@ -3481,7 +3545,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </section>}
 
           {me && phase === 'on' && <section className={card}>
-            <h2 className={h2}>💬 互相提一提</h2>
+            <h2 className={h2}><button type="button" data-remind-fold aria-expanded={!remindFold[0]} onClick={() => remindFold[1](!remindFold[0])} className="w-full min-h-[44px] -my-2 flex items-center justify-between gap-2 text-left"><span>💬 互相提一提</span><span className="shrink-0 text-[13px] text-brand-700">{remindFold[0] ? '打開' : '收起'}<i className={`fa-solid fa-chevron-${remindFold[0] ? 'down' : 'up'} text-[11px] ml-1.5`}></i></span></button></h2>
+            {remindFold[0] ? <p data-remind-brief className="text-[13px] leading-6 text-slate-600 mt-1">{people.filter(p => p.id !== me).map(p => <span key={p.id} className="inline-block mr-4">{p.emoji} <b className="text-slate-800">{p.name}</b> {wordOf(p.id)}</span>)}</p> : <React.Fragment>
             <p className="text-[13px] text-slate-600 mt-1 mb-3">點室友還沒做的圖案，小羊會幫你去提醒。</p>
             <div className="space-y-4">
               {people.filter(p => p.id !== me).map(p => {
@@ -3500,7 +3565,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   </div>
                 );
               })}
-            </div>
+            </div></React.Fragment>}
           </section>}
 
           <section data-tour="bingo-garden" className={card}>
@@ -3548,10 +3613,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
           <section data-journal data-tour="bingo-journal" className={card}>
             <h2 className={h2}>📖 我們的日誌</h2>
-            <p className="text-[13px] text-slate-600 mt-1 mb-5 leading-relaxed">三個人共用的本子。甚麼都可以寫，也可以在室友那一則下面回一句、送朵花。</p>
+            <p className="text-[13px] text-slate-600 mt-1 mb-5 leading-relaxed">三個人共用的本子。甚麼都可以寫，也可以在室友那一則下面回一句、送朵花。想叫某個人看，按＠和名字。</p>
             <div className="jr-book">
               {me && <div className="space-y-3">
-                <JournalWrite key={'page' + redo} id="page" me={me} hint="今天有甚麼想記下？" ask={ask} onAsk={setAsk}
+                <JournalWrite key={'page' + redo} id="page" me={me} goal={goalMap[about]} hint="今天有甚麼想記下？" ask={ask} onAsk={setAsk}
                   top={phase !== 'after' && <GoatAsk day={today} ask={ask} answered={q => people.filter(p => feed.some(l => l.ask === q && l.by === p.id && Date.parse(l.at) > Date.now() - 7 * 864e5)).map(p => p.name)} onPick={(q, go) => go ? answerAsk(q) : setAsk(q)} />} onSend={(t, more) => { writeLog(t, goalMap[about], null, more, 'page'); setAbout(''); }}>
                   <select data-about aria-label="關於哪個目標" value={about} onChange={e => setAbout(e.target.value)} className="w-full h-12 rounded-2xl border-2 border-slate-200 bg-white px-2 text-sm text-slate-700">
                     <option value="">隨便寫寫</option>
@@ -3559,7 +3624,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   </select>
                 </JournalWrite>
               </div>}
-              {feed.length ? <BingoLogs {...logProps} feed={feed} first={8} onOpen={openGoal} onAnswer={answerAsk} /> : <p className="mt-4 text-center text-[13px] leading-6 text-slate-600">第一頁還是空白的，等你來寫。</p>}
+              {feed.length ? <BingoLogs {...logProps} calls={calls.current.ids} feed={feed} first={8} onOpen={openGoal} onAnswer={answerAsk} /> : <p className="mt-4 text-center text-[13px] leading-6 text-slate-600">第一頁還是空白的，等你來寫。</p>}
             </div>
           </section>
 
@@ -3601,7 +3666,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 {(() => { const list = feed.filter(l => l.goal === open.id && l.text); return (me || list.length > 0) && (
                   <section data-goal-logs>
                     <h4 className="text-base font-bold text-slate-800 mb-2">📖 日誌</h4>
-                    {me && <JournalWrite key={'write' + open.id + redo} small id={'goal' + open.id} me={me} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={(t, more) => writeLog(t, open, null, more, 'goal' + open.id)} />}
+                    {me && <JournalWrite key={'write' + open.id + redo} small id={'goal' + open.id} me={me} goal={open} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={(t, more) => writeLog(t, open, null, more, 'goal' + open.id)} />}
                     <BingoLogs key={'logs' + open.id} {...logProps} feed={list} first={4} />
                   </section>); })()}
                 {mineOpen && <button type="button" data-edit onClick={() => setForm({ goal: open })} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-700'}>✏️ 改這個目標</button>}
@@ -3617,7 +3682,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             onGo={() => { setGift(false); setViewing(me); const el = document.querySelector('[data-tour=bingo-walk]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }} />}
           {form === 'paste' && <BingoPaste card={cards[me]} day={day} season={season} onAdd={addMany} onClose={() => setForm(null)} />}
           {form && form !== 'paste' && <BingoGoalForm goal={form.goal} spot={form.spot} day={day} season={season} made={form.goal && my.cells[form.goal.id] ? madeOf(my.cells[form.goal.id]) : undefined} me={me} people={people} cards={cards} onSave={saveGoal} onRemove={() => { onOp('remove', ['goals'], form.goal.id); setNote({ text: `「${goalShort(form.goal)}」拿走了` }); setForm(null); setOpenId(null); }} onClose={() => setForm(null)} />}
-        </div>
+        </div></AtPeople.Provider>
       );
     }
 
@@ -3642,6 +3707,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
       const [showUnsettledModal, setShowUnsettledModal] = useState(false);
       const [unsettledItems, setUnsettledItems] = useState([]);
+      const [backAt, setBackAt] = useState(0); // 上一次切回小帳本的時間
       const [popupsPaused, setPopupsPaused] = useState(false); // 正在處理某一項提醒時，先收起其他提醒視窗
 
       const [expandedWeekPairs, setExpandedWeekPairs] = useState({});
@@ -3789,7 +3855,19 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             if (status === 'SUBSCRIBED') setSyncStatus('online');
           });
 
+        // 3. 手機睡着時收不到廣播：離開超過一分鐘再回來，就重新讀一次
+        let left = 0;
+        const back = async () => {
+          if (document.hidden) { left = Date.now(); return; }
+          setBackAt(Date.now());
+          if (!left || Date.now() - left < 60000) return;
+          left = 0;
+          try { const { data } = await supabase.from('cook_ledger').select('data').eq('id', DB_ROW_ID).single(); if (data && data.data) { setBackAt(Date.now()); applyIncomingData(data.data); setCloudDataReady(true); setSyncStatus('online'); } } catch (e) {}
+        };
+        document.addEventListener('visibilitychange', back);
+
         return () => {
+          document.removeEventListener('visibilitychange', back);
           supabase.removeChannel(channel);
         };
       }, []);
@@ -5127,7 +5205,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       };
 
       // ===== 一打開就跳的提醒：近期行程、今晚誰不回家吃、漏登記的固定帳單 =====
-      const ENTRY_NOTICE_DISMISS_KEY = 'ROOM204_ENTRY_NOTICE_DISMISSED';
+      const ENTRY_NOTICE_DISMISS_KEY = 'ROOM204_ENTRY_NOTICE_DISMISSED', ENTRY_NOTICE_ATS_KEY = 'ROOM204_ENTRY_NOTICE_ATS', atToldRef = React.useRef({});
 
       const entryNoticeData = useMemo(() => {
         const days = [0, 1, 2, 3].map(offset => {
@@ -5160,11 +5238,15 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           upcoming,
           dinnerToday: dinnerAbsent[days[0]] || [],
           billReminders: getBillReminders(bills, billSkips),
-          bingo: (todayIso >= BINGO_START || (todayIso === BINGO_EVE && eveOpen(bingoView))) && todayIso <= BINGO_END ? bingoNotesFor(bingoView, currentUser, todayIso) : []
+          bingo: (todayIso >= BINGO_START || (todayIso === BINGO_EVE && eveOpen(bingoView))) && todayIso <= BINGO_END ? bingoNotesFor(bingoView, currentUser, todayIso) : [],
+          ats: bingoAtsFor(bingoView, currentUser, roommates)
         };
-      }, [events, dinnerAbsent, bills, billSkips, shifts, bingoView, currentUser, todayIso]);
+      }, [events, dinnerAbsent, bills, billSkips, shifts, bingoView, currentUser, todayIso, roommates]);
+      // 今天已經按了「今天不再提醒」，之後又有人＠我：只提這一件，其他的不再出來
+      const [onlyAts, setOnlyAts] = useState(false);
+      const noticeShown = onlyAts ? { ...entryNoticeData, todayShift: null, holidays: [], upcoming: [], dinnerToday: [], billReminders: [], bingo: [] } : entryNoticeData;
 
-      const entryNoticeHasContent = !!entryNoticeData.todayShift || entryNoticeData.holidays.length > 0 || entryNoticeData.upcoming.length > 0 || entryNoticeData.dinnerToday.length > 0 || entryNoticeData.billReminders.length > 0 || entryNoticeData.bingo.length > 0;
+      const entryNoticeHasContent = !!noticeShown.todayShift || noticeShown.holidays.length > 0 || noticeShown.upcoming.length > 0 || noticeShown.dinnerToday.length > 0 || noticeShown.billReminders.length > 0 || noticeShown.bingo.length > 0 || noticeShown.ats.length > 0;
 
       // 等第一次從雲端載完資料才判斷，避免拿舊的本機快取跳出過期的提醒
       useEffect(() => {
@@ -5173,11 +5255,24 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         entryNoticeCheckedRef.current = true;
         let dismissedToday = false;
         try { dismissedToday = localStorage.getItem(ENTRY_NOTICE_DISMISS_KEY) === formatLocalDate(); } catch (e) {}
+        let known = []; try { known = JSON.parse(localStorage.getItem(ENTRY_NOTICE_ATS_KEY)) || []; } catch (e) {}
+        entryNoticeData.ats.forEach(l => { atToldRef.current[l.id] = true; });
         if (entryNoticeHasContent && !dismissedToday) setShowEntryNotice(true);
+        else if (entryNoticeData.ats.some(l => !known.includes(l.id))) { setOnlyAts(true); setShowEntryNotice(true); }
       }, [initialLoadDone, showWhatsNew, tourStep]);
 
+      // 小帳本一直開着，切回來時剛好有人＠了我，也提一提；正在打字或在處理別的就不彈，Bingo 那格會有小點
+      useEffect(() => {
+        const fresh = entryNoticeData.ats.filter(l => !atToldRef.current[l.id]);
+        if (!entryNoticeCheckedRef.current || !fresh.length || document.hidden) return;
+        fresh.forEach(l => { atToldRef.current[l.id] = true; });
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+        if (Date.now() - backAt > 10000 || typing || popupsPaused || showEntryNotice || showWhatsNew || tourStep !== null) return;
+        setOnlyAts(true); setShowEntryNotice(true);
+      }, [entryNoticeData.ats, backAt]);
+
       const dismissEntryNoticeForToday = () => {
-        try { localStorage.setItem(ENTRY_NOTICE_DISMISS_KEY, formatLocalDate()); } catch (e) {}
+        try { localStorage.setItem(ENTRY_NOTICE_DISMISS_KEY, formatLocalDate()); localStorage.setItem(ENTRY_NOTICE_ATS_KEY, JSON.stringify(entryNoticeData.ats.map(l => l.id))); } catch (e) {}
         setShowEntryNotice(false);
       };
 
@@ -5482,7 +5577,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             >
               <span className="text-lg leading-none">🌱</span>
               Bingo
-              {entryNoticeData.bingo.length > 0 && <span data-bingo-dot role="img" aria-label="有室友提你" className="absolute top-1.5 right-3 w-3 h-3 rounded-full bg-amber-400 border-2 border-white"></span>}
+              {entryNoticeData.bingo.length + entryNoticeData.ats.length > 0 && <span data-bingo-dot role="img" aria-label="有室友提你" className="absolute top-1.5 right-3 w-3 h-3 rounded-full bg-amber-400 border-2 border-white"></span>}
             </button>
           </div>
 
@@ -6739,15 +6834,28 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
                 <div className="bg-gradient-to-r from-brand-600 to-accent-600 p-5 text-white">
-                  <div className="text-xs font-bold opacity-90">{formatCalendarDayLabel(entryNoticeData.today)}</div>
+                  <div className="text-xs font-bold opacity-90">{formatCalendarDayLabel(noticeShown.today)}</div>
                   <h3 className="text-lg font-bold mt-0.5">🔔 今日提醒</h3>
                 </div>
                 <div className="p-5 space-y-4 overflow-y-auto">
-                  {entryNoticeData.bingo.length > 0 && (
+                  {noticeShown.ats.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-500 mb-2">💌 有人在日誌＠了你</div>
+                      <div className="space-y-2">
+                        {noticeShown.ats.slice(0, 5).map(l => { const g = ((bingoView && bingoView.goals) || []).find(x => x.id === l.goal); return (
+                          <button key={l.id} type="button" data-at-open onClick={() => jumpTo('bingo', `[data-log="${l.id}"], [data-reply="${l.id}"]`)} className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-slate-800 hover:brightness-95 transition">
+                            <span className="flex-1 min-w-0 break-words"><b className="block text-xs">{getRoommateObj(l.by).emoji} {getRoommateObj(l.by).name}{g ? `，${g.emoji} ${goalShort(g)}` : ''}</b><span className="block text-[13px] leading-5 mt-0.5">{atLine(l)}</span></span>
+                            <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
+                          </button>); })}
+                      </div>
+                    </div>
+                  )}
+
+                  {noticeShown.bingo.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">🐐 室友提你</div>
                       <div className="space-y-2">
-                        {entryNoticeData.bingo.map(n => (
+                        {noticeShown.bingo.map(n => (
                           <button key={n.key} type="button" data-bingo-note onClick={() => jumpTo('bingo', '[data-note]')} className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 hover:brightness-95 transition">
                             <span className="flex-1">{n.from.map(id => getRoommateObj(id).name).join('、')} {n.goal ? `提你：${n.goal.emoji} ${n.goal.title}` : '讚了你 👏'}</span>
                             <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
@@ -6757,11 +6865,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     </div>
                   )}
 
-                  {entryNoticeData.billReminders.length > 0 && (
+                  {noticeShown.billReminders.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">🧾 固定帳單還沒登記</div>
                       <div className="space-y-2">
-                        {entryNoticeData.billReminders.map(r => {
+                        {noticeShown.billReminders.map(r => {
                           const payerObj = getRoommateObj(r.payer);
                           return (
                             <button key={r.key} type="button" onClick={() => openBillReminder(r.type.id, r.monthKey, r.payer)} className={`w-full text-left flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold hover:brightness-95 transition ${
@@ -6783,38 +6891,38 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     </div>
                   )}
 
-                  {entryNoticeData.dinnerToday.length > 0 && (
+                  {noticeShown.dinnerToday.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">🍽️ 今晚不回家吃</div>
                       <button
                         type="button"
-                        onClick={() => { setSelectedWeekKey(weeksList[0].key); jumpTo('dinner', `[data-jump="dinner-${entryNoticeData.today}"]`); }}
+                        onClick={() => { setSelectedWeekKey(weeksList[0].key); jumpTo('dinner', `[data-jump="dinner-${noticeShown.today}"]`); }}
                         className="w-full text-left flex items-center gap-2 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 hover:brightness-95 transition"
                       >
-                        <span className="flex-1">{entryNoticeData.dinnerToday.map(id => { const p = getRoommateObj(id); return `${p.emoji} ${p.name}`; }).join('、')}</span>
+                        <span className="flex-1">{noticeShown.dinnerToday.map(id => { const p = getRoommateObj(id); return `${p.emoji} ${p.name}`; }).join('、')}</span>
                         <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
                       </button>
                     </div>
                   )}
 
-                  {entryNoticeData.todayShift && (() => {
-                    const t = getShiftType(entryNoticeData.todayShift.type);
+                  {noticeShown.todayShift && (() => {
+                    const t = getShiftType(noticeShown.todayShift.type);
                     return (
                       <div>
                         <div className="text-xs font-bold text-slate-500 mb-2">💼 今天上班</div>
-                        <button type="button" onClick={() => openCalendarDay('shifts', entryNoticeData.today)} className={`w-full text-left flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold hover:brightness-95 transition ${t.soft}`}>
-                          <span className="flex-1">{t.emoji} {getRoommateObj(SHIFT_PERSON).emoji} {SHIFT_PERSON}：{shiftLabel(entryNoticeData.todayShift)}</span>
+                        <button type="button" onClick={() => openCalendarDay('shifts', noticeShown.today)} className={`w-full text-left flex items-center gap-2 p-3 rounded-2xl border text-xs font-bold hover:brightness-95 transition ${t.soft}`}>
+                          <span className="flex-1">{t.emoji} {getRoommateObj(SHIFT_PERSON).emoji} {SHIFT_PERSON}：{shiftLabel(noticeShown.todayShift)}</span>
                           <i className="fa-solid fa-chevron-right opacity-50 text-xs"></i>
                         </button>
                       </div>
                     );
                   })()}
 
-                  {entryNoticeData.holidays.length > 0 && (
+                  {noticeShown.holidays.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">🇬🇧 英國 bank holiday</div>
                       <div className="space-y-2">
-                        {entryNoticeData.holidays.map(h => (
+                        {noticeShown.holidays.map(h => (
                           <button key={h.date} type="button" onClick={() => openCalendarDay('events', h.date)} className="w-full text-left p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 hover:brightness-95 transition">
                             <span className="font-bold">{h.offset === 0 ? '今天' : h.offset === 1 ? '明天' : formatShortDayLabel(h.date)}是 {h.name}（{h.zh}）</span>
                             <span className="block text-amber-700 mt-0.5">銀行休息，超市和交通可能縮短營業時間。</span>
@@ -6824,11 +6932,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     </div>
                   )}
 
-                  {entryNoticeData.upcoming.length > 0 && (
+                  {noticeShown.upcoming.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">📅 今天和接下來 3 天的行程</div>
                       <div className="space-y-2">
-                        {entryNoticeData.upcoming.map(({ ev, dateStr, offset }) => (
+                        {noticeShown.upcoming.map(({ ev, dateStr, offset }) => (
                           <button
                             key={ev.id}
                             type="button"
