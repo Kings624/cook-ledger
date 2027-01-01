@@ -2183,7 +2183,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
         return () => cancelAnimationFrame(raf);
       }, []);
       return (
-        <div ref={wrapRef} className="relative rounded-2xl overflow-hidden border-4 border-slate-800 bg-slate-800">
+        <div ref={wrapRef} style={{ overflowAnchor: 'none' }} className="relative rounded-2xl overflow-hidden border-4 border-slate-800 bg-slate-800">
           <canvas ref={canvasRef} role="img" aria-label={mode === 'year' ? '三個人和小羊一起走在今年的小路上，路邊是大家種出來的花草' : people.map(e => `${e.name}${e.word}`).join('，')} className="block w-full" style={{ imageRendering: 'pixelated', height: SCENE.H * 3 + 'px' }}></canvas>
           {mode === 'week' && people.map(e => (
             <div key={e.id} ref={el => { tagRefs.current[e.id] = el; }} className="absolute pointer-events-none whitespace-nowrap rounded-lg bg-slate-900/80 text-white text-[12px] leading-none font-bold px-2 py-1.5">{e.name} <span className="font-normal text-amber-200">{e.word}</span></div>
@@ -4192,15 +4192,20 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
         fetchInitialData();
 
+        const reread = async () => { try { const { data } = await supabase.from('cook_ledger').select('data').eq('id', DB_ROW_ID).single(); if (data && data.data) { applyIncomingData(data.data); setCloudDataReady(true); setSyncStatus('online'); return true; } } catch (e) {} return false; };
+
         // 2. 開啟 Supabase Realtime WebSocket 廣播監聽
+        let soon = 0;
         const channel = supabase
           .channel('public:cook_ledger')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'cook_ledger' }, (payload) => {
-            if (payload.new && payload.new.data) {
-              applyIncomingData(payload.new.data);
+            const row = payload.new || {};
+            if (row.id && row.id !== DB_ROW_ID) return; // 只聽小帳本這一行
+            if (row.data) {
+              applyIncomingData(row.data);
               setCloudDataReady(true);
               setSyncStatus('online');
-            }
+            } else if (payload.eventType !== 'DELETE') { clearTimeout(soon); soon = setTimeout(reread, 400); } // 資料超過 1,024 KB 時，廣播不會附上內容：自己去讀一次
           })
           .subscribe((status) => {
             if (status === 'SUBSCRIBED') setSyncStatus('online');
@@ -4213,11 +4218,12 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           setBackAt(Date.now());
           if (!left || Date.now() - left < 60000) return;
           left = 0;
-          try { const { data } = await supabase.from('cook_ledger').select('data').eq('id', DB_ROW_ID).single(); if (data && data.data) { setBackAt(Date.now()); applyIncomingData(data.data); setCloudDataReady(true); setSyncStatus('online'); } } catch (e) {}
+          if (await reread()) setBackAt(Date.now());
         };
         document.addEventListener('visibilitychange', back);
 
         return () => {
+          clearTimeout(soon);
           document.removeEventListener('visibilitychange', back);
           supabase.removeChannel(channel);
         };
