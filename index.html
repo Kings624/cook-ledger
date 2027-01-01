@@ -154,6 +154,18 @@
       .festive-garland .g-bulb:nth-child(n+13), .festive-garland .g-charm:nth-child(n+10) { display: none; }
     }
 
+    /* 元旦限定的滿屏煙花 */
+    .ny-show { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: linear-gradient(#0b1030 0%, #1b1747 52%, #5a2450 84%, #a8453f 100%); transition: opacity .6s; }
+    .ny-show.ny-out { opacity: 0; pointer-events: none; }
+    .ny-show canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+    /* 倫敦的剪影：大笨鐘、摩天輪、屋頂，用一格格的像素砌出來 */
+    .ny-city { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 33' shape-rendering='crispEdges'%3E%3Cpath fill='%23140d2b' d='M23 0h1v1h-1zM23 1h1v1h-1zM23 2h1v1h-1zM62 2h4v1h-4zM68 2h3v1h-3zM22 3h3v1h-3zM60 3h3v1h-3zM70 3h3v1h-3zM22 4h3v1h-3zM58 4h1v1h-1zM66 4h1v1h-1zM72 4h1v1h-1zM22 5h3v1h-3zM57 5h2v1h-2zM75 5h1v1h-1zM21 6h5v1h-5zM56 6h2v1h-2zM66 6h1v1h-1zM75 6h2v1h-2zM21 7h5v1h-5zM55 7h2v1h-2zM76 7h2v1h-2zM21 8h5v1h-5zM54 8h2v1h-2zM58 8h1v1h-1zM66 8h1v1h-1zM74 8h1v1h-1zM77 8h2v1h-2zM20 9h7v1h-7zM59 9h1v1h-1zM73 9h1v1h-1zM20 10h1v1h-1zM23 10h1v1h-1zM26 10h1v1h-1zM53 10h1v1h-1zM60 10h1v1h-1zM66 10h1v1h-1zM72 10h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM53 11h1v1h-1zM79 11h1v1h-1zM20 12h1v1h-1zM23 12h2v1h-2zM26 12h1v1h-1zM52 12h2v1h-2zM62 12h1v1h-1zM66 12h1v1h-1zM70 12h1v1h-1zM79 12h2v1h-2zM20 13h1v1h-1zM26 13h1v1h-1zM52 13h1v1h-1zM63 13h1v1h-1zM69 13h1v1h-1zM80 13h1v1h-1zM20 14h7v1h-7zM52 14h1v1h-1zM66 14h1v1h-1zM80 14h1v1h-1zM20 15h7v1h-7zM52 15h1v1h-1zM65 15h1v1h-1zM67 15h1v1h-1zM80 15h1v1h-1zM20 16h7v1h-7zM54 16h1v1h-1zM56 16h1v1h-1zM58 16h1v1h-1zM60 16h1v1h-1zM62 16h1v1h-1zM64 16h1v1h-1zM66 16h3v1h-3zM70 16h1v1h-1zM72 16h1v1h-1zM74 16h1v1h-1zM76 16h1v1h-1zM78 16h1v1h-1zM98 16h10v1h-10zM20 17h2v1h-2zM23 17h1v1h-1zM25 17h2v1h-2zM65 17h3v1h-3zM97 17h12v1h-12zM125 17h4v1h-4zM3 18h5v1h-5zM20 18h2v1h-2zM23 18h1v1h-1zM25 18h2v1h-2zM52 18h1v1h-1zM65 18h4v1h-4zM80 18h1v1h-1zM96 18h14v1h-14zM124 18h6v1h-6zM2 19h7v1h-7zM20 19h7v1h-7zM31 19h4v1h-4zM52 19h1v1h-1zM63 19h1v1h-1zM65 19h5v1h-5zM80 19h1v1h-1zM95 19h16v1h-16zM123 19h8v1h-8zM1 20h9v1h-9zM20 20h7v1h-7zM30 20h6v1h-6zM52 20h2v1h-2zM62 20h1v1h-1zM64 20h3v1h-3zM68 20h3v1h-3zM79 20h2v1h-2zM89 20h2v1h-2zM95 20h16v1h-16zM122 20h10v1h-10zM0 21h11v1h-11zM14 21h2v1h-2zM20 21h2v1h-2zM23 21h1v1h-1zM25 21h2v1h-2zM29 21h8v1h-8zM53 21h1v1h-1zM64 21h2v1h-2zM68 21h2v1h-2zM79 21h1v1h-1zM88 21h4v1h-4zM95 21h16v1h-16zM115 21h4v1h-4zM122 21h10v1h-10zM0 22h11v1h-11zM13 22h4v1h-4zM20 22h2v1h-2zM23 22h1v1h-1zM25 22h2v1h-2zM28 22h10v1h-10zM41 22h3v1h-3zM53 22h2v1h-2zM60 22h1v1h-1zM63 22h2v1h-2zM66 22h1v1h-1zM69 22h2v1h-2zM72 22h1v1h-1zM78 22h2v1h-2zM87 22h6v1h-6zM95 22h2v1h-2zM100 22h6v1h-6zM109 22h2v1h-2zM114 22h6v1h-6zM122 22h10v1h-10zM0 23h11v1h-11zM12 23h6v1h-6zM20 23h7v1h-7zM28 23h10v1h-10zM40 23h5v1h-5zM59 23h1v1h-1zM63 23h2v1h-2zM69 23h2v1h-2zM73 23h1v1h-1zM86 23h8v1h-8zM95 23h2v1h-2zM100 23h6v1h-6zM109 23h2v1h-2zM113 23h8v1h-8zM122 23h2v1h-2zM125 23h2v1h-2zM128 23h4v1h-4zM0 24h2v1h-2zM3 24h2v1h-2zM6 24h13v1h-13zM20 24h7v1h-7zM28 24h10v1h-10zM39 24h7v1h-7zM58 24h1v1h-1zM62 24h2v1h-2zM66 24h1v1h-1zM70 24h2v1h-2zM74 24h1v1h-1zM77 24h1v1h-1zM86 24h8v1h-8zM95 24h3v1h-3zM100 24h1v1h-1zM105 24h2v1h-2zM109 24h2v1h-2zM112 24h12v1h-12zM125 24h2v1h-2zM128 24h4v1h-4zM0 25h2v1h-2zM3 25h2v1h-2zM6 25h13v1h-13zM20 25h2v1h-2zM23 25h1v1h-1zM25 25h2v1h-2zM28 25h5v1h-5zM34 25h13v1h-13zM55 25h2v1h-2zM62 25h2v1h-2zM70 25h2v1h-2zM76 25h2v1h-2zM86 25h8v1h-8zM95 25h6v1h-6zM105 25h6v1h-6zM112 25h20v1h-20zM0 26h19v1h-19zM20 26h2v1h-2zM23 26h1v1h-1zM25 26h2v1h-2zM28 26h5v1h-5zM34 26h13v1h-13zM56 26h2v1h-2zM61 26h2v1h-2zM66 26h1v1h-1zM71 26h2v1h-2zM75 26h2v1h-2zM86 26h5v1h-5zM92 26h2v1h-2zM95 26h2v1h-2zM98 26h3v1h-3zM105 26h6v1h-6zM112 26h20v1h-20zM0 27h16v1h-16zM17 27h2v1h-2zM20 27h7v1h-7zM28 27h19v1h-19zM57 27h2v1h-2zM61 27h2v1h-2zM71 27h2v1h-2zM74 27h2v1h-2zM86 27h5v1h-5zM92 27h2v1h-2zM95 27h2v1h-2zM98 27h3v1h-3zM105 27h6v1h-6zM112 27h2v1h-2zM115 27h2v1h-2zM118 27h6v1h-6zM125 27h2v1h-2zM128 27h4v1h-4zM0 28h2v1h-2zM3 28h2v1h-2zM6 28h2v1h-2zM9 28h7v1h-7zM17 28h2v1h-2zM20 28h7v1h-7zM28 28h19v1h-19zM58 28h1v1h-1zM60 28h2v1h-2zM66 28h1v1h-1zM72 28h2v1h-2zM86 28h8v1h-8zM95 28h6v1h-6zM105 28h6v1h-6zM112 28h2v1h-2zM115 28h2v1h-2zM118 28h6v1h-6zM125 28h2v1h-2zM128 28h4v1h-4zM0 29h2v1h-2zM3 29h2v1h-2zM6 29h2v1h-2zM9 29h10v1h-10zM20 29h7v1h-7zM28 29h2v1h-2zM31 29h16v1h-16zM60 29h3v1h-3zM70 29h4v1h-4zM86 29h8v1h-8zM95 29h6v1h-6zM105 29h6v1h-6zM112 29h20v1h-20zM0 30h66v1h-66zM68 30h33v1h-33zM105 30h27v1h-27zM0 31h66v1h-66zM68 31h33v1h-33zM105 31h27v1h-27zM0 32h101v1h-101zM105 32h27v1h-27z'/%3E%3Cpath fill='%23ffd27a' d='M66 2h2v1h-2zM66 3h2v1h-2zM59 4h2v1h-2zM73 4h2v1h-2zM59 5h2v1h-2zM73 5h2v1h-2zM54 9h2v1h-2zM78 9h2v1h-2zM21 10h2v1h-2zM24 10h2v1h-2zM54 10h2v1h-2zM78 10h2v1h-2zM21 11h2v1h-2zM24 11h2v1h-2zM21 12h2v1h-2zM25 12h1v1h-1zM21 13h5v1h-5zM52 16h2v1h-2zM80 16h2v1h-2zM22 17h1v1h-1zM24 17h1v1h-1zM52 17h2v1h-2zM80 17h2v1h-2zM22 18h1v1h-1zM24 18h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM97 22h3v1h-3zM106 22h3v1h-3zM54 23h2v1h-2zM78 23h2v1h-2zM97 23h3v1h-3zM106 23h3v1h-3zM124 23h1v1h-1zM127 23h1v1h-1zM2 24h1v1h-1zM5 24h1v1h-1zM54 24h2v1h-2zM78 24h2v1h-2zM98 24h2v1h-2zM101 24h4v1h-4zM107 24h2v1h-2zM124 24h1v1h-1zM127 24h1v1h-1zM2 25h1v1h-1zM5 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM33 25h1v1h-1zM101 25h4v1h-4zM22 26h1v1h-1zM24 26h1v1h-1zM33 26h1v1h-1zM91 26h1v1h-1zM97 26h1v1h-1zM101 26h4v1h-4zM16 27h1v1h-1zM91 27h1v1h-1zM97 27h1v1h-1zM101 27h4v1h-4zM114 27h1v1h-1zM117 27h1v1h-1zM124 27h1v1h-1zM127 27h1v1h-1zM2 28h1v1h-1zM5 28h1v1h-1zM8 28h1v1h-1zM16 28h1v1h-1zM59 28h1v1h-1zM74 28h1v1h-1zM101 28h4v1h-4zM114 28h1v1h-1zM117 28h1v1h-1zM124 28h1v1h-1zM127 28h1v1h-1zM2 29h1v1h-1zM5 29h1v1h-1zM8 29h1v1h-1zM30 29h1v1h-1zM59 29h1v1h-1zM74 29h1v1h-1zM101 29h4v1h-4zM66 30h2v1h-2zM101 30h4v1h-4zM66 31h2v1h-2zM101 31h4v1h-4zM101 32h4v1h-4z'/%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: center bottom; background-size: 528px 132px; image-rendering: pixelated; }
+    .ny-words { position: absolute; left: 0; right: 0; top: 50%; text-align: center; pointer-events: none; color: #fff3c9; font-family: 'Cute', 'Baloo 2', sans-serif; line-height: 1.15; text-shadow: 0 3px 0 #7a1620, 0 0 26px rgba(255, 190, 80, .75); animation: ny-pop .7s .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+    .ny-words b { display: block; font-weight: 400; font-size: clamp(64px, 20vw, 132px); }
+    .ny-words span { display: block; font-size: clamp(34px, 10vw, 64px); letter-spacing: .08em; text-indent: .08em; }
+    .ny-go { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 48px; padding: 0 26px; border-radius: 999px; background: #fff3c9; color: #7a1620; font-size: 16px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+    @keyframes ny-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
     /* z-index -1 讓燈光畫在 body 背景之上、所有內容之下 */
     .festive-bokeh, .festive-snow, .festive-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
     .festive-bokeh { z-index: -1; }
@@ -480,6 +492,56 @@
         setTimeout(function () { box.remove(); }, 5600);
       }
 
+      // 元旦限定：英國時間 1 月 1 日，這部裝置那天第一次打開，滿屏煙花放一次（大約 10 秒），按天空可以自己放
+      var SHOW_KEY = 'ROOM204_NEW_YEAR_SHOW';
+      function newYearDue() {
+        if (calm || ukDay() !== 101) return false;
+        try { return localStorage.getItem(SHOW_KEY) !== String(new Date().getFullYear()); } catch (e) { return false; }
+      }
+      function newYearShow() {
+        var box = el('div', 'ny-show'), cv = el('canvas'), g = cv.getContext && cv.getContext('2d'), year = new Date().getFullYear();
+        if (!g) return false;
+        try { localStorage.setItem(SHOW_KEY, String(year)); } catch (e) {}
+        box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', year + ' 新年快樂');
+        var words = el('div', 'ny-words'), go = el('button', 'ny-go');
+        words.innerHTML = '<b>' + year + '</b><span>新年快樂</span>'; go.type = 'button'; go.textContent = '進去小帳本';
+        box.appendChild(cv); box.appendChild(el('div', 'ny-city')); box.appendChild(words); box.appendChild(go); document.body.appendChild(box);
+        var W, H, k = Math.min(window.devicePixelRatio || 1, 2), hues = [45, 5, 330, 200, 285, 150, 20], ups = [], bits = [], t = 0, next = 0, last = 0, over = false, raf;
+        function size() { W = box.clientWidth; H = box.clientHeight; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); }
+        function launch(x, y) { ups.push({ x: x + rnd(-30, 30), y: H, x1: x, y1: y, a: 0, d: rnd(0.6, 0.95), h: hues[Math.floor(rnd(0, hues.length))] }); }
+        function boom(x, y, h) {
+          var kind = Math.random(), big = Math.min(W, 900) * rnd(0.5, 0.85), n = kind < 0.25 ? 46 : 84, h2 = Math.random() < 0.4 ? h + 40 : h;
+          for (var i = 0; i < n; i++) {
+            var a = i / n * 6.283 + rnd(-0.05, 0.05), v = kind < 0.25 ? 1 : Math.sqrt(Math.random()) * 1.02, will = kind > 0.72;
+            bits.push({ x: x, y: y, vx: Math.cos(a) * v * big, vy: Math.sin(a) * v * big, h: will ? 42 : i % 3 ? h : h2, a: 0, d: will ? rnd(1.7, 2.5) : rnd(1, 1.6), w: will });
+          }
+          if (bits.length > 1600) bits.splice(0, bits.length - 1600);
+        }
+        function frame(now) {
+          var dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now; t += dt;
+          g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + Math.min(0.5, dt * 9) + ')'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+          if (t < 8.4 && t > next) { var end = t > 6.4; for (var n = end ? 2 : t < 0.1 ? 4 : 2; n > 0; n--) launch(rnd(0.06, 0.94) * W, rnd(0.08, 0.62) * H); next = t + (end ? 0.2 : rnd(0.4, 0.75)); }
+          ups = ups.filter(function (u) {
+            u.a += dt; var p = Math.min(1, u.a / u.d), e = 1 - Math.pow(1 - p, 2);
+            g.fillStyle = 'hsl(' + u.h + ',100%,82%)'; g.fillRect(u.x + (u.x1 - u.x) * e - 1.5, u.y + (u.y1 - u.y) * e, 3, 9);
+            if (p === 1) boom(u.x1, u.y1, u.h); return p < 1;
+          });
+          bits = bits.filter(function (b) {
+            b.a += dt; var drag = Math.pow(b.w ? 0.12 : 0.06, dt), s = 1 - b.a / b.d; b.vx *= drag; b.vy = b.vy * drag + (b.w ? 90 : 60) * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+            if (s <= 0) return false; if (s < 0.35 && Math.random() < 0.35) return true; // 快熄的時候閃一閃
+            var r = b.w ? 2 : 3; g.fillStyle = 'hsla(' + b.h + ',100%,' + (50 + s * 22) + '%,' + Math.min(1, s * 1.8) + ')'; g.fillRect(b.x - r / 2, b.y - r / 2, r, r); return true;
+          });
+          if (t > 10.2 && !over) close(); raf = requestAnimationFrame(frame);
+        }
+        function close() { if (over) return; over = true; box.classList.add('ny-out'); setTimeout(function () { cancelAnimationFrame(raf); window.removeEventListener('resize', size); document.removeEventListener('keydown', esc); box.remove(); }, 650); }
+        function esc(e) { if (e.key === 'Escape') close(); }
+        size(); window.addEventListener('resize', size); document.addEventListener('keydown', esc);
+        cv.addEventListener('pointerdown', function (e) { launch(e.clientX, Math.min(e.clientY, H * 0.7)); });
+        go.addEventListener('click', close); raf = requestAnimationFrame(frame);
+        return true;
+      }
+      function welcome() { if (!(newYearDue() && newYearShow())) party(); }
+
       function apply() {
         var id = autoId();
         if (id === current) return false;
@@ -497,8 +559,8 @@
       // 等 React 畫面真的出現才撒花，否則會在編譯 JSX 的空白頁上就播完
       document.addEventListener('DOMContentLoaded', function () {
         var root = document.getElementById('root');
-        if (root.firstChild) { party(); return; }
-        var obs = new MutationObserver(function () { if (root.firstChild) { obs.disconnect(); setTimeout(party, 150); } });
+        if (root.firstChild) { welcome(); return; }
+        var obs = new MutationObserver(function () { if (root.firstChild) { obs.disconnect(); setTimeout(welcome, 150); } });
         obs.observe(root, { childList: true });
       });
 
@@ -569,14 +631,17 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-12'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_DAY = '2027-01-01'; // 視窗上寫的日期：最近一次更新
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-13'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 9, 3: 9, 4: 8, 5: 7, 6: 6, 7: 5, 8: 4, 9: 3, 10: 2, 11: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 11, 3: 11, 4: 10, 5: 9, 6: 8, 7: 7, 8: 6, 9: 5, 10: 4, 11: 3, 12: 2 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 13;
+    const WHATS_NEW_NEW_COUNT = 15;
     const WHATS_NEW_ITEMS = [
+      { emoji: '😆', title: '日誌多了十三款小芽', text: '十款新心情，例如大笑、想家、好凍，還有我們三個的樣子。手機上按「還有 13 款小芽」就看到。' },
+      { emoji: '⭕', title: '按圓圈剔走，按名字詳細記', text: 'Bingo 頁「今天」那一格，只想剔走就按圓圈；想寫感想、補前幾天、看進度，就按名字，不用滑到花園。今年的目標也在這裡，按「看這幾個」打開。' },
       { emoji: '✍️', title: '同一天可以記幾次', text: '寫字、看書、學菜、運動這些，做幾次就按幾次，按多了按「−」。練腹肌、打球這些仍然一天一次，可以在目標裡改。圓點旁邊也寫明還有幾次。' },
       { emoji: '🛋️', title: '「互相提一提」變成室友的睡房', text: '每人一間睡房，要做的事是牆上的便條，按一下就請小羊去提醒。還沒開始的在睡覺，做了一件就會起身。收起之後，門上的小圓窗亮着，就是起了身。' },
       { emoji: '📣', title: '在日誌＠室友', text: '寫日誌或回覆時，按＠和名字，對方打開小帳本就會看到你叫了他們。一起做的目標，伙伴的名字會排在前面。' },
@@ -620,40 +685,20 @@
       { added: 9, tab: 'bingo', target: 'bingo-surprise', emoji: '🎁', title: '今天的驚喜', text: '每天按一下這個禮物盒，看看今天有甚麼。明天又是另一份。' },
       { added: 10, tab: 'bingo', target: 'bingo-journal', emoji: '📣', title: '叫室友來看', text: '寫的時候按＠和名字。對方打開小帳本就會看到，按一下就跳到你寫的那一則。' },
       { added: 11, tab: 'bingo', target: 'bingo-room', emoji: '🛋️', title: '室友的睡房', text: '開始打卡之後，下面的「互相提一提」就是室友的睡房。按一下牆上的便條，小羊會跑過去提醒。小人還在睡，就是今天還沒開始。' },
-      { added: 12, tab: 'bingo', target: 'bingo-walk', emoji: '✍️', title: '做幾次，按幾次', text: '開始打卡之後，要做的事就在這一格。有「＋」的同一天可以按幾次，例如寫了三篇字就按三下，按多了按「−」。' }
+      { added: 12, tab: 'bingo', target: 'bingo-walk', emoji: '✍️', title: '做幾次，按幾次', text: '開始打卡之後，要做的事就在這一格。有「＋」的同一天可以按幾次，例如寫了三篇字就按三下，按多了按「−」。' },
+      { added: 13, tab: 'bingo', target: 'bingo-journal', emoji: '😆', title: '多了十三款小芽', text: '寫日誌時可以貼的小芽多了十三款：十款新心情，還有我們三個的樣子。手機上按「還有 13 款小芽」打開。' },
+      { added: 13, tab: 'bingo', target: 'bingo-walk', emoji: '⭕', title: '圓圈剔走，名字詳細記', text: '開始打卡之後，要做的事就在這一格。只想剔走就按圓圈，想寫感想或補前幾天就按名字，不用滑到下面的花園。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
+    // 更新日誌只列標題；詳細說明在「新功能」視窗，示範在導覽
+    const logTitles = (from, to) => WHATS_NEW_ITEMS.slice(from, to).map(i => `${i.emoji} ${i.title}`), NEWEST = 3;
     const CHANGELOG = [
-      {
-        date: WHATS_NEW_VERSION,
-        title: '2027 Bingo',
-        items: WHATS_NEW_ITEMS.slice(0, WHATS_NEW_NEW_COUNT).map(i => `${i.emoji} ${i.title}：${i.text}`)
-      },
-      {
-        date: '2026-12-27',
-        title: '提醒直達、每月採購',
-        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT, WHATS_NEW_NEW_COUNT + 2).map(i => `${i.emoji} ${i.title}：${i.text}`)
-      },
-      {
-        date: '2026-12-24',
-        title: '平安夜更新：更表、浮動計算機',
-        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT + 2, WHATS_NEW_NEW_COUNT + 5).map(i => `${i.emoji} ${i.title}：${i.text}`)
-      },
-      {
-        date: '2026-12-21',
-        title: '聖誕大更新',
-        items: WHATS_NEW_ITEMS.slice(WHATS_NEW_NEW_COUNT + 5).map(i => `${i.emoji} ${i.title}：${i.text}`)
-      },
-      {
-        date: '2026-09-25',
-        title: '修復資料同步互相蓋掉的 bug',
-        items: [
-          '找到「明明雙方都已確認消帳，過陣子又跳回未結算」的根本原因：舊版每次存檔都是把整份資料整包蓋過去，如果兩人前後腳存檔，後存的人會不小心把前面剛存好的消帳狀態蓋掉、甚至蓋掉別人新增的採購/帳單。',
-          '改成只把「真的有改動」的那個欄位送給資料庫合併，其他人剛存的資料不會再被覆蓋掉。',
-          '未結算提醒改成「每週最多跳一次」，而且是週日晚上 11:50 之後才會跳，不會每次登入都跳出來。',
-          '9/20（含）之前的週視為已結清，不會再跳提醒。'
-        ]
-      }
+      { date: WHATS_NEW_DAY, title: '新年更新', items: logTitles(0, NEWEST) },
+      { date: WHATS_NEW_VERSION, title: '2027 Bingo', items: logTitles(NEWEST, WHATS_NEW_NEW_COUNT) },
+      { date: '2026-12-27', title: '提醒直達、每月採購', items: logTitles(WHATS_NEW_NEW_COUNT, WHATS_NEW_NEW_COUNT + 2) },
+      { date: '2026-12-24', title: '更表、浮動計算機', items: logTitles(WHATS_NEW_NEW_COUNT + 2, WHATS_NEW_NEW_COUNT + 5) },
+      { date: '2026-12-21', title: '聖誕大更新', items: logTitles(WHATS_NEW_NEW_COUNT + 5) },
+      { date: '2026-09-25', title: '修好同步', items: ['🔧 消帳後不會再跳回未結算', '🔔 未結算提醒每週最多一次'] }
     ];
 
     const LEDGER_START_DATE = new Date(2026, 8, 7); // 帳本從這週開始記錄 (2026-09-07)
@@ -2251,7 +2296,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <h4 className={h + ' mt-2'}>🌱 目標會開花結果</h4>
               <p className={p}>每個目標是一棵植物。每天、每星期或每月做的，一直有做的話，大約兩個月發芽、五個月開花、九個月結果。今年做幾次的，做滿就結果，點開會看到平均多久做一次。也可以選大概哪個季節做，格子的底色會淡淡變成那個季節；每星期、每月做的，就只計那幾個月。選了全年平均的，有些星期多做、有些少做都可以，做夠全年的次數就結果。花的顏色跟著季節變。</p>
               <h4 className={h + ' mt-4'}>⚪ 名字下面的小圓點</h4>
-              <p className={p}>一個圓點是一次，做了就亮。寫字、看書、學菜、運動這些，同一天做幾次就按幾次，按多了按「−」。練腹肌、打球這些要分開日子做的，一天只算一次。想改，點開目標按「改這個目標」。</p>
+              <p className={p}>按圓圈就剔走，按名字打開詳細記錄。名字下面一個圓點是一次，做了就亮。寫字、看書、學菜、運動這些，同一天做幾次就按幾次，按多了按「−」。練腹肌、打球這些要分開日子做的，一天只算一次。想改，點開目標按「改這個目標」。</p>
               <p className={p}>遊戲等級、儲錢這些，選「升級」，填現在和目標。每升一級，就有一個小苗伙伴由泥土跳出來。</p>
             </section>
             <section>
@@ -2776,8 +2821,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
 
     // ===== 日誌 =====
-    // 心情貼紙：小苗伙伴的十個表情。[id, 名字, 選了之後的提示, 小人的動作]
-    const MOODS = [['happy', '開心', '有甚麼好事？', 'cheer'], ['calm', '平靜', '今天是怎樣的一天？', 'idle'], ['love', '感動', '是誰讓你感動了？', 'cheer'], ['proud', '得意', '說來聽聽，做到了甚麼？', 'cheer'], ['hungry', '肚餓', '現在最想吃甚麼？', 'idle'], ['tired', '好累', '今天忙了些甚麼？', 'sit'], ['sleepy', '想睡', '睡前留一句也好', 'sit'], ['sad', '難過', '想說多少就說多少', 'sit'], ['cross', '好煩', '在這裡罵出來也可以', 'idle'], ['rain', '下雨了', '外面下雨，還是心裡下雨？', 'idle']];
+    // 心情貼紙：小苗伙伴的表情，手機先放前十款（MOOD_FIRST）。[id, 名字, 選了之後的提示, 小人的動作]
+    const MOODS = [['happy', '開心', '有甚麼好事？', 'cheer'], ['calm', '平靜', '今天是怎樣的一天？', 'idle'], ['love', '感動', '是誰讓你感動了？', 'cheer'], ['proud', '得意', '說來聽聽，做到了甚麼？', 'cheer'], ['hungry', '肚餓', '現在最想吃甚麼？', 'idle'], ['tired', '好累', '今天忙了些甚麼？', 'sit'], ['sleepy', '想睡', '睡前留一句也好', 'sit'], ['sad', '難過', '想說多少就說多少', 'sit'], ['cross', '好煩', '在這裡罵出來也可以', 'idle'], ['rain', '下雨了', '外面下雨，還是心裡下雨？', 'idle'],
+      ['laugh', '大笑', '笑甚麼？快說出來一起笑', 'cheer'], ['excited', '興奮', '等不及想說甚麼？', 'cheer'], ['shy', '害羞', '是誰讓你臉紅了？', 'idle'], ['startled', '嚇一跳', '發生了甚麼事？', 'idle'], ['nervous', '緊張', '在擔心甚麼？說出來會輕一點', 'idle'], ['angry', '生氣', '先罵完，再喝口水', 'idle'], ['homesick', '想家', '最想念家裡的甚麼？', 'sit'], ['sick', '不舒服', '要甚麼就說，室友在', 'sit'], ['cold', '好凍', '穿夠了嗎？', 'idle'], ['chill', '寫意', '今天怎樣享受？', 'sit'],
+      ['janice', 'Janice', '關於 Janice 的事', 'cheer'], ['carrie', 'Carrie', '關於 Carrie 的事', 'cheer'], ['kingsley', 'Kingsley', '關於 Kingsley 的事', 'cheer']]; // 最後三款是三個人的小芽
+    const MOOD_FIRST = 10;
     const moodOf = (id) => MOODS.find(m => m[0] === id);
     const PIX_MOOD = { // 頭上的裝飾、身體上的表情、身體顏色
       happy: [['.....f.f.....', '....ffyff....', '.....fgf.....'], ['...k.....k...', '..k.k...k.k..', '.p..k...k..p.', '.....kkk.....'], '#ffe08a'],
@@ -2789,7 +2837,20 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       sleepy: [['.......wwww..', '.........w...', '........wwww.'], ['.............', '..k.k...k.k..', '...k.....k...', '......kk.....'], '#c3daf3'],
       sad: [['.............', '........gg...', '.....GGGg....'], ['...k.....k...', '...k.....k...', '...c.kkk.....', '...ck...k....'], '#bcd2e6'],
       cross: [['...w.....w...', '..w.w...w.w..', '...w..G..w...'], ['..kk.....kk..', '....k...k....', '...k.....k...', '....kkkkk....'], '#f7a894'],
-      rain: [['....rrrrr....', '..rrwwrwwrr..', '.rrrrrrrrrrr.', '......k......'], ['.............', '...k.....k...', '...k.....k...', '.....kkk.....'], '#bfe0e2']
+      rain: [['....rrrrr....', '..rrwwrwwrr..', '.rrrrrrrrrrr.', '......k......'], ['.............', '...k.....k...', '...k.....k...', '.....kkk.....'], '#bfe0e2'],
+      laugh: [['....y.y.y....', '....yyoyy....', '.....yyy.....'], ['...k.....k...', '..k.k...k.k..', '.c..kkkkk..c.', '.c..krrrk..c.'], '#dfeb8b'],
+      excited: [['......y......', '....yyyyy....', '.....Y.Y.....'], ['...y.....y...', '..ywy...ywy..', '...y.kkk.y...', '.....krk.....'], '#dca6ec'],
+      shy: [['.......ff....', '......fff....', '....ggG......'], ['.............', '..kk.....kk..', '.fff.....fff.', '.....kk......'], '#ffe6cf'],
+      startled: [['.....rr......', '.....rr......', '.............', '.....rr......'], ['..www...www..', '..wkw...wkw..', '..www...www..', '.....kkk.....'], '#b4e4f4'],
+      nervous: [['...g.....g...', '....g.g.g....', '.....GGG.....'], ['..........c..', '..kk.....kk..', '....k.k.k..c.', '...k.k.k.k...'], '#bdeacb'],
+      angry: [['.....r..r....', '....rr.rrr...', '...rryyyrr...'], ['..k.......k..', '...kk...kk...', '...k.....k...', '....kwkwk....'], '#ee7a66'],
+      homesick: [['.....RRR.....', '...RRRRRRR...', '....wwyww....', '....wwoww....'], ['.............', '...k.....k...', '...k.....kc..', '.....kkk..c..'], '#f0d3a6'],
+      sick: [['.....ddd.....', '...ccccccc...', '...cwccccc...'], ['..k.k...k.k..', '...k.....k...', '..k.k...k.k..', '....kkkwwwr..'], '#cfdc98'],
+      cold: [['......w......', '....bbbbb....', '...bbbbbbb...', '..wwwwwwwww..'], ['.............', '...k.....k...', '.pp.kwkwk.pp.', '.rrrrrrrrRrr.'], '#cdeaf8'],
+      chill: [['.....yfy.....', '...yyfffyy...', '......o......'], ['..kkkkkkkkk..', '..kwkk.kwkk..', '..kkk...kkk..', '.....kkk.....'], '#9fe0cd'],
+      janice: [['....wwwww....', '...wwwwwwd...', '....wwwwd....', '....ddddd....'], ['..N.......N..', '.N..k...k..N.', '.N..k...k..N.', '.Npp.kkk.ppN.'], '#ffd9c9'],
+      carrie: [['.....yyy.....', '....yyyyy....', '....ggggg....', '.yyyyyyyyyyy.'], ['..oo.....oo..', '.oo.k...k.oo.', '.oo.k...k.oo.', '.opp.kkk.ppo.'], '#f9dcae'],
+      kingsley: [['...y..y..y...', '...yy.y.yy...', '...yyyryyy...', '...YYYYYYY...'], ['..NN.....NN..', '.N..k...k..N.', '....k...k....', '.pp..kkk..pp.'], '#bcd8f7']
     };
     const moodCache = {};
     function moodSprite(id) {
@@ -2853,7 +2914,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     // 寫日誌：信紙、心情貼紙，小羊在旁邊搭話。small：目標裡的那個，貼紙先收起
     const journalDeco = {};
     function JournalWrite({ id, me, hint, small, top, goal, ask, onAsk, onSend, children }) {
-      const [text, put, ref] = useDraft(id), [deco, setDecoOnly] = useState(journalDeco[id] || {}), setDeco = (d) => { journalDeco[id] = d; setDecoOnly(d); }, [open, setOpen] = useState(!small || !!deco.mood), [post, setPost] = useState(0);
+      const [text, put, ref] = useDraft(id), [deco, setDecoOnly] = useState(journalDeco[id] || {}), setDeco = (d) => { journalDeco[id] = d; setDecoOnly(d); }, [open, setOpen] = useState(!small || !!deco.mood), [allMoods, setAllMoods] = useState(false), [post, setPost] = useState(0);
       const { all } = React.useContext(AtPeople), called = atWho(text, all).map(x => all.find(p => p.id === x).name), type = (t) => { if (onAsk && !text) onAsk(ask); put(t); };
       const mood = moodOf(deco.mood), paper = paperOf({ by: me, paper: deco.paper }), ready = text.trim() || mood;
       useEffect(() => { if (!post) return; const t = setTimeout(() => setPost(0), 1400); return () => clearTimeout(t); }, [post]);
@@ -2871,7 +2932,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
               <button type="button" data-paper={paper} aria-label={`換張信紙，現在是${PAPERS[paper]}`} onClick={() => setDeco({ ...deco, paper: (paper + 1) % PAPERS.length })} className="shrink-0 min-h-[44px] -mr-1.5 px-1.5 text-[13px] font-bold underline underline-offset-4 decoration-dotted">換信紙</button>
             </div>
           </div>
-          {open && <div role="group" aria-label="貼個心情" className="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1">{MOODS.map(([m, name]) => <button key={m} type="button" data-mood-pick={m} aria-pressed={deco.mood === m} onClick={() => setDeco({ ...deco, mood: deco.mood === m ? undefined : m })} className={`flex flex-col items-center justify-end rounded-xl pt-1 pb-0.5 min-h-[58px] transition active:scale-90 ${deco.mood === m ? 'bg-brand-100 ring-2 ring-brand-500' : ''}`}><PixelPic sprite={moodSprite(m)} scale={2.5} /><span className="text-[12px] leading-[18px] text-slate-700">{name}</span></button>)}</div>}
+          {open && <div role="group" aria-label="貼個心情" className="mt-2.5 grid grid-cols-5 sm:grid-cols-10 gap-1">{MOODS.map(([m, name], i) => <button key={m} type="button" data-mood-pick={m} aria-pressed={deco.mood === m} onClick={() => setDeco({ ...deco, mood: deco.mood === m ? undefined : m })} className={`${i < MOOD_FIRST || allMoods || deco.mood === m ? 'flex' : 'hidden sm:flex'} flex-col items-center justify-end rounded-xl pt-1 pb-0.5 min-h-[58px] transition active:scale-90 ${deco.mood === m ? 'bg-brand-100 ring-2 ring-brand-500' : ''}`}><PixelPic sprite={moodSprite(m)} scale={2.5} /><span className={`${name.length > 5 ? 'text-[11px] tracking-tight' : 'text-[12px]'} leading-[18px] text-slate-700`}>{name}</span></button>)}</div>}
+          {open && <button type="button" data-mood-all aria-expanded={allMoods} onClick={() => setAllMoods(!allMoods)} className="sm:hidden w-full min-h-[44px] text-[13px] font-bold text-brand-700">{allMoods ? '收起' : `還有 ${MOODS.length - MOOD_FIRST} 款小芽`} <i className={`fa-solid fa-chevron-${allMoods ? 'up' : 'down'} text-[10px]`}></i></button>}
           <div className="flex items-center gap-2 mt-2">
             <div className="flex-1 min-w-0">{children}{small && <button type="button" data-moods aria-expanded={open} onClick={() => setOpen(!open)} className={bingoBtn + ' px-3 border-2 border-slate-200 text-slate-600'}>{open ? '收起貼紙' : '貼個心情'}</button>}</div>
             <button type="button" data-send disabled={!ready} onClick={send} className={bingoBtnMain + ' px-6'}>貼上去</button>
@@ -3545,9 +3607,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
       const [visit, setVisit] = useState(null);
+      const yearOpen = useFold('year-open'); // 今年的目標：預設收起，打開過就記住
       const [note, setNote] = useState(null);
       useEffect(() => { setViewing(me || people[0].id); setOpenId(null); setForm(null); setVisit(null); }, [me]);
-      useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 2800); return () => clearTimeout(t); }, [note]);
+      useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), note.goal ? 5000 : 2800); return () => clearTimeout(t); }, [note]);
       // 日誌沒有存到的話，寫好的字放回寫字的地方，不用重寫
       const sent = React.useRef({}), [redo, setRedo] = useState(0);
       const takeBack = () => {
@@ -3696,7 +3759,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const openGoal = (g) => { const p = g.who.includes(me) ? me : g.who[0]; setViewing(p); setOpenId(g.id); };
       const celebrate = (g, cell, after, plain) => {
         const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
-        setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${goalShort(g)}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${plain}`, big: line || up || home });
+        setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${goalShort(g)}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${plain}`, big: line || up || home, goal: openId ? null : g });
         setBurst({ id: me, key: Date.now(), big: line || up || home });
       };
       // 升級目標：記下今天去到哪裡。同一天再記就改同一筆
@@ -3745,18 +3808,29 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       };
 
       const dots = (g, id, small) => { const now = bingoNowCount(g, states[id].cells[g.id], day), n = g.avg ? Math.max(bingoTimes(g), now) : bingoTimes(g), c = Math.min(n, now); return n > 1 && <span aria-hidden="true" className="flex flex-wrap gap-1 mt-1">{Array.from({ length: n }, (_, i) => <span key={i} className={`${small ? 'w-1.5 h-1.5' : 'w-2 h-2'} rounded-full ${i < c ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>)}</span>; };
-      const taskButton = (g) => {
-        const cell = my.cells[g.id], on = isDone(me, g), today1 = cell.dates.has(day), many = manyADay(g), n = many && today1 ? cell.many[day] || 1 : 0, left = leftText(g, cell, day), avg = g.avg ? bingoAverage(g, cell, day).word : '';
-        const look = `rounded-2xl border-2 transition ${goalWide(g) ? 'col-span-full' : left ? 'max-[359px]:col-span-full' : ''} ${on ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 hover:border-brand-300 text-slate-700'}`, main = 'flex items-center gap-2 text-left px-3 py-2.5 min-h-[52px] active:scale-95';
-        const btn = (cls) => (
-          <button key={g.id} type="button" data-task={g.id} aria-pressed={on} disabled={phase !== 'on'} onClick={() => press(g)} className={`${main} ${cls}`}>
-            <span className="text-xl leading-none">{g.emoji}</span>
-            <span className="flex-1 min-w-0"><span className="block text-[13px] font-bold leading-tight break-words">{g.title}</span>{dots(g, me)}{left && <span data-left className="block mt-1 text-[12px] leading-tight text-slate-600">{left}</span>}{avg && avg !== '還沒開始' && <span className="block mt-0.5 text-[12px] leading-tight text-slate-600">{avg}</span>}</span>
-            <span className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] ${on || today1 ? 'bg-emerald-500 border-emerald-500 text-white' : many ? 'border-brand-400 text-brand-700' : 'border-slate-300'}`}>{on || today1 ? <i className="fa-solid fa-check"></i> : many && <i className="fa-solid fa-plus"></i>}</span>
-          </button>
+      // 不用滑到花園：直接打開那個目標。part 是 'logs' 就停在日誌那裡
+      const openDetail = (g, part) => { setNote(null); setViewing(me); setOpenId(g.id); if (part === 'logs') setTimeout(() => { const el = document.querySelector('[role=dialog] [data-goal-logs]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); };
+      // 圓圈只會剔走或者取消今天的。之前已經做夠的，按下去就打開來看，不會一按就刪走舊的
+      const tick = (g) => !manyADay(g) && !g.avg && !my.cells[g.id].dates.has(day) && isDone(me, g) ? openDetail(g) : press(g);
+      const taskCard = (g) => {
+        const cell = my.cells[g.id], on = isDone(me, g), today1 = cell.dates.has(day), many = manyADay(g), n = many && today1 ? cell.many[day] || 1 : 0, left = leftText(g, cell, day), avg = g.avg ? bingoAverage(g, cell, day).word : '', list = g.every === 'year' && bingoItems(data, g.id).length > 0;
+        return (
+          <div key={g.id} data-task-card={g.id} data-task-many={n ? g.id : undefined} className={`flex flex-col rounded-2xl border-2 transition ${goalWide(g) ? 'col-span-full' : 'max-[359px]:col-span-full'} ${on ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 text-slate-700'}`}>
+            <div className="flex-1 flex items-stretch">
+              <button type="button" data-task-open={g.id} onClick={() => openDetail(g)} className="flex-1 min-w-0 flex items-center gap-2 text-left pl-2.5 sm:pl-3 py-2.5 min-h-[52px] active:opacity-60">
+                <span className="text-xl leading-none">{g.emoji}</span>
+                <span className="flex-1 min-w-0"><span className="block text-[13px] font-bold leading-tight break-words">{Array.from(g.title).slice(0, -1).join('')}<span className="whitespace-nowrap">{Array.from(g.title).slice(-1)}<i className="fa-solid fa-chevron-right text-[9px] text-slate-400 ml-1.5"></i></span></span>{g.every !== 'year' && dots(g, me)}{left && <span data-left className="block mt-1 text-[12px] leading-tight text-slate-600">{left.split('，').map((x, i, a) => <span key={i} className="inline-block">{x}{i < a.length - 1 ? '，' : ''}</span>)}</span>}{avg && avg !== '還沒開始' && <span className="block mt-0.5 text-[12px] leading-tight text-slate-600">{avg}</span>}</span>
+              </button>
+              <button type="button" data-task={g.id} aria-pressed={on || today1} aria-label={list ? `${g.title}，打開清單` : `${g.title}，${many && !on ? '記一次' : on || today1 ? '做了' : '剔走'}`} onClick={() => list ? openDetail(g) : tick(g)} className="shrink-0 w-11 sm:w-[52px] flex items-center justify-center active:scale-90 transition">
+                <span className={`w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs ${on || today1 ? 'bg-emerald-500 border-emerald-500 text-white' : many || list ? 'border-brand-400 text-brand-700' : 'border-slate-400'}`}>{on || today1 ? <i className="fa-solid fa-check"></i> : list ? <i className="fa-solid fa-list text-[10px]"></i> : many && <i className="fa-solid fa-plus"></i>}</span>
+              </button>
+            </div>
+            {n > 0 && <div className="px-1 border-t border-slate-900/10"><CountStep count={n} label="今天" onLess={() => bump(g, day, -1)} onMore={() => bump(g)} /></div>}
+          </div>
         );
-        return n ? <div key={g.id} data-task-many={g.id} className={look + ' flex flex-col'}>{btn('flex-1 w-full')}<div className="px-1 border-t border-slate-900/10"><CountStep count={n} label="今天" onLess={() => bump(g, day, -1)} onMore={() => bump(g)} /></div></div> : btn(look);
       };
+      // 今年的：未做完的在前，這幾個月想做的最先
+      const yearList = me && phase === 'on' ? listOf(me, 'year').filter(g => !g.level).map((g, i) => [isDone(me, g) ? 2 : sortMonths(g.months).includes(Number(in2027(day).slice(5, 7))) ? 0 : 1, i, g]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : [];
       const view = states[viewing], mineView = viewing === me, inLine = new Set([...view.lines].flatMap(i => BINGO_LINES[i]));
       const open = openId && goalMap[openId], openCell = open && view.cells[open.id], mineOpen = !!me && !!open && open.who.includes(me) && mineView;
       const madeOf = (cell) => [...cell.dates.keys()].sort().flatMap(d => Array(cell.many[d] || 1).fill(d)); // 同一天劃掉兩本就算兩次
@@ -3777,7 +3851,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const mates = useMemo(() => ({ me, all: me ? people.filter(p => p.id !== me) : [] }), [me, people]);
       return (
         <AtPeople.Provider value={mates}><div className="bingo-font space-y-5">
-          {note && <div role="status" className={`fixed z-[60] left-1/2 -translate-x-1/2 top-4 w-max max-w-[92vw] rounded-2xl px-4 py-2.5 text-sm font-bold shadow-xl border-2 border-slate-800 ${note.big ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-800'}`}>{note.text}</div>}
+          {note && <div role="status" className={`fixed z-[60] left-1/2 -translate-x-1/2 ${note.goal ? 'bottom-20 pl-4 pr-1.5 py-1.5 flex items-center gap-3' : 'top-4 px-4 py-2.5'} w-max max-w-[92vw] rounded-2xl text-sm font-bold shadow-xl border-2 border-slate-800 ${note.big ? 'bg-amber-300 text-slate-900' : 'bg-white text-slate-800'}`}><span className="min-w-0 break-words">{note.text}</span>{note.goal && <button type="button" data-note-write onClick={() => openDetail(note.goal, 'logs')} className="shrink-0 min-h-[44px] px-4 rounded-xl bg-brand-600 text-white">寫一句</button>}</div>}
 
           {notes.map(n => (
             <section key={n.key} data-note className={card + ' !p-3 flex items-center gap-3'}>
@@ -3806,16 +3880,20 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             <p className="mt-2 text-[13px] text-slate-600 leading-relaxed">{phase === 'before' ? today === BINGO_EVE ? '1 月 1 日開始打卡，三個人一起走回 204。等不及的話，按一下花園正中間的禮物盒。' : '先把目標種下去，1 月 1 日開始打卡，三個人一起走回 204。' : mode === 'year' ? '每當有人的目標長大，路邊就多一棵花草。走到年底，這條路就是我們三個人種出來的。' : today === BINGO_EVE ? '👟 偷跑模式：今天做的，全部算進 2027。明天可以照常再打卡。' : allHome ? '三盞燈都亮了，這星期大家都到家。' : '做一件事就走近一點，到家就亮一盞燈。不用全部做完也到得了。'}</p>
             {!me && <button type="button" onClick={onLogin} className={bingoBtnMain + ' w-full mt-4'}>登入後就可以種目標和打卡</button>}
             {me && room(me) === 24 && <div className="mt-4">{addButtons}</div>}
+            {me && seen.some(every => listOf(me, every).length > 0) && <p data-how className="mt-3 text-[13px] leading-5 text-slate-600">按圓圈就剔走。按名字可以寫感想、補前幾天、看進度。</p>}
             {me && seen.map(every => { const list = listOf(me, every); return list.length > 0 && (
               <div key={every}>
                 <h2 className={h2 + ' mt-4 mb-2'}>{{ day: '☀️', week: '🗓️', month: '🌙' }[every]} {BINGO_EVERY[every].now}</h2>
-                <div className="grid grid-flow-dense grid-cols-2 sm:grid-cols-3 gap-2">{list.map(taskButton)}</div>
+                <div className="grid grid-flow-dense grid-cols-2 sm:grid-cols-3 gap-2">{list.map(taskCard)}</div>
               </div>); })}
             {me && phase === 'on' && listOf(me, 'year').some(g => g.level) && <div>
               <h2 className={h2 + ' mt-4 mb-2'}>📈 慢慢升上去</h2>
               <div className="space-y-2">{listOf(me, 'year').filter(g => g.level).map(levelButton)}</div>
             </div>}
-            {me && phase === 'on' && listOf(me, 'year').some(g => !g.level) && <p className="mt-3 text-[13px] text-slate-600">今年做幾次的目標在下面的花園，點那一格打卡。</p>}
+            {yearList.length > 0 && <div data-this-year>
+              <div className="flex items-center justify-between mt-3 min-h-[44px]"><h2 className={h2}>🎯 今年</h2><button type="button" data-year-open aria-expanded={yearOpen[0]} onClick={() => yearOpen[1](!yearOpen[0])} className="min-h-[44px] px-3 -mr-1 text-[13px] font-bold text-brand-700">{yearOpen[0] ? '收起' : `看這 ${yearList.length} 個`} <i className={`fa-solid fa-chevron-${yearOpen[0] ? 'up' : 'down'} text-[10px]`}></i></button></div>
+              {yearOpen[0] && <div className="grid grid-flow-dense grid-cols-2 sm:grid-cols-3 gap-2 mt-1">{yearList.map(taskCard)}</div>}
+            </div>}
           </section>
 
           {shelves.length > 0 && <section data-house-shelf className={card}>
@@ -7690,7 +7768,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88vh]">
                 <div className="bg-gradient-to-r from-brand-600 to-accent-600 p-5 text-white shrink-0">
-                  <div className="text-xs font-bold opacity-90">✨ {WHATS_NEW_VERSION.slice(5).replace('-', '月')}日更新</div>
+                  <div className="text-xs font-bold opacity-90">✨ {WHATS_NEW_DAY.split('-').slice(1).map(Number).join(' 月 ')} 日更新</div>
                   <h3 className="text-lg font-bold mt-0.5">{theme.icons.event} 小帳本有新功能！</h3>
                 </div>
                 <div className="p-5 space-y-2.5 overflow-y-auto">
@@ -7805,7 +7883,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                       </div>
                       <ul className="space-y-1.5 text-xs text-slate-600 list-disc list-inside">
                         {entry.items.map((line, i) => (
-                          <li key={i}>{line}</li>
+                          <li key={i} className="list-none">{line}</li>
                         ))}
                       </ul>
                     </div>
