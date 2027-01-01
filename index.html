@@ -569,14 +569,15 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-11'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-12'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 8, 3: 8, 4: 7, 5: 6, 6: 5, 7: 4, 8: 3, 9: 2, 10: 1 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 9, 3: 9, 4: 8, 5: 7, 6: 6, 7: 5, 8: 4, 9: 3, 10: 2, 11: 1 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 12;
+    const WHATS_NEW_NEW_COUNT = 13;
     const WHATS_NEW_ITEMS = [
+      { emoji: '✍️', title: '同一天可以記幾次', text: '寫字、看書、學菜、運動這些，做幾次就按幾次，按多了按「−」。練腹肌、打球這些仍然一天一次，可以在目標裡改。圓點旁邊也寫明還有幾次。' },
       { emoji: '🛋️', title: '「互相提一提」變成室友的睡房', text: '每人一間睡房，要做的事是牆上的便條，按一下就請小羊去提醒。還沒開始的在睡覺，做了一件就會起身。收起之後，門上的小圓窗亮着，就是起了身。' },
       { emoji: '📣', title: '在日誌＠室友', text: '寫日誌或回覆時，按＠和名字，對方打開小帳本就會看到你叫了他們。一起做的目標，伙伴的名字會排在前面。' },
       { emoji: '🎁', title: '花園正中間的每日驚喜', text: '204 變成一個禮物盒，每天按一下都不一樣：有時是小遊戲，有時是小動畫，有時幫你拿主意。' },
@@ -618,7 +619,8 @@
       { added: 7, tab: 'bingo', target: 'bingo-garden', emoji: '🔖', title: '看到哪裡？', text: '點開讀書的目標，選正在讀的那一本，填看到第幾頁再夾書籤。讀完整本才算做了一次。' },
       { added: 9, tab: 'bingo', target: 'bingo-surprise', emoji: '🎁', title: '今天的驚喜', text: '每天按一下這個禮物盒，看看今天有甚麼。明天又是另一份。' },
       { added: 10, tab: 'bingo', target: 'bingo-journal', emoji: '📣', title: '叫室友來看', text: '寫的時候按＠和名字。對方打開小帳本就會看到，按一下就跳到你寫的那一則。' },
-      { added: 11, tab: 'bingo', target: 'bingo-room', emoji: '🛋️', title: '室友的睡房', text: '開始打卡之後，下面的「互相提一提」就是室友的睡房。按一下牆上的便條，小羊會跑過去提醒。小人還在睡，就是今天還沒開始。' }
+      { added: 11, tab: 'bingo', target: 'bingo-room', emoji: '🛋️', title: '室友的睡房', text: '開始打卡之後，下面的「互相提一提」就是室友的睡房。按一下牆上的便條，小羊會跑過去提醒。小人還在睡，就是今天還沒開始。' },
+      { added: 12, tab: 'bingo', target: 'bingo-walk', emoji: '✍️', title: '做幾次，按幾次', text: '開始打卡之後，要做的事就在這一格。有「＋」的同一天可以按幾次，例如寫了三篇字就按三下，按多了按「−」。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
     const CHANGELOG = [
@@ -1556,11 +1558,12 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     const splitItems = (t) => t.split('\n').map(x => x.replace(/^\s*(?:[-*•·●○▪☐□]|\d{1,2}[.)、．](?!\d))\s*/, '').trim()).filter(Boolean);
     // 把劃掉的項目併進打卡：n 是那天劃掉多少個，listed 表示那天是由清單來的
     function bingoMarks(data) {
-      const out = { ...(data.marks || {}) };
+      const out = { ...(data.marks || {}) }, both = new Set((data.goals || []).filter(g => g.every !== 'year' && manyADay(g)).map(g => g.id));
       Object.entries(data.eve || {}).forEach(([gid, list]) => { out[gid] = [...(out[gid] || []), ...list]; });
       Object.entries(data.lists || {}).forEach(([gid, items]) => {
         const days = {}; items.forEach(it => { if (it.done) (days[markId(it.done)] = days[markId(it.done)] || []).push(it); });
-        if (Object.keys(days).length) out[gid] = [...(out[gid] || []).filter(m => !days[m.id]), ...Object.entries(days).map(([id, its]) => ({ id, by: its[0].doneBy, n: its.length, listed: true }))];
+        const own = (id) => { const m = both.has(gid) && (out[gid] || []).find(x => x.id === id); return m ? m.n || 1 : 0; };
+        if (Object.keys(days).length) out[gid] = [...(out[gid] || []).filter(m => !days[m.id]), ...Object.entries(days).map(([id, its]) => ({ id, by: its[0].doneBy, n: its.length + own(id), listed: true }))];
       });
       return out;
     }
@@ -1666,7 +1669,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       const periods = (to) => { let d = 0; for (let x = from; x <= to; x = isoAdd(x, 1)) if (inPlan(g, x)) d++; return Math.max(1, d / unit); };
       const last = g.every === 'week' ? isoAdd(isoWeek(day), 6) : isoAdd(isoAdd(day.slice(0, 8) + '01', 31).slice(0, 8) + '01', -1);
       const value = total / periods(day);
-      return { value, covered: total >= n * periods(last > BINGO_END ? BINGO_END : last) - .001, word: !total ? '還沒開始' : value >= n - .05 ? '平均夠了' : value >= n * .8 ? '平均差一點點' : '慢慢補回來' };
+      return { value, covered: total >= n * periods(last > BINGO_END ? BINGO_END : last) - .001, word: !total ? '還沒開始' : value >= n - .05 ? '平均夠了' : value >= n * .8 ? '平均差一點' : '慢慢補回來' };
     }
     // 今年做幾次的：平均隔多久。days 是隔多少日，說成「一個半月」「7 星期」「12 日」
     const paceText = (days) => {
@@ -2146,6 +2149,12 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     }
 
     const BINGO_CELL = ['bg-[#fffdf7]', 'bg-[#eef8e6]', 'bg-[#fdeef4]', 'bg-[#fff5d9]'];
+    // 同一天做兩次，算兩次還是一次？數件數的（幾篇字、幾道菜、幾本書）算幾次；要分開日子做才有用的（練腹肌、打球、早睡）一天一次。
+    // 看不出來的當一天一次。自己在目標裡選過（multi）就跟自己的
+    const ONCE_A_DAY = /腹肌|健身|\bgym\b|羽毛?球|[打踢]\S{0,3}球|網球|网球|籃球|篮球|足球|乒乓|跑|\brun|\bjog|游泳|\bswim|瑜[伽珈]|yoga|pilates|普拉提|拉筋|伸展|stretch|重訓|重训|行山|爬山|登山|遠足|远足|\bhik|騎車|骑车|單車|单车|cycl|\bbike|散步|\bwalk|跳舞|\bdanc|周末|週末|weekend|早睡|早起|睡覺|睡觉|睡眠|sleep|戒|喝水|water|護膚|护肤|面膜|facial|protein|旅行|旅遊|旅游|travel|\btrip|露營|露营|\bcamp|\d+\s*(?:分鐘|分钟|mins?\b|小時|小时|hours?\b|hrs?\b)/i;
+    const MANY_A_DAY = /運動|运动|exercis|workout|書法|书法|字帖|練字|练字|寫字|写字|calligraph|寫作|写作|寫文|写文|文章|畫|画|\bdraw|paint|sketch|菜|甜品|甜點|甜点|dessert|recipe|\bdish|\bcook|\bbak(?:e|ing)|食譜|食谱|煮|焗|烘|電影|电影|電視|电视|劇|剧|戲|戏|movie|film|episode|書|书|\bbook|\bread|讀|读|閱讀|podcast|朋友|friend|family|家人|爸|媽|妈|電話|电话|\bcall|聯絡|联络|contact|寫信|写信|letter|稱讚|称赞|感謝|感谢|gratitude|拍照|照片|photo|影片|video|caf[eé]|咖啡|餐廳|餐厅|restaurant|博物館|博物馆|museum|看展|展覽|展览|整理|收拾|declutter|斷捨離|断舍离|禮物|礼物|驚喜|惊喜|surprise|\bgift/i;
+    const canMany = (g) => !g.level && g.every !== 'day' && (bingoTimes(g) > 1 || !!g.avg); // 只做一次的、每天的，不用分
+    const manyADay = (g) => canMany(g) && (typeof g.multi === 'boolean' ? g.multi : !ONCE_A_DAY.test(g.title || '') && (MANY_A_DAY.test(g.title || '') || !!goalCount(g.title || '')));
     const goalWide = (g) => Array.from(g.title).reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 1 : .55), 0) > 12; // 長名字的按鈕佔一整行
     const goalShort = (g) => { const c = Array.from(g.title); return c.length > 14 ? c.slice(0, 14).join('') + '…' : g.title; };
     const bingoId = (n = 0) => `g${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}${String(n).padStart(2, '0')}`;
@@ -2175,7 +2184,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
     // 多久做幾次：先選區間，再選次數
     function BingoInterval({ value, onChange, title = '', made, day = BINGO_START, season, months = [] }) {
       const { every, times } = value, max = BINGO_EVERY[every].max, count = goalCount(title);
-      const level = !!value.level, emit = (v) => onChange({ level: null, ...v });
+      const level = !!value.level, kept = typeof value.multi === 'boolean' ? { multi: value.multi } : {}, emit = (v) => onChange({ level: null, ...kept, ...v });
+      const many = manyADay({ ...value, title });
       const step = (n) => emit({ every, avg: !!value.avg, times: Math.min(max, Math.max(1, bingoTimes(value) + n)) });
       return (
         <div>
@@ -2197,6 +2207,13 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <span className={`w-6 h-6 shrink-0 rounded-lg border-2 flex items-center justify-center text-[11px] ${value.avg ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300'}`}>{value.avg && <i className="fa-solid fa-check"></i>}</span>
               <span><span className="block text-sm font-bold text-slate-800">看全年平均</span><span className="block text-[13px] text-slate-600">{every === 'week' ? '有些星期' : '有些月'}多做、有些少做也可以，多做的會補回來。</span></span>
             </button>
+          )}
+          {canMany(value) && (
+            <div data-multi className="mt-3 rounded-2xl border-2 border-slate-200 px-3 py-2.5">
+              <p className="text-sm font-bold text-slate-800">同一天做了兩次，怎樣算？</p>
+              <div className="grid grid-cols-2 gap-1 mt-2 bg-slate-100 rounded-2xl p-1">{[[true, '算兩次'], [false, '算一次']].map(([v, t]) => <button key={t} type="button" data-multi-pick={v ? 'many' : 'once'} aria-pressed={many === v} onClick={() => emit({ every, times: bingoTimes(value), avg: !!value.avg, multi: v })} className={`min-h-[44px] rounded-xl text-sm font-bold transition ${many === v ? 'bg-white shadow text-brand-700' : 'text-slate-500'}`}>{t}</button>)}</div>
+              <p className="text-[13px] leading-5 text-slate-600 mt-2">{many ? '例如一天寫了三篇字，就按三下。' : '例如練腹肌，要分開幾天做，一天只記一次。'}{typeof value.multi === 'boolean' ? '' : '小羊看名字先選的，不對就改。'}</p>
+            </div>
           )}
         </div>
       );
@@ -2233,6 +2250,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               </div>
               <h4 className={h + ' mt-2'}>🌱 目標會開花結果</h4>
               <p className={p}>每個目標是一棵植物。每天、每星期或每月做的，一直有做的話，大約兩個月發芽、五個月開花、九個月結果。今年做幾次的，做滿就結果，點開會看到平均多久做一次。也可以選大概哪個季節做，格子的底色會淡淡變成那個季節；每星期、每月做的，就只計那幾個月。選了全年平均的，有些星期多做、有些少做都可以，做夠全年的次數就結果。花的顏色跟著季節變。</p>
+              <h4 className={h + ' mt-4'}>⚪ 名字下面的小圓點</h4>
+              <p className={p}>一個圓點是一次，做了就亮。寫字、看書、學菜、運動這些，同一天做幾次就按幾次，按多了按「−」。練腹肌、打球這些要分開日子做的，一天只算一次。想改，點開目標按「改這個目標」。</p>
               <p className={p}>遊戲等級、儲錢這些，選「升級」，填現在和目標。每升一級，就有一個小苗伙伴由泥土跳出來。</p>
             </section>
             <section>
@@ -3064,7 +3083,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     function BingoGoalForm({ goal, spot, me, people, cards, made, day, season, onSave, onRemove, onClose }) {
       const [title, setTitle] = useState(goal ? goal.title : '');
       const [emoji, setEmoji] = useState(goal ? goal.emoji : '');
-      const [set, setSet] = useState(goal ? { every: goal.every, times: bingoTimes(goal), avg: !!goal.avg, level: goal.level || null } : { every: 'week', times: 1, avg: false, level: null });
+      const [set, setSet] = useState(goal ? { every: goal.every, times: bingoTimes(goal), avg: !!goal.avg, level: goal.level || null, ...(typeof goal.multi === 'boolean' ? { multi: goal.multi } : {}) } : { every: 'week', times: 1, avg: false, level: null });
       const [touched, setTouched] = useState(!!goal); // 自己選過多久做幾次，就不再跟著名字猜
       const retitle = (t) => { setTitle(t); if (touched) return; const p = parseGoalLine(t), v = p.set && p.set.level ? null : goalSet(p); setSet({ every: v || !monthsIn(t).length ? 'week' : 'year', times: 1, avg: false, level: null, ...(v || {}) }); };
       const [months, setMonths] = useState(goal && goal.months ? sortMonths(goal.months) : null), when = months || monthsIn(title); // 沒選過就跟著名字猜
@@ -3078,7 +3097,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const save = () => {
         const pos = {};
         who.forEach(id => { const kept = goal && goal.pos ? goal.pos[id] : undefined; pos[id] = Number.isInteger(kept) ? kept : id === me && Number.isInteger(spot) ? spot : bingoFreeSpot(cards[id], set.every); });
-        onSave({ title: title.trim(), emoji: shown, every: set.every, times: set.times, avg: !!set.avg, level: set.level || null, months: canPlan(set) ? when : [], who, pos });
+        onSave({ title: title.trim(), emoji: shown, every: set.every, times: set.times, avg: !!set.avg, ...(typeof set.multi === 'boolean' ? { multi: set.multi } : {}), level: set.level || null, months: canPlan(set) ? when : [], who, pos });
       };
       return (
         <BingoSheet label={goal ? '修改目標' : '新目標'} onClose={onClose}>
@@ -3478,6 +3497,34 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
 
     // props：me（沒登入是 null）, people, data（bingo2027）, today, season, failed（剛剛沒存到）, onOp(kind, 路徑, id, 內容), onAddGoals, onLogin
+    // 圓點旁邊的小字：這段時間要做幾次、還有幾次
+    function leftText(g, cell, day) {
+      const n = bingoTimes(g), now = bingoNowCount(g, cell, day);
+      if (n < 2) return '';
+      if (!now) return `${g.avg ? '平均' : '要做'} ${n} 次`; // 上面已經寫了這星期、這個月
+      if (g.avg && bingoAverage(g, cell, day).covered) return `做了 ${now} 次`;
+      return now >= n ? g.avg ? `做了 ${now} 次` : '做夠了' : `做了 ${now} 次，還有 ${n - now} 次`;
+    }
+    const CountStep = ({ count, label, onLess, onMore, big }) => (
+      <div data-count-step className="flex items-center justify-between">
+        <button type="button" data-less aria-label={`${label}少記一次`} onClick={onLess} className="w-11 h-11 flex items-center justify-center active:scale-95 transition"><span className={`${big ? 'w-10 h-10' : 'w-7 h-7'} rounded-full border-2 border-slate-300 bg-white text-slate-600 flex items-center justify-center text-[11px]`}><i className="fa-solid fa-minus"></i></span></button>
+        <span data-count aria-live="polite" className={`${big ? 'text-base' : 'text-[13px]'} font-bold text-slate-800 whitespace-nowrap`}>{label} {count} 次</span>
+        <button type="button" data-more aria-label={`${label}多記一次`} onClick={onMore} className="w-11 h-11 flex items-center justify-center active:scale-95 transition"><span className={`${big ? 'w-10 h-10' : 'w-7 h-7'} rounded-full bg-brand-600 text-white flex items-center justify-center text-[11px]`}><i className="fa-solid fa-plus"></i></span></button>
+      </div>
+    );
+    // 一天可以記幾次的目標：先選哪一天，再加減
+    function DayCount({ goal, cell, day, from, onBump }) {
+      const [d, setD] = useState(day), at = (x) => cell.dates.has(x) ? cell.many[x] || 1 : 0, n = at(d), name = d === day ? '今天' : `星期${'一二三四五六日'[isoDow(d)]}`;
+      return (
+        <div data-day-count className="rounded-2xl border-2 border-slate-200 p-3">
+          {n ? <CountStep big count={n} label={name + '做了'} onLess={() => onBump(d, -1)} onMore={() => onBump(d, 1)} /> : <button type="button" data-do onClick={() => onBump(d, 1)} className={bingoBtnMain + ' w-full'}>{name}做了</button>}
+          <p className="text-[13px] leading-5 text-slate-600 text-center mt-1.5 mb-3">做了幾次就按幾下。</p>
+          <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
+          <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(k => { const x = isoAdd(day, -k), c = at(x), off = x < from, me = x === d; return <button key={x} type="button" data-day={x} disabled={off} aria-pressed={me} aria-label={`${x}，${c} 次`} onClick={() => { setD(x); if (!c) onBump(x, 1); }} className={`h-12 rounded-xl border-2 text-sm font-bold leading-tight ${off ? 'opacity-30' : ''} ${c ? 'bg-emerald-500 text-white' : 'text-slate-600'} ${me ? 'border-slate-800' : c ? 'border-emerald-500' : 'border-slate-200'}`}>{k ? '一二三四五六日'[isoDow(x)] : '今'}{c > 1 && <span className="block text-[11px]">{c} 次</span>}</button>; })}</div>
+        </div>
+      );
+    }
+
     function BingoBoard({ me, people, data, today, season, failed, onOp, onOps, onAddGoals, onLogin }) {
       const early = eveOpen(data), phase = today < BINGO_START ? today === BINGO_EVE && early ? 'on' : 'before' : today > BINGO_END ? 'after' : 'on';
       const day = phase === 'before' ? BINGO_START : phase === 'after' ? BINGO_END : today; // 只在 2027 年之內打卡（偷跑那天除外）
@@ -3542,6 +3589,27 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       }, [states]);
 
       // date：哪一天；fromStrip：在七天格子點的，那段時間已經做夠就不再加
+      // 一天可以記幾次的：同一天那一筆加減 n。一起做的，n_<人> 記着各自幾次，只可以減自己的
+      const bump = (g, date = day, by = 1) => {
+        const cell = my.cells[g.id], [box] = markSub(g, date), id = markId(date), when = date === day ? '今天' : `星期${'一二三四五六日'[isoDow(date)]}`;
+        const had = (marks[g.id] || []).find(m => m.id === id), total = had ? had.n || 1 : 0; // 連清單劃掉的
+        const cur = ((data[box] || {})[g.id] || []).find(m => m.id === id), n = cur ? cur.n || 1 : 0, split = !!cur && Object.keys(cur).some(k => k.slice(0, 2) === 'n_'), mine = !cur ? 0 : split ? cur['n_' + me] || 0 : !cur.by || cur.by === me ? n : 0;
+        if (by < 0) {
+          if (!cur) { if (cell.listed.has(date)) setNote({ text: '那天是清單計的，要改就到清單點那一項' }); return; }
+          if (!mine) { setNote({ text: `這次是 ${nameOf(cur.by)} 打的卡` }); return; }
+          if (n === 1) onOp('remove', markSub(g, date), id);
+          else { const other = split && mine === 1 && Object.keys(cur).find(k => k.slice(0, 2) === 'n_' && k !== 'n_' + me && cur[k] > 0); onOp('update', markSub(g, date), id, { n: n - 1, ...(split ? { ['n_' + me]: mine - 1 } : {}), ...(other ? { by: other.slice(2) } : {}) }); }
+          setNote({ text: total === 1 ? `「${goalShort(g)}」${when}那次取消了` : `少記一次，${when}還有 ${total - 1} 次` }); return;
+        }
+        if (!g.avg && bingoFull(g, cell, date)) { setNote({ text: `${date === day ? BINGO_EVERY[g.every].now : '那段時間'}已經做夠了` }); return; }
+        if (n >= 20) { setNote({ text: `${when}記了很多次了，休息一下` }); return; }
+        const patch = { n: n + 1, ...(!cur || g.who.length < 2 ? {} : split ? { ['n_' + me]: mine + 1 } : mine ? {} : { ['n_' + cur.by]: n, ['n_' + me]: 1 }) }, fresh = { id, ...(g.who.length > 1 ? { by: me } : {}) };
+        const after = bingoState(cards[me], goalMap, { ...marks, [g.id]: [...(marks[g.id] || []).filter(m => m.id !== id), had ? { ...had, n: total + 1 } : fresh] }, day);
+        if (cur) onOp('update', markSub(g, date), id, patch); else onOp('add', markSub(g, date), id, fresh);
+        if (date === today) answered(g);
+        const left = bingoTimes(g) - bingoNowCount(g, after.cells[g.id], date); celebrate(g, cell, after, `${left > 0 ? '記下了' : '做好了'}${total ? `，${when}第 ${total + 1} 次` : ''}`);
+      };
+      const press = (g) => manyADay(g) ? bump(g) : tap(g);
       const tap = (g, date = day, fromStrip = false) => {
         const cell = my.cells[g.id], slot = bingoSlot(g.every, date);
         let drop = cell.dates.has(date) ? date : null;
@@ -3669,20 +3737,22 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       };
       const addMany = (rows) => {
         const card = [...cards[me]], at = new Date().toISOString();
-        onAddGoals(rows.map((r, i) => { const p = bingoFreeSpot(card, r.every), id = bingoId(i); card[p] = id; return { id, title: r.title, emoji: r.emoji, every: r.every, times: r.times, avg: !!r.avg, level: r.level || null, months: canPlan(r) ? sortMonths(r.months) : [], who: [me], pos: { [me]: p }, by: me, createdAt: at }; }));
+        onAddGoals(rows.map((r, i) => { const p = bingoFreeSpot(card, r.every), id = bingoId(i); card[p] = id; return { id, title: r.title, emoji: r.emoji, every: r.every, times: r.times, avg: !!r.avg, ...(typeof r.multi === 'boolean' ? { multi: r.multi } : {}), level: r.level || null, months: canPlan(r) ? sortMonths(r.months) : [], who: [me], pos: { [me]: p }, by: me, createdAt: at }; }));
         setForm(null); setNote({ text: `🌱 ${rows.length} 個目標種下了`, big: true });
       };
 
       const dots = (g, id, small) => { const now = bingoNowCount(g, states[id].cells[g.id], day), n = g.avg ? Math.max(bingoTimes(g), now) : bingoTimes(g), c = Math.min(n, now); return n > 1 && <span aria-hidden="true" className="flex flex-wrap gap-1 mt-1">{Array.from({ length: n }, (_, i) => <span key={i} className={`${small ? 'w-1.5 h-1.5' : 'w-2 h-2'} rounded-full ${i < c ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>)}</span>; };
       const taskButton = (g) => {
-        const cell = my.cells[g.id], on = isDone(me, g), today1 = cell.dates.has(day);
-        return (
-          <button key={g.id} type="button" data-task={g.id} aria-pressed={on} disabled={phase !== 'on'} onClick={() => tap(g)} className={`flex items-center gap-2 text-left rounded-2xl border-2 px-3 py-2.5 min-h-[52px] transition active:scale-95 ${goalWide(g) ? 'col-span-full' : ''} ${on ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 hover:border-brand-300 text-slate-700'}`}>
+        const cell = my.cells[g.id], on = isDone(me, g), today1 = cell.dates.has(day), many = manyADay(g), n = many && today1 ? cell.many[day] || 1 : 0, left = leftText(g, cell, day), avg = g.avg ? bingoAverage(g, cell, day).word : '';
+        const look = `rounded-2xl border-2 transition ${goalWide(g) ? 'col-span-full' : left ? 'max-[359px]:col-span-full' : ''} ${on ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-white border-slate-200 hover:border-brand-300 text-slate-700'}`, main = 'flex items-center gap-2 text-left px-3 py-2.5 min-h-[52px] active:scale-95';
+        const btn = (cls) => (
+          <button key={g.id} type="button" data-task={g.id} aria-pressed={on} disabled={phase !== 'on'} onClick={() => press(g)} className={`${main} ${cls}`}>
             <span className="text-xl leading-none">{g.emoji}</span>
-            <span className="flex-1 min-w-0"><span className="block text-[13px] font-bold leading-tight break-words">{g.title}</span>{dots(g, me)}{g.avg && <span className="block mt-1 text-[12px] leading-tight text-slate-500">{bingoAverage(g, cell, day).word}</span>}</span>
-            <span className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] ${on || today1 ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}`}>{(on || today1) && <i className="fa-solid fa-check"></i>}</span>
+            <span className="flex-1 min-w-0"><span className="block text-[13px] font-bold leading-tight break-words">{g.title}</span>{dots(g, me)}{left && <span data-left className="block mt-1 text-[12px] leading-tight text-slate-600">{left}</span>}{avg && avg !== '還沒開始' && <span className="block mt-0.5 text-[12px] leading-tight text-slate-600">{avg}</span>}</span>
+            <span className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center text-[11px] ${on || today1 ? 'bg-emerald-500 border-emerald-500 text-white' : many ? 'border-brand-400 text-brand-700' : 'border-slate-300'}`}>{on || today1 ? <i className="fa-solid fa-check"></i> : many && <i className="fa-solid fa-plus"></i>}</span>
           </button>
         );
+        return n ? <div key={g.id} data-task-many={g.id} className={look + ' flex flex-col'}>{btn('flex-1 w-full')}<div className="px-1 border-t border-slate-900/10"><CountStep count={n} label="今天" onLess={() => bump(g, day, -1)} onMore={() => bump(g)} /></div></div> : btn(look);
       };
       const view = states[viewing], mineView = viewing === me, inLine = new Set([...view.lines].flatMap(i => BINGO_LINES[i]));
       const open = openId && goalMap[openId], openCell = open && view.cells[open.id], mineOpen = !!me && !!open && open.who.includes(me) && mineView;
@@ -3710,7 +3780,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             <section key={n.key} data-note className={card + ' !p-3 flex items-center gap-3'}>
               <span className="text-2xl leading-none">{n.goal ? '🐐' : '👏'}</span>
               <p className="flex-1 min-w-0 text-sm font-bold text-slate-800 leading-snug">{n.from.map(nameOf).join('、')} {n.goal ? `提你：${n.goal.emoji} ${n.goal.title}` : '讚了你'}</p>
-              {n.goal && <button type="button" onClick={() => tap(n.goal)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold">做好了</button>}
+              {n.goal && <button type="button" onClick={() => press(n.goal)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold">做好了</button>}
               <button type="button" aria-label="收起提醒" onClick={() => n.ids.forEach(id => onOp('remove', ['nudges'], id))} className="shrink-0 w-9 h-11 -mr-1 text-slate-400"><i className="fa-solid fa-xmark"></i></button>
             </section>))}
 
@@ -3853,10 +3923,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 {open.every === 'year' && !open.level && (bingoTimes(open) > 1 || sortMonths(open.months).length > 0) && phase !== 'after' && <BingoPaceCard months={open.months} title={open.title} times={bingoTimes(open)} made={madeOf(openCell)} day={day} season={season} />}
                 {mineOpen && openCount && phase !== 'after' && <FixCount count={openCount} onFix={() => { onOp('update', ['goals'], open.id, goalInterval('year', openCount.n)); setNote({ text: `${open.emoji} 改成今年 ${openCount.n} 次了` }); }} />}
                 {mineOpen && phase === 'on' && open.level && <BingoLevelLog key={open.id} goal={open} cell={openCell} onSet={v => setLevel(open, v)} onDrop={x => dropLevel(open, x)} />}
-                {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && !byList && !openCell.listed.has(day) && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
+                {mineOpen && phase === 'on' && !byList && manyADay(open) && <DayCount key={'many' + open.id} goal={open} cell={openCell} day={day} from={early ? BINGO_EVE : BINGO_START} onBump={(d, by) => bump(open, d, by)} />}
+                {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && !byList && !manyADay(open) && !openCell.listed.has(day) && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
                   <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
                 {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} title={(open.who.length > 1 ? '一起的' : mineOpen ? '我的' : `${nameOf(viewing)} 的`) + listKind(open).name} first={picked} nameOf={nameOf} wanted={wantedFilms} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} {...bookProps(open)} onDrop={it => dropItem(open, it)} onNote={(it, t) => writeLog(t, open, it)} />}
-                {mineOpen && phase === 'on' && !open.level && !byList && (
+                {mineOpen && phase === 'on' && !open.level && !byList && !manyADay(open) && (
                   <div>
                     <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
                     <div className="grid grid-cols-7 gap-1">{[6, 5, 4, 3, 2, 1, 0].map(n => { const d = isoAdd(day, -n), on = openCell.dates.has(d), off = d < (early ? BINGO_EVE : BINGO_START); return <button key={d} type="button" data-day={d} disabled={off} aria-pressed={on} aria-label={d} onClick={() => tap(open, d, true)} className={`h-12 rounded-xl border-2 text-sm font-bold ${off ? 'opacity-30' : ''} ${on ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 text-slate-600'}`}>{n ? '一二三四五六日'[isoDow(d)] : '今'}</button>; })}</div>
