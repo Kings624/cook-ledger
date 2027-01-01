@@ -2412,8 +2412,11 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       film: { film: true, name: '片單', unit: '套', verb: '看完', hint: '一行一套，可以貼整張片單' },
       other: { name: '清單', unit: '項', verb: '做完', hint: '一行一項，可以貼多行' }
     };
+    // 書法、書寫是寫字，不是看書：先拿走這些詞再看名字，圖案是書也不當看書
+    const PEN_RE = /[書书][法寫写]|calligraphy(?:\s+(?:work)?books?)?/gi;
+    const listTitle = (t) => t.replace(PEN_RE, '');
     const listKind = (g) => {
-      const t = g.title, e = g.emoji || '';
+      const t = listTitle(g.title), e = t === g.title ? g.emoji || '' : '';
       if (/書|书|讀|读|閱|阅|小說|漫畫|book|\bread/i.test(t)) return LIST_KINDS.book;
       if (/劇|剧|戲|戏|電影|电影|電視|电视|影集|番|動畫|煲|movie|film|drama|series|netflix/i.test(t)) return LIST_KINDS.film;
       return LIST_KINDS[/[📖📚📕📗📘📙]/u.test(e) ? 'book' : /[🎬📺🍿]/u.test(e) ? 'film' : 'other'];
@@ -3003,7 +3006,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
     // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由「204 小窩時光」點進來的那一本
     function BingoItems({ goal, items, mine, on, title, first, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
-      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(goal.title))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
+      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(listTitle(goal.title)))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
       const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), [step, setStep] = useState(null);
       // 打開時先抽出正在讀的那一本：最近夾過書籤的
       const reads = {}; if (kind.book) items.forEach(i => { reads[i.id] = readingOf(i, steps[i.id], person); });
@@ -3732,7 +3735,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const saveGoal = (v) => {
         const old = form.goal;
         if (old) { onOp('update', ['goals'], old.id, v); setNote({ text: `${v.emoji} 改好了` }); }
-        else { onAddGoals([{ id: bingoId(), ...v, by: me, createdAt: new Date().toISOString() }]); setNote({ text: !v.level && LIST_HINT.test(v.title) ? `${v.emoji} 種下了，點那一格可以加清單` : `${v.emoji} 「${goalShort(v)}」種下了` }); }
+        else { onAddGoals([{ id: bingoId(), ...v, by: me, createdAt: new Date().toISOString() }]); setNote({ text: !v.level && LIST_HINT.test(listTitle(v.title)) ? `${v.emoji} 種下了，點那一格可以加清單` : `${v.emoji} 「${goalShort(v)}」種下了` }); }
         setForm(null); setOpenId(null);
       };
       const addMany = (rows) => {
