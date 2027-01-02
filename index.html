@@ -2,7 +2,7 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>204室小帳本</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -276,6 +276,17 @@
     .rm-goat { position: absolute; bottom: 6px; left: 100%; animation: rm-goat 3.4s ease-out both; } .rm-say { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); padding: 3px 7px; border: 2px solid #2b1714; border-radius: 10px; background: #fff; font-size: 18px; line-height: 1.2; }
     @keyframes rm-goat { 0% { left: 100%; } 10% { transform: translateY(-4px); } 20% { transform: none; } 30% { transform: translateY(-4px); } 40% { transform: none; } 50% { left: 122px; transform: translateY(-4px); } 56%, 88% { left: 122px; transform: none; opacity: 1; } 100% { left: 122px; opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .rm-goat { left: 122px; animation: none; } .rm-sent { animation: none; } }
+    /* 彈出視窗：高度跟「看得到的畫面」走。不用 vh，手機瀏覽器的工具列會令 vh 比畫面高，✕ 就被推出去了 */
+    .pop { position: fixed; inset: 0; z-index: 50; margin: 0 !important; display: flex; align-items: flex-end; justify-content: center; padding: calc(60px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(15, 23, 42, .5); touch-action: pinch-zoom; }
+    .pop-card { display: flex; flex-direction: column; width: 100%; max-width: 28rem; max-height: 100%; overflow: hidden; overflow: clip; border-radius: 26px; background: #fff; box-shadow: 0 20px 45px -12px rgba(15, 23, 42, .45); animation: pop-in .2s ease-out; }
+    @keyframes pop-in { from { transform: translateY(22px); opacity: .4; } }
+    .pop-head { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 15px 10px 8px 20px; touch-action: none; }
+    .pop-head::before { content: ''; position: absolute; top: 7px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: currentColor; opacity: .22; }
+    .pop-x { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #f1f5f9; color: #334155; font-size: 18px; transition: transform .1s; } .pop-x:active { transform: scale(.92); } .pop-tone .pop-x { background: rgba(255, 255, 255, .25); color: #fff; }
+    .pop-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; }
+    @media (min-width: 640px) { .pop { align-items: center; padding: 24px; } .pop-head { padding-top: 12px; touch-action: auto; } .pop-head::before { display: none; } }
+    @media (max-height: 520px) { .pop { padding-top: 8px; padding-bottom: 8px; } .pop-head { min-height: 54px; padding-top: 10px; padding-bottom: 4px; } }
+    @media (prefers-reduced-motion: reduce) { .pop-card { animation: none; } }
     .case-bar:focus-visible { outline: 3px solid #ffd98a; outline-offset: -6px; }
     .nook-poster { position: relative; flex: none; transition: transform .2s ease-out; } .nook-poster .poster { border-width: 2px; } .nook-poster .poster-name { left: 1px; right: 1px; top: auto; bottom: 1px; min-height: 31%; text-shadow: 0 0 3px rgba(0, 0, 0, .35); } .nook-poster svg > path:last-child { display: none; }
 
@@ -2223,10 +2234,41 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       return today;
     }
 
-    function BingoSheet({ label, onClose, children }) {
+    // 手機的返回鍵、返回手勢，和鍵盤的 Esc：有視窗開着就先關視窗，不會離開小帳本。
+    // 有視窗時在瀏覽記錄多放一格，全部關了就拿走，不用多按幾次才走得出去
+    const backStack = []; let backSkip = false;
+    const backArmed = () => !!(window.history.state && window.history.state.room204Pop);
+    const backArm = () => { if (!backStack.length || backArmed() || backSkip) return; try { window.history.scrollRestoration = 'manual'; window.history.pushState({ room204Pop: true }, ''); } catch (e) {} };
+    const backTidy = () => setTimeout(() => { if (backStack.length || !backArmed() || backSkip) return; backSkip = true; window.history.back(); }, 60);
+    const closeTop = () => { const top = backStack[backStack.length - 1]; if (top) top.current(); };
+    window.addEventListener('popstate', () => {
+      if (backArmed()) return;
+      try { window.history.scrollRestoration = 'auto'; } catch (e) {}
+      if (backSkip) backSkip = false; else closeTop();
+      setTimeout(backArm, 80); // 下面還有一個視窗的話，再按一次就關那個
+    });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing && backStack.length) closeTop(); });
+    function useBackClose(open, close) {
+      const ref = React.useRef(close); ref.current = close;
+      useEffect(() => { if (!open) return; backStack.push(ref); backArm(); return () => { backStack.splice(backStack.indexOf(ref), 1); backTidy(); }; }, [open]);
+    }
+    // 所有彈出視窗都用這個：✕ 固定在頂部，按外面、按返回、把頂部向下拉都可以關。
+    // tone：頂部的底色；raw：內容自己分好捲動的部分和底部的按鈕；firm：按外面不關
+    function BingoSheet({ label, title = label, onClose, children, tone, raw, firm }) {
+      const card = React.useRef(null), drag = React.useRef(null); useBackClose(true, () => onClose());
+      const pull = (dy, back) => { const el = card.current; if (el) { el.style.transition = back ? 'transform .18s ease-out' : 'none'; el.style.transform = dy ? `translateY(${dy}px)` : ''; } };
+      const end = (e) => { const from = drag.current; drag.current = null; if (from === null) return; const dy = e.clientY - from; if (e.type === 'pointerup' && dy > 90) onClose(); else pull(0, true); };
       return (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center sm:p-4" onClick={onClose}>
-          <div role="dialog" aria-modal="true" aria-label={label} className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>{children}</div>
+        <div data-pop className="pop" onClick={firm ? undefined : () => onClose()}>
+          <div ref={card} role="dialog" aria-modal="true" aria-label={label} className="pop-card" onClick={e => e.stopPropagation()}>
+            <div className={`pop-head ${tone ? 'pop-tone text-white ' + tone : 'text-slate-800'}`}
+              onPointerDown={e => { if (e.pointerType !== 'mouse' && !e.target.closest('button')) { drag.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); } }}
+              onPointerMove={e => { if (drag.current !== null) pull(Math.max(0, e.clientY - drag.current)); }} onPointerUp={end} onPointerCancel={end}>
+              <h3 className="flex-1 min-w-0 text-lg leading-snug font-bold">{title}</h3>
+              <button type="button" aria-label="關閉" onClick={() => onClose()} className="pop-x"><i className="fa-solid fa-xmark"></i></button>
+            </div>
+            {raw ? children : <div className="pop-body">{children}</div>}
+          </div>
         </div>
       );
     }
@@ -2281,7 +2323,6 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       const h = 'text-base font-bold text-slate-800', p = 'text-sm text-slate-600 leading-relaxed mt-1';
       return (
         <BingoSheet label="怎樣玩" onClose={onClose}>
-          <div className="flex items-center justify-between mb-2"><h3 className="text-lg font-bold text-slate-800">怎樣玩</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
           <div className="space-y-5">
             <section>
               <div className="rounded-2xl bg-[#c65a3e] h-20 flex items-end justify-around px-6 pb-2">{people.map(x => <PixelPic key={x.id} id={x.id} pose="run1" />)}</div>
@@ -2882,7 +2923,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     function useDraft(id) {
       const [text, setText] = useState(bingoDrafts[id] || ''), ref = React.useRef(null);
       const put = (t) => { setText(t); if (t) bingoDrafts[id] = t; else delete bingoDrafts[id]; };
-      useEffect(() => { const el = ref.current; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
+      useEffect(() => { const el = ref.current; if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 4 + 'px'; }, [text]);
       return [text, put, ref];
     }
     // ＠一下：按名字就寫進字裡，再按就拿走。一起做的目標，伙伴排前面
@@ -2918,12 +2959,16 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
     // 寫日誌：信紙、心情貼紙，小羊在旁邊搭話。small：目標裡的那個，貼紙先收起
     const journalDeco = {};
-    function JournalWrite({ id, me, hint, small, top, goal, ask, onAsk, onSend, children }) {
+    // tuck：先收成一行，按了才打開整張信紙
+    function JournalWrite({ id, me, hint, small, tuck, top, goal, ask, onAsk, onSend, children }) {
       const [text, put, ref] = useDraft(id), [deco, setDecoOnly] = useState(journalDeco[id] || {}), setDeco = (d) => { journalDeco[id] = d; setDecoOnly(d); }, [open, setOpen] = useState(!small || !!deco.mood), [allMoods, setAllMoods] = useState(false), [post, setPost] = useState(0);
       const { all } = React.useContext(AtPeople), called = atWho(text, all).map(x => all.find(p => p.id === x).name), type = (t) => { if (onAsk && !text) onAsk(ask); put(t); };
       const mood = moodOf(deco.mood), paper = paperOf({ by: me, paper: deco.paper }), ready = text.trim() || mood;
       useEffect(() => { if (!post) return; const t = setTimeout(() => setPost(0), 1400); return () => clearTimeout(t); }, [post]);
+      const [tucked, setTucked] = useState(!!tuck && !text && !deco.mood), opened = React.useRef(false);
+      useEffect(() => { if (!tucked && opened.current && ref.current) ref.current.focus(); }, [tucked]);
       const send = () => { onSend(text.trim() || mood[1], { ...(mood ? { mood: mood[0] } : {}), ...(deco.paper !== undefined ? { paper: deco.paper } : {}), ...(ask && text.trim() ? { ask } : {}) }); if (onAsk && ask && text.trim()) onAsk(''); put(''); setDeco(deco.paper !== undefined ? { paper: deco.paper } : {}); if (small) setOpen(false); setPost(Date.now()); };
+      if (tucked) return <button type="button" data-write-open onClick={() => { opened.current = true; setTucked(false); }} className="w-full min-h-[48px] px-4 rounded-2xl border-2 border-dashed border-slate-300 text-left text-[14px] text-slate-600">✏️ {hint}</button>;
       return (
         <div className="relative overflow-hidden -mx-1 px-1 pt-2">
           <div className={`pp pp-write pp-${paper}`}>
@@ -3098,8 +3143,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
 
     // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由「204 小窩時光」點進來的那一本
-    function BingoItems({ goal, items, mine, on, title, first, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
-      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (film || LIST_HINT.test(listTitle(goal.title)))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
+    function BingoItems({ goal, items, mine, on, title, first, start, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
+      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (start || film || LIST_HINT.test(listTitle(goal.title)))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
       const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), [step, setStep] = useState(null);
       // 打開時先抽出正在讀的那一本：最近夾過書籤的
       const reads = {}; if (kind.book) items.forEach(i => { reads[i.id] = readingOf(i, steps[i.id], person); });
@@ -3196,8 +3241,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         onSave({ title: title.trim(), emoji: shown, every: set.every, times: set.times, avg: !!set.avg, ...(typeof set.multi === 'boolean' ? { multi: set.multi } : {}), level: set.level || null, months: canPlan(set) ? when : [], who, pos });
       };
       return (
-        <BingoSheet label={goal ? '修改目標' : '新目標'} onClose={onClose}>
-          <div className="flex items-center justify-between mb-3"><h3 className="text-lg font-bold text-slate-800">{goal ? '修改目標' : '種一個目標'}</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+        <BingoSheet label={goal ? '修改目標' : '新目標'} title={goal ? '修改目標' : '種一個目標'} onClose={onClose}>
           <label className="block text-sm font-bold text-slate-700 mb-1.5" htmlFor="bingo-title">想做甚麼？</label>
           <div className="flex items-start gap-2">
             <button type="button" data-pick aria-expanded={picking} aria-label={`圖案 ${shown}，換一個`} onClick={() => setPicking(!picking)} className="shrink-0 flex flex-col items-center gap-1">
@@ -3233,7 +3277,6 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const fit = rows.slice(0, room);
       return (
         <BingoSheet label="一次貼上清單" onClose={onClose}>
-          <div className="flex items-center justify-between"><h3 className="text-lg font-bold text-slate-800">一次貼上清單</h3><button type="button" aria-label="關閉" onClick={onClose} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
           <p className="text-sm text-slate-600 mb-3 leading-relaxed">一行一個目標，寫上多久做幾次，我會自己分好。沒有寫的當作今年做 1 次。圖案和次數都可以點一下再改。</p>
           <textarea aria-label="目標清單" value={text} rows={rows.length ? 4 : 7} onChange={e => { setText(e.target.value); setOpen(null); }} placeholder={'喝夠水 每天\n游泳 每星期2次\n運動 每星期4次 全年平均\n看一齣戲 每月\n一年學8道菜\n遊戲 由LV10升到LV50\n去新國家'} className="w-full rounded-2xl border-2 border-slate-200 p-3 text-base leading-relaxed text-slate-800 focus:outline-none focus:border-brand-400"></textarea>
           {rows.length > 0 && (
@@ -3510,11 +3553,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     SP_PLAYS.forEach(([name], i) => { SURPRISES['s' + (i + 1)] = ['🎬', `第 ${i + 1} 集：${name}`, (p) => <SpStory {...p} ep={i + 1} />]; });
     function Surprise({ onClose, ...p }) {
       const now = React.useRef(surpriseOf(p.today)).current, past = React.useRef(spPast(p.today)).current, [id, setId] = useState(now), [old, setOld] = useState(false), [emoji, title, Body] = SURPRISES[id], top = React.useRef(null);
-      const go = (x) => { setId(x); setOld(false); if (top.current) top.current.scrollIntoView({ block: 'nearest' }); };
+      const go = (x) => { setId(x); setOld(false); if (top.current) top.current.parentElement.scrollTop = 0; };
       return (
-        <BingoSheet label="今天的驚喜" onClose={onClose}>
-          {SP_PLAYS[Number(id.slice(1)) - 1] && <p className="text-[13px] leading-5 text-slate-500 -mb-1">204 小劇場，每集五秒</p>}
-          <div ref={top} data-surprise-id={id} className="flex items-center justify-between gap-2 mb-3 scroll-mt-10"><h3 className="text-xl font-bold text-slate-800">{emoji} {title}</h3><button type="button" aria-label="關閉" onClick={onClose} className="shrink-0 w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+        <BingoSheet label="今天的驚喜" title={<span data-surprise-id={id}>{emoji} {title}</span>} onClose={onClose}>
+          <div ref={top}></div>
+          {SP_PLAYS[Number(id.slice(1)) - 1] && <p className="text-[13px] leading-5 text-slate-500 mb-2">204 小劇場，每集五秒</p>}
           <Body key={id} {...p} />
           {id === now ? <p className="mt-3 text-center text-[13px] text-slate-500">明天這個盒子裡會有別的。</p> : <SpBtn soft data-surprise-now onClick={() => go(now)}>回到今天的驚喜</SpBtn>}
           {past.length > 0 && <div className="mt-2 border-t-2 border-dotted border-slate-200 pt-1">
@@ -3756,7 +3799,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [viewing, setViewing] = useState(me || people[0].id);
       const [openId, setOpenId] = useState(null);
       const [picked, setPicked] = useState(null); // 由「204 小窩時光」點進來的那一本
-      useEffect(() => { if (!openId) setPicked(null); }, [openId]);
+      const [writing, setWriting] = useState(null), [listOn, setListOn] = useState(null); // 視窗裡：直接打開信紙的、剛按了「加一張清單」的
+      useEffect(() => { if (!openId) { setPicked(null); setWriting(null); setListOn(null); } }, [openId]);
       const [guide, setGuide] = useState(false), houseFold = useFold('house'), remindFold = useFold('remind');
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
@@ -3964,7 +4008,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
       const dots = (g, id, small) => { const now = bingoNowCount(g, states[id].cells[g.id], day), n = g.avg ? Math.max(bingoTimes(g), now) : bingoTimes(g), c = Math.min(n, now); return n > 1 && <span aria-hidden="true" className="flex flex-wrap gap-1 mt-1">{Array.from({ length: n }, (_, i) => <span key={i} className={`${small ? 'w-1.5 h-1.5' : 'w-2 h-2'} rounded-full ${i < c ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>)}</span>; };
       // 不用滑到花園：直接打開那個目標。part 是 'logs' 就停在日誌那裡
-      const openDetail = (g, part) => { setNote(null); setViewing(me); setOpenId(g.id); if (part === 'logs') setTimeout(() => { const el = document.querySelector('[role=dialog] [data-goal-logs]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); };
+      const listReady = (g) => bingoItems(data, g.id).length > 0 || listKind(g) !== LIST_KINDS.other || LIST_HINT.test(listTitle(g.title)); // 本來就有清單的目標
+      const openDetail = (g, part) => { setNote(null); setWriting(part === 'logs' ? g.id : null); setViewing(me); setOpenId(g.id); if (part === 'logs') setTimeout(() => { const el = document.querySelector('[role=dialog] [data-goal-logs]'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); };
       // 圓圈只會剔走或者取消今天的。之前已經做夠的，按下去就打開來看，不會一按就刪走舊的
       const tick = (g) => !manyADay(g) && !g.avg && !my.cells[g.id].dates.has(day) && isDone(me, g) ? openDetail(g) : press(g);
       const taskCard = (g) => {
@@ -4135,13 +4180,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </section>
 
           {open && openCell && !form && (
-            <BingoSheet label={open.title} onClose={() => setOpenId(null)}>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <span className="text-4xl leading-none">{open.emoji}</span>
-                  <div className="flex-1 min-w-0"><h3 className="text-lg font-bold text-slate-800 leading-tight break-words">{open.title}</h3><p className="text-sm text-slate-500">{everyText(open)}{open.who.length > 1 ? `，${open.who.map(nameOf).join('、')} 一起` : ''}</p>{open.every !== 'year' && sortMonths(open.months).length > 0 && <p className="text-sm text-slate-600">{monthSeasons(open.months).map(x => x.emoji).join('')} 想在{padNum(monthsText(open.months))}做</p>}</div>
-                  <button type="button" aria-label="關閉" onClick={() => setOpenId(null)} className="w-11 h-11 -mr-2 -mt-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button>
-                </div>
+            <BingoSheet label={open.title} onClose={() => setOpenId(null)} title={<span className="flex items-center gap-3"><span className="text-3xl leading-none">{open.emoji}</span><span className="flex-1 min-w-0 max-h-[72px] overflow-y-auto text-[17px] leading-6 break-words">{open.title}</span></span>}>
+              <div className="space-y-3.5">
+                <p className="text-sm leading-5 text-slate-600">{everyText(open)}{open.who.length > 1 ? `，${open.who.map(nameOf).join('、')} 一起` : ''}{open.every !== 'year' && sortMonths(open.months).length > 0 && <span className="block">{monthSeasons(open.months).map(x => x.emoji).join('')} 想在{padNum(monthsText(open.months))}做</span>}</p>
                 {open.level ? <div>
                   <SproutTeam level={open.level} value={openCell.value} season={season} />
                   <p data-value-now className="mt-3 text-center text-lg font-bold text-slate-800">現在 {lvText(open.level, openCell.value)}</p>
@@ -4149,10 +4190,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   <p className="text-[13px] text-slate-500 text-center mt-1">{lvSpan(open.level) <= 40 && Number.isInteger(lvSpan(open.level)) && /^(lv|級)/i.test(open.level.unit) ? '每升一級，就有一個小苗伙伴跳出來。' : '越近目標，跳出來的小苗伙伴越多。'}</p>
                 </div> : phase === 'before' ? <p className="text-sm text-slate-600">1 月 1 日開始打卡。</p> : <React.Fragment>
                   <div className="rounded-2xl overflow-hidden border-2 border-slate-200">
-                    <div className="grid grid-cols-4 items-end bg-[#e6f4f5] pt-3 h-28">
-                      {BINGO_STAGE.map((w, i) => <span key={w} className={`flex justify-center ${i > openCell.stage ? 'plant-later' : ''}`}><PixelPlant stage={i === openCell.stage ? plantLook(open, openCell) : i} season={i === openCell.stage ? lastSeason(openCell) : season} scale={i === openCell.stage ? 5 : 3} className="max-w-full" /></span>)}
+                    <div className="grid grid-cols-4 items-end bg-[#e6f4f5] pt-2 h-[92px]">
+                      {BINGO_STAGE.map((w, i) => <span key={w} className={`flex justify-center ${i > openCell.stage ? 'plant-later' : ''}`}><PixelPlant stage={i === openCell.stage ? plantLook(open, openCell) : i} season={i === openCell.stage ? lastSeason(openCell) : season} scale={i === openCell.stage ? 4 : 2.5} className="max-w-full" /></span>)}
                     </div>
-                    <div className="grid grid-cols-4 text-center text-[13px] font-bold py-1.5" style={{ background: '#9a6b43' }}>{BINGO_STAGE.map((w, i) => <span key={w} className={i === openCell.stage ? 'text-white' : 'text-white/60'}>{w}</span>)}</div>
+                    <div className="grid grid-cols-4 text-center text-[13px] font-bold py-1" style={{ background: '#9a6b43' }}>{BINGO_STAGE.map((w, i) => <span key={w} className={i === openCell.stage ? 'text-white' : 'text-white/60'}>{w}</span>)}</div>
                   </div>
                   <p className="text-sm font-bold text-slate-700 text-center">{growWord(open, openCell)}</p>
                   {open.avg && (() => { const a = bingoAverage(open, openCell, day); return <p data-average className="rounded-2xl bg-brand-50 px-3 py-2.5 text-sm text-slate-700 text-center">{a.word === '還沒開始' ? '做一次就開始計平均。' : <React.Fragment>現在平均{BINGO_EVERY[open.every].name} <b>{a.value.toFixed(1).replace('.0', '')} 次</b>，{a.word === '平均夠了' ? '夠了。' : '之後多做幾次就補回來。'}</React.Fragment>}</p>; })()}
@@ -4163,7 +4204,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 {mineOpen && phase === 'on' && !byList && manyADay(open) && <DayCount key={'many' + open.id} goal={open} cell={openCell} day={day} from={early ? BINGO_EVE : BINGO_START} onBump={(d, by) => bump(open, d, by)} />}
                 {mineOpen && phase === 'on' && !open.level && open.every !== 'day' && !byList && !manyADay(open) && !openCell.listed.has(day) && (() => { const full = bingoFull(open, openCell, day), undo = (full && !open.avg) || openCell.dates.has(day); return (
                   <button type="button" data-do onClick={() => tap(open)} className={undo ? bingoBtn + ' w-full bg-slate-100 text-slate-600' : bingoBtnMain + ' w-full'}>{undo ? '按錯了，取消' : '今天做了'}</button>); })()}
-                {!open.level && <BingoItems key={'items' + open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} title={(open.who.length > 1 ? '一起的' : mineOpen ? '我的' : `${nameOf(viewing)} 的`) + listKind(open).name} first={picked} nameOf={nameOf} wanted={wantedFilms} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} {...bookProps(open)} onDrop={it => dropItem(open, it)} onNote={(it, t) => writeLog(t, open, it)} />}
+                {!open.level && (listReady(open) || listOn === open.id) && <BingoItems key={'items' + open.id} start={listOn === open.id} goal={open} items={bingoItems(data, open.id)} mine={mineOpen} on={phase === 'on'} title={(open.who.length > 1 ? '一起的' : mineOpen ? '我的' : `${nameOf(viewing)} 的`) + listKind(open).name} first={picked} nameOf={nameOf} wanted={wantedFilms} onAdd={t => addItems(open, t)} onCross={(it, on) => crossItem(open, it, on)} {...bookProps(open)} onDrop={it => dropItem(open, it)} onNote={(it, t) => writeLog(t, open, it)} />}
                 {mineOpen && phase === 'on' && !open.level && !byList && !manyADay(open) && (
                   <div>
                     <p className="text-sm text-slate-600 mb-2">最近七天，忘了可以補</p>
@@ -4173,10 +4214,13 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 {(() => { const list = feed.filter(l => l.goal === open.id && l.text); return (me || list.length > 0) && (
                   <section data-goal-logs>
                     <h4 className="text-base font-bold text-slate-800 mb-2">📖 日誌</h4>
-                    {me && <JournalWrite key={'write' + open.id + redo} small id={'goal' + open.id} me={me} goal={open} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={(t, more) => writeLog(t, open, null, more, 'goal' + open.id)} />}
+                    {me && <JournalWrite key={'write' + open.id + redo} small tuck={writing !== open.id} id={'goal' + open.id} me={me} goal={open} hint={mineOpen ? '今天做得怎樣？' : `留言給 ${nameOf(viewing)}`} onSend={(t, more) => writeLog(t, open, null, more, 'goal' + open.id)} />}
                     <BingoLogs key={'logs' + open.id} {...logProps} feed={list} first={4} />
                   </section>); })()}
-                {mineOpen && <button type="button" data-edit onClick={() => setForm({ goal: open })} className={bingoBtn + ' w-full border-2 border-slate-200 text-slate-700'}>✏️ 改這個目標</button>}
+                {mineOpen && <div className="flex gap-2">
+                  <button type="button" data-edit onClick={() => setForm({ goal: open })} className={bingoBtn + ' flex-1 border-2 border-slate-200 text-slate-700'}>⚙️ 改這個目標</button>
+                  {!open.level && !listReady(open) && listOn !== open.id && <button type="button" data-list-open onClick={() => setListOn(open.id)} className={bingoBtn + ' flex-1 border-2 border-slate-200 text-slate-700'}>📋 加一張清單</button>}
+                </div>}
                 {!mineOpen && <p className="text-sm text-slate-500 text-center">這是 {nameOf(viewing)} 的花園。</p>}
               </div>
             </BingoSheet>
@@ -5815,6 +5859,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       };
 
       const currentTourStep = tourStep !== null ? TOUR_STEPS[tourStep] : null;
+      useBackClose(tourStep !== null, endTour);
 
       // 每一步：切到對應分頁 → 把要介紹的區塊捲到畫面上方 → 量位置畫出高亮框
       useEffect(() => {
@@ -5987,8 +6032,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   </button>
 
                   {showEmojiPickerFor === r.id && (
-                    <BingoSheet label={`換 ${r.name} 的頭像`} onClose={() => setShowEmojiPickerFor(null)}>
-                      <div className="flex items-center justify-between mb-3"><h3 className="text-lg font-bold text-slate-800">{r.emoji} 換 {r.name} 的頭像</h3><button type="button" aria-label="關閉" onClick={() => setShowEmojiPickerFor(null)} className="w-11 h-11 -mr-2 text-slate-400"><i className="fa-solid fa-xmark text-lg"></i></button></div>
+                    <BingoSheet label={`換 ${r.name} 的頭像`} title={`${r.emoji} 換 ${r.name} 的頭像`} onClose={() => setShowEmojiPickerFor(null)}>
                       <EmojiPick value={r.emoji} onChange={(em) => handleUpdateEmoji(r.id, em)} first={EMOJI_AVATAR} firstName="頭像常用" />
                     </BingoSheet>
                   )}
@@ -7346,13 +7390,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           {/* Modal: 一打開的提醒 */}
           {/* 有未結算提醒時先看那個，關掉後才輪到今日提醒 */}
           {showEntryNotice && entryNoticeHasContent && !popupsPaused && !showUnsettledModal && !showRentReminderModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col">
-                <div className="bg-gradient-to-r from-brand-600 to-accent-600 p-5 text-white">
-                  <div className="text-xs font-bold opacity-90">{formatCalendarDayLabel(noticeShown.today)}</div>
-                  <h3 className="text-lg font-bold mt-0.5">🔔 今日提醒</h3>
-                </div>
-                <div className="p-5 space-y-4 overflow-y-auto">
+            <BingoSheet label="今日提醒" tone="bg-gradient-to-r from-brand-600 to-accent-600" raw onClose={() => setShowEntryNotice(false)} title={<span><span className="block text-xs opacity-90">{formatCalendarDayLabel(noticeShown.today)}</span>🔔 今日提醒</span>}>
+            
+                <div className="p-5 space-y-4 min-h-0 overflow-y-auto overscroll-contain">
                   {noticeShown.ats.length > 0 && (
                     <div>
                       <div className="text-xs font-bold text-slate-500 mb-2">💌 有人在日誌＠了你</div>
@@ -7469,12 +7509,12 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     </div>
                   )}
                 </div>
-                <div className="p-5 pt-0 flex gap-2">
+                <div className="p-5 pt-3 shrink-0 flex gap-2">
                   <button type="button" onClick={dismissEntryNoticeForToday} className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-2.5 rounded-2xl text-xs transition">今天不再提醒</button>
                   <button type="button" onClick={() => setShowEntryNotice(false)} className="flex-1 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow-md transition">知道了</button>
                 </div>
-              </div>
-            </div>
+            
+            </BingoSheet>
           )}
 
           {/* Modal: 行程詳情 */}
@@ -7490,16 +7530,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 ? `${formatCalendarDayLabel(ev.startDate)} – ${formatCalendarDayLabel(endDate)}（共 ${days} 天）`
                 : formatCalendarDayLabel(ev.startDate);
             return (
-              <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setEventDetail(null)}>
-                <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                  <div className="bg-gradient-to-r from-sky-700 via-blue-600 to-indigo-500 p-5 text-white">
-                    <div className="text-xs font-bold opacity-90">{ev.time ? `🕒 ${ev.time}` : '☀️ 全天'}</div>
-                    <h3 className="text-lg font-bold mt-1 break-words flex items-start gap-2">
-                      {ev.emoji && <span className="text-3xl leading-none shrink-0">{ev.emoji}</span>}
-                      <span>{ev.title}</span>
-                    </h3>
-                  </div>
-                  <div className="p-5 space-y-3 text-sm text-slate-700">
+              <BingoSheet label="行程詳情" tone="bg-gradient-to-r from-sky-700 via-blue-600 to-indigo-500" raw onClose={() => setEventDetail(null)} title={<span><span className="block text-xs opacity-90">{ev.time ? `🕒 ${ev.time}` : '☀️ 全天'}</span><span className="flex items-start gap-2 mt-0.5 max-h-28 overflow-y-auto break-words">{ev.emoji && <span className="text-3xl leading-none shrink-0">{ev.emoji}</span>}<span className="min-w-0">{ev.title}</span></span></span>}>
+              
+                  <div className="p-5 space-y-3 text-sm text-slate-700 min-h-0 overflow-y-auto overscroll-contain">
                     <div className="flex gap-3"><span className="w-5 text-center shrink-0">🗓️</span><span>{dateText}</span></div>
                     {isRepeating && (
                       <div className="flex gap-3">
@@ -7524,7 +7557,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                       由 {ev.createdBy} 新增{ev.updatedBy ? `，${ev.updatedBy} 最後修改` : ''}
                     </div>
                   </div>
-                  <div className="px-5 pb-5 flex gap-2">
+                  <div className="px-5 pb-5 shrink-0 flex gap-2">
                     {currentUser && (
                       <button type="button" onClick={() => handleDeleteEvent(ev)} className="flex-1 bg-white border-2 border-slate-200 hover:border-red-300 hover:text-red-600 text-slate-500 font-bold py-2.5 rounded-2xl text-xs transition flex items-center justify-center gap-1.5">
                         <i className="fa-solid fa-trash"></i>
@@ -7541,8 +7574,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                       關閉
                     </button>
                   </div>
-                </div>
-              </div>
+              
+              </BingoSheet>
             );
           })()}
 
@@ -7552,17 +7585,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             const isFirstTimeSetup = target && !target.pin;
 
             return (
-              <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-brand-100 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                      <i className="fa-solid fa-key text-brand-500"></i>
-                      室友身份登入
-                    </h3>
-                    <button onClick={() => { setShowLoginModal(false); setPinInput(''); }} className="text-slate-400 hover:text-slate-600">
-                      <i className="fa-solid fa-xmark text-lg"></i>
-                    </button>
-                  </div>
+              <BingoSheet label="室友身份登入" firm title={<span><i className="fa-solid fa-key text-brand-500 mr-2"></i>室友身份登入</span>} onClose={() => { setShowLoginModal(false); setPinInput(''); }}>
+                <div className="space-y-4">
 
                   <div className="space-y-3">
                     <div>
@@ -7622,31 +7646,14 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     </button>
                   </div>
                 </div>
-              </div>
+              </BingoSheet>
             );
           })()}
 
           {/* Modal: 修改 PIN */}
           {showChangePinModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-brand-100 space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-key text-brand-500"></i>
-                    修改 PIN 碼
-                  </h3>
-                  <button
-                    onClick={() => {
-                      setShowChangePinModal(false);
-                      setOldPinInput('');
-                      setNewPinInput('');
-                      setNewPinConfirmInput('');
-                    }}
-                    className="text-slate-400 hover:text-slate-600"
-                  >
-                    <i className="fa-solid fa-xmark text-lg"></i>
-                  </button>
-                </div>
+            <BingoSheet label="修改 PIN 碼" firm title={<span><i className="fa-solid fa-key text-brand-500 mr-2"></i>修改 PIN 碼</span>} onClose={() => { setShowChangePinModal(false); setOldPinInput(''); setNewPinInput(''); setNewPinConfirmInput(''); }}>
+              <div className="space-y-4">
 
                 <div className="space-y-3">
                   <div>
@@ -7694,22 +7701,13 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   </button>
                 </div>
               </div>
-            </div>
+            </BingoSheet>
           )}
 
           {/* Modal: 未結算提醒 */}
           {showUnsettledModal && !popupsPaused && !showRentReminderModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-amber-200 space-y-4 max-h-[85vh] overflow-y-auto">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-triangle-exclamation text-amber-500"></i>
-                    你有 {unsettledItems.length} 筆未結算款項
-                  </h3>
-                  <button onClick={() => setShowUnsettledModal(false)} className="text-slate-400 hover:text-slate-600">
-                    <i className="fa-solid fa-xmark text-lg"></i>
-                  </button>
-                </div>
+            <BingoSheet label="未結算提醒" title={<span><i className="fa-solid fa-triangle-exclamation text-amber-500 mr-2"></i>你有 {unsettledItems.length} 筆未結算款項</span>} onClose={() => setShowUnsettledModal(false)}>
+              <div className="space-y-4">
 
                 <div className="space-y-2">
                   {unsettledItems.map((item, idx) => {
@@ -7754,22 +7752,13 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   知道了，稍後處理
                 </button>
               </div>
-            </div>
+            </BingoSheet>
           )}
 
           {/* Modal: 每月 1 號房租提醒 */}
           {showRentReminderModal && !popupsPaused && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border-2 border-indigo-200 space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <span className="text-xl">📅</span>
-                    今天是 1 號
-                  </h3>
-                  <button onClick={() => setShowRentReminderModal(false)} className="text-slate-400 hover:text-slate-600">
-                    <i className="fa-solid fa-xmark text-lg"></i>
-                  </button>
-                </div>
+            <BingoSheet label="房租提醒" title="📅 今天是 1 號" onClose={() => setShowRentReminderModal(false)}>
+              <div className="space-y-4">
                 <p className="text-sm text-slate-600">別忘了處理本月房租！</p>
                 <div className="flex gap-2">
                   <button
@@ -7786,7 +7775,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   </button>
                 </div>
               </div>
-            </div>
+            </BingoSheet>
           )}
 
           {/* 排班模式：班別按鈕固定在畫面底部，捲動日曆時也點得到 */}
@@ -7834,7 +7823,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                 <i className="fa-solid fa-calculator text-amber-300"></i>
                 <span className="font-bold text-sm truncate">{calcDisplay}</span>
               </button>
-              <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" className="w-7 h-7 rounded-full bg-white text-slate-500 hover:text-brand-600 shadow border border-slate-200 text-xs">
+              <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" className="w-11 h-11 rounded-full bg-white text-slate-600 hover:text-brand-600 shadow border border-slate-200 text-xs">
                 <i className="fa-solid fa-xmark"></i>
               </button>
             </div>
@@ -7861,10 +7850,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   計算機
                 </h3>
                 <div className="flex items-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
-                  <button type="button" onClick={() => setCalcMinimized(true)} aria-label="縮小計算機" title="縮小" className="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                  <button type="button" onClick={() => setCalcMinimized(true)} aria-label="縮小計算機" title="縮小" className="w-10 h-10 rounded-full text-slate-600 hover:bg-slate-100 transition">
                     <i className="fa-solid fa-window-minimize text-sm"></i>
                   </button>
-                  <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" title="關閉" className="w-8 h-8 rounded-full text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition">
+                  <button type="button" onClick={() => setShowCalculatorModal(false)} aria-label="關閉計算機" title="關閉" className="w-10 h-10 rounded-full text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">
                     <i className="fa-solid fa-xmark text-base"></i>
                   </button>
                 </div>
@@ -7929,13 +7918,9 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
           {/* Modal: 新功能公告 */}
           {showWhatsNew && initialLoadDone && tourStep === null && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88vh]">
-                <div className="bg-gradient-to-r from-brand-600 to-accent-600 p-5 text-white shrink-0">
-                  <div className="text-xs font-bold opacity-90">✨ {WHATS_NEW_DAY.split('-').slice(1).map(Number).join(' 月 ')} 日更新</div>
-                  <h3 className="text-lg font-bold mt-0.5">{theme.icons.event} 小帳本有新功能！</h3>
-                </div>
-                <div className="p-5 space-y-2.5 overflow-y-auto">
+            <BingoSheet label="新功能" tone="bg-gradient-to-r from-brand-600 to-accent-600" raw firm onClose={markWhatsNewSeen} title={<span><span className="block text-xs opacity-90">✨ {WHATS_NEW_DAY.split('-').slice(1).map(Number).join(' 月 ')} 日更新</span>{theme.icons.event} 小帳本有新功能！</span>}>
+            
+                <div className="p-5 space-y-2.5 min-h-0 overflow-y-auto overscroll-contain">
                   {WHATS_NEW_ITEMS.slice(0, WHATS_NEW_SHOW || WHATS_NEW_NEW_COUNT).map(item => (
                     <div key={item.title} className="flex gap-3 p-3 rounded-2xl bg-brand-50/50 border border-brand-100">
                       <span className="text-xl leading-none shrink-0 mt-0.5">{item.emoji}</span>
@@ -7955,8 +7940,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                     看完整更新日誌 ›
                   </button>
                 </div>
-              </div>
-            </div>
+            
+            </BingoSheet>
           )}
 
           {/* 導覽：高亮目前介紹的區塊，說明卡片放在不擋住它的那一邊 */}
@@ -7986,7 +7971,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-brand-100 p-5">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[10px] font-bold text-brand-600 bg-brand-50 border border-brand-200 px-2 py-0.5 rounded-full">🧭 導覽 {tourStep + 1} / {total}</span>
-                      {!isLast && <button type="button" onClick={endTour} className="text-xs text-slate-400 hover:text-slate-600 font-bold">跳過</button>}
+                      {!isLast && <button type="button" onClick={endTour} className="min-h-[44px] -my-2.5 -mr-2 px-3 text-[13px] text-slate-600 font-bold">跳過</button>}
                     </div>
                     <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
                       <span className="text-xl leading-none">{currentTourStep.emoji}</span>
@@ -8018,17 +8003,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
           {/* Modal: 更新日誌 */}
           {showChangelogModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-brand-100 space-y-4 max-h-[85vh] overflow-y-auto">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-clipboard-list text-brand-500"></i>
-                    更新日誌
-                  </h3>
-                  <button onClick={() => setShowChangelogModal(false)} className="text-slate-400 hover:text-slate-600">
-                    <i className="fa-solid fa-xmark text-lg"></i>
-                  </button>
-                </div>
+            <BingoSheet label="更新日誌" title={<span><i className="fa-solid fa-clipboard-list text-brand-500 mr-2"></i>更新日誌</span>} onClose={() => setShowChangelogModal(false)}>
+              <div className="space-y-4">
 
                 <button
                   type="button"
@@ -8060,22 +8036,13 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   <p className="mt-1">{dataPercent(dataBytes) >= 60 ? '差不多要把舊日誌搬到另一格了。' : '很夠用，不用處理。到六成才需要搬走舊日誌。'}</p>
                 </div>}
               </div>
-            </div>
+            </BingoSheet>
           )}
 
           {/* Modal: 數據備份 */}
           {showBackupModal && (
-            <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border-2 border-brand-100 space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                    <i className="fa-solid fa-database text-brand-500"></i>
-                    數據備份與匯入
-                  </h3>
-                  <button onClick={() => setShowBackupModal(false)} className="text-slate-400 hover:text-slate-600">
-                    <i className="fa-solid fa-xmark text-lg"></i>
-                  </button>
-                </div>
+            <BingoSheet label="數據備份與匯入" title={<span><i className="fa-solid fa-database text-brand-500 mr-2"></i>數據備份與匯入</span>} onClose={() => setShowBackupModal(false)}>
+              <div className="space-y-4">
 
                 <div className="space-y-3">
                   <button
@@ -8104,7 +8071,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
                   </div>
                 </div>
               </div>
-            </div>
+            </BingoSheet>
           )}
         </div>
       );
