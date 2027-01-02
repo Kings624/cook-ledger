@@ -255,7 +255,8 @@
     .case-mat { position: absolute; z-index: 1; left: 50%; bottom: 3px; transform: translateX(-50%); white-space: nowrap; border: 2px solid #7a4f2a; border-radius: 999px; background: #fff6e0; padding: 1px 13px 2px; font-size: 14px; line-height: 21px; color: #4a3018; box-shadow: 0 2px 0 rgba(74, 48, 24, .35); transition: transform .15s ease-out; } .case-bar:active .case-mat { transform: translate(-50%, 2px); }
     .door-name { position: absolute; top: 75px; transform: translateX(-50%); border: 1.5px solid #4a3018; border-radius: 5px; padding: 0 5px 1px; font-size: 11.5px; line-height: 16px; color: #4a3018; white-space: nowrap; }
     .case-bed { border-color: #f0d3c0; background: #f0d3c0; box-shadow: 0 0 0 1px #d9ae94; } .case-bed .case-bar { color: #6b3f2c; background: linear-gradient(#fbe6d8, #f3d3c0); } .case-bed .case-bar:focus-visible { outline-color: #c4567a; }
-    .case-plate { position: absolute; z-index: 1; left: min(24px, calc(50% - 112px)); font-size: 13px; white-space: nowrap; top: 50%; transform: translateY(-50%); border: 1px solid #7a4f2a; border-radius: 4px; background: #fff6e0; padding: 2px 9px; color: #4a3018; }
+    @media (max-width: 340px) { .case-bar .case-plate { padding: 2px 5px; } }
+    .case-plate { position: absolute; z-index: 1; left: clamp(5px, calc(50% - 116px), 24px); font-size: 13px; white-space: nowrap; top: 50%; transform: translateY(-50%); border: 1px solid #7a4f2a; border-radius: 4px; background: #fff6e0; padding: 2px 9px; color: #4a3018; }
     @media (prefers-reduced-motion: reduce) { .case-fold, .case-bar, .case-fold[data-folded] > div { transition: none; } }
     /* 看到哪裡：書背的紅書籤越讀越長，封面由下至上上色 */
     .ribbon { position: absolute; z-index: 2; top: -5px; right: 1px; width: 6px; background: #d8433f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 4px), 0 100%); transition: height .7s cubic-bezier(.3, 0, .2, 1); } .ribbon-s { top: -4px; right: 0; width: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 3px), 0 100%); }
@@ -267,7 +268,9 @@
     .nook-rail { background: linear-gradient(#e0b054 0 2px, #8d1f2c 2px 80%, #5e131d 80%); box-shadow: 0 5px 7px -3px rgba(20, 6, 16, .5); }
     .nook-post { width: 6px; flex: none; background: linear-gradient(90deg, #8e5f35, #b98149 45%, #8e5f35); }
     /* 互相提一提：房間的牆紙、便條、門牌 */
-    .rm-wall { position: relative; } .rm-Janice { background: radial-gradient(circle, #f6bfca 1.6px, #0000 2.2px) 0 0 / 18px 18px, radial-gradient(circle, #f6bfca 1.6px, #0000 2.2px) 9px 9px / 18px 18px, #fdecee; } .rm-Carrie { background: repeating-linear-gradient(90deg, #fae9bb 0 12px, #fff6da 12px 24px); } .rm-Kingsley { background: linear-gradient(#0000 50%, rgba(120, 160, 215, .2) 0) 0 0 / 100% 20px, linear-gradient(90deg, #0000 50%, rgba(120, 160, 215, .2) 0) 0 0 / 20px 100%, #edf4fc; }
+    .shelf-add { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px dashed; border-radius: 4px 4px 2px 2px; font-weight: 700; font-size: 12px; line-height: 14px; transition: transform .15s; } .shelf-add:active { transform: scale(.94); } .shelf-add b { font-size: 20px; line-height: 20px; } .add-book { width: 36px; height: 74px; border-color: #a5733f; color: #6b4520; background: rgba(255, 255, 255, .55); } .add-book.tall { width: 40px; height: 104px; } .add-film { border-color: #ffcf5c; color: #ffe9b0; background: rgba(255, 255, 255, .09); } .poster-wall .add-film { border-color: #a5733f; color: #6b4520; background: rgba(255, 255, 255, .5); } .shelf-add.hey { animation: hey 1.5s ease-in-out infinite; } @keyframes hey { 50% { background-color: #ffe9a8; color: #6b4520; box-shadow: 0 0 0 4px rgba(255, 207, 92, .55); } } @media (prefers-reduced-motion: reduce) { .shelf-add.hey { animation: none; } }
+    .decor { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; } .decor-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; } @media (max-height: 560px) { .decor { display: block; overflow-y: auto; overscroll-behavior: contain; } .decor-body { overflow: visible; } .decor-foot { position: sticky; bottom: 0; z-index: 2; } }
+    .rm-wall { position: relative; } .rm-wall, .room-tile { image-rendering: pixelated; }
     .rm-lights { background: radial-gradient(circle at 50% 9px, #fff0bd 1.4px, #ffc23c 2px 3px, rgba(255, 194, 60, .35) 3.6px 5px, #0000 5.6px) 50% 0 / 22px 13px repeat-x, radial-gradient(ellipse 12px 5px at 50% 0, #0000 86%, #7a4f2a 90% 100%, #0000 104%) 50% 0 / 22px 13px repeat-x; }
     .rm-sign { position: relative; display: inline-block; max-width: 100%; border: 1px solid #7a4f2a; border-radius: 6px; background: linear-gradient(#cf9a63 0 3px, #fff6e0 3px); padding: 6px 10px 4px; font-size: 13px; line-height: 20px; color: #4a3018; box-shadow: 0 2px 3px rgba(80, 48, 16, .28); }
     .rm-note { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 72px; padding: 12px 4px 6px; border-radius: 2px 2px 8px 2px; color: #33261a; box-shadow: 0 2px 4px rgba(80, 48, 16, .3); transition: transform .15s ease-out; } .rm-note::before { content: ''; position: absolute; top: 3px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffb0a6, #d8433f 60%); box-shadow: 0 1px 1px rgba(60, 30, 10, .45); }
@@ -643,15 +646,19 @@
 
     // ===== 新功能公告 + 導覽：每台裝置看過這個版本一次後就不再自動跳出 =====
     const WHATS_NEW_VERSION = '2026-12-29';
-    const WHATS_NEW_DAY = '2027-01-01'; // 視窗上寫的日期：最近一次更新
-    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-14'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
+    const WHATS_NEW_DAY = '2027-01-02'; // 視窗上寫的日期：最近一次更新
+    const WHATS_NEW_SEEN_MARK = WHATS_NEW_VERSION + '-15'; // 同一天補充過介紹就加後綴，看過舊介紹的裝置會再跳一次
     const WHATS_NEW_SEEN_KEY = 'ROOM204_WHATS_NEW_SEEN';
     // 看過較早的 Bingo 介紹的裝置，只推之後才加的（最前面那幾筆，導覽是 added 比較新的那幾步）
     const WHATS_NEW_SAW = (() => { try { const m = (localStorage.getItem(WHATS_NEW_SEEN_KEY) || '').split(WHATS_NEW_VERSION + '-'); return m[0] === '' && Number(m[1]) || 0; } catch (e) { return 0; } })();
-    const WHATS_NEW_SHOW = { 2: 13, 3: 13, 4: 12, 5: 11, 6: 10, 7: 9, 8: 8, 9: 7, 10: 6, 11: 5, 12: 4, 13: 2 }[WHATS_NEW_SAW];
+    const WHATS_NEW_SHOW = { 2: 17, 3: 17, 4: 16, 5: 15, 6: 14, 7: 13, 8: 12, 9: 11, 10: 10, 11: 9, 12: 8, 13: 6, 14: 4 }[WHATS_NEW_SAW];
     // 最前面 WHATS_NEW_NEW_COUNT 筆是這次的新功能，彈窗只推這幾筆；後面是舊版本的，只留在更新日誌
-    const WHATS_NEW_NEW_COUNT = 17;
+    const WHATS_NEW_NEW_COUNT = 21;
     const WHATS_NEW_ITEMS = [
+      { emoji: '🛏️', title: '佈置自己的睡房', text: 'Bingo 頁多了「我的睡房」，按「佈置」就可以選牆紙、地板、窗口風景、床、地氈、燈、牆飾、角落的家具、房門顏色，還有一隻伙伴。懶得選就按「隨便襯」。會自己存好，室友也會見到。' },
+      { emoji: '➕', title: '在書架上直接加書和電影', text: '「204 小窩時光」裡，你那一格有「＋」。按一下寫名字，一行一個，就放上去。還沒有看書或看電影的目標，會順手幫你種一個。' },
+      { emoji: '🐐', title: '小羊帶路', text: '不知道可以做甚麼？Bingo 頁頂小羊會說一件你還沒試過的事，按一下就直接去到。今天不想看就按 ✕。' },
+      { emoji: '📱', title: '視窗一定關得到', text: '手機上的視窗不再塞滿畫面，✕ 固定在上面。按外面、按手機的返回、把頂部向下拉，都可以關。' },
       { emoji: '🎬', title: '驚喜盒：十款遊戲，十集小故事', text: '遊戲加到十款，例如紙牌配對、疊班戟、小羊送信。小動畫變成「204 小劇場」，十集，每集五秒。1 月 2 日開始每天一款，錯過了就按「以前開過的」補看。' },
       { emoji: '🔍', title: '翻看以前的日誌', text: '日誌多過一頁之後，上面會有「翻看以前的日誌」：可以找字，也可以只看某個人、某個月或某個目標。' },
       { emoji: '😆', title: '日誌多了十三款小芽', text: '十款新心情，例如大笑、想家、好凍，還有我們三個的樣子。手機上按「還有 13 款小芽」就看到。' },
@@ -703,14 +710,17 @@
       { added: 13, tab: 'bingo', target: 'bingo-journal', emoji: '😆', title: '多了十三款小芽', text: '寫日誌時可以貼的小芽多了十三款：十款新心情，還有我們三個的樣子。手機上按「還有 13 款小芽」打開。' },
       { added: 13, tab: 'bingo', target: 'bingo-walk', emoji: '⭕', title: '圓圈剔走，名字詳細記', text: '開始打卡之後，要做的事就在這一格。只想剔走就按圓圈，想寫感想或補前幾天就按名字，不用滑到下面的花園。' },
       { added: 14, tab: 'bingo', target: 'bingo-surprise', emoji: '🎬', title: '十款遊戲，十集小故事', text: '每天按一下禮物盒，1 月 2 日開始輪流有遊戲、五秒小故事或者幫你拿主意。錯過了，可以在盒子裡按「以前開過的」。' },
-      { added: 14, tab: 'bingo', target: 'bingo-journal', emoji: '🔍', title: '翻看以前的日誌', text: '日誌多過一頁之後，這裡會有「翻看以前的日誌」，可以找字、看某個人、某個月或某個目標。' }
+      { added: 14, tab: 'bingo', target: 'bingo-journal', emoji: '🔍', title: '翻看以前的日誌', text: '日誌多過一頁之後，這裡會有「翻看以前的日誌」，可以找字、看某個人、某個月或某個目標。' },
+      { added: 15, tab: 'bingo', target: 'bingo-shelf', emoji: '📚', title: '按「＋」放新書', text: '左邊放書，右邊放電影。登入之後，你那一格有「＋」，按一下寫名字就放上去。' },
+      { added: 15, tab: 'bingo', target: 'bingo-myroom', emoji: '🛏️', title: '佈置你的睡房', text: '登入之後，這裡是你的睡房。按「佈置」，換牆紙、床、窗口風景，再養一隻伙伴。室友會見到。' }
     ].filter(s => !WHATS_NEW_SHOW || s.added > WHATS_NEW_SAW);
 
     // 更新日誌只列標題；詳細說明在「新功能」視窗，示範在導覽
-    const logTitles = (from, to) => WHATS_NEW_ITEMS.slice(from, to).map(i => `${i.emoji} ${i.title}`), NEWEST = 5;
+    const logTitles = (from, to) => WHATS_NEW_ITEMS.slice(from, to).map(i => `${i.emoji} ${i.title}`), NEWEST = 4;
     const CHANGELOG = [
-      { date: WHATS_NEW_DAY, title: '新年更新', items: logTitles(0, NEWEST) },
-      { date: WHATS_NEW_VERSION, title: '2027 Bingo', items: logTitles(NEWEST, WHATS_NEW_NEW_COUNT) },
+      { date: WHATS_NEW_DAY, title: '睡房和書架', items: logTitles(0, NEWEST) },
+      { date: '2027-01-01', title: '新年更新', items: logTitles(NEWEST, NEWEST + 5) },
+      { date: WHATS_NEW_VERSION, title: '2027 Bingo', items: logTitles(NEWEST + 5, WHATS_NEW_NEW_COUNT) },
       { date: '2026-12-27', title: '提醒直達、每月採購', items: logTitles(WHATS_NEW_NEW_COUNT, WHATS_NEW_NEW_COUNT + 2) },
       { date: '2026-12-24', title: '更表、浮動計算機', items: logTitles(WHATS_NEW_NEW_COUNT + 2, WHATS_NEW_NEW_COUNT + 5) },
       { date: '2026-12-21', title: '聖誕大更新', items: logTitles(WHATS_NEW_NEW_COUNT + 5) },
@@ -2346,6 +2356,10 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               <p className={p}>遊戲等級、儲錢這些，選「升級」，填現在和目標。每升一級，就有一個小苗伙伴由泥土跳出來。</p>
             </section>
             <section>
+              <h4 className={h}>🛋️ 放書、放電影、佈置睡房</h4>
+              <p className={p}>「204 小窩時光」裡，你那一格有「＋」，按一下就放新書或新電影。「我的睡房」按「佈置」，選牆紙、床、窗口風景和伙伴，會自己存好，室友也見到。</p>
+            </section>
+            <section>
               <Bookcase><BookShelf books={['小王子', '西遊記', '傲慢與偏見', '老人與海', '紅樓夢', 'Emma', '三國演義'].map((text, i) => ({ g: { title: '讀書' }, skin: [2, 6, 0, 8, 9, 10, 1][i], it: { id: 'demo' + i * 7, text, done: i < 3 ? `${BINGO_YEAR}-0${2 + i * 3}-10` : null } }))} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
               <h4 className={h + ' mt-2'}>📚 書架</h4>
               <p className={p}>想看的書，點開目標就可以放上書架。點一本會抽出封面，看到哪裡就夾書籤：書背的紅書籤會越來越長，封面由下至上慢慢上色。讀完按一下，就有小苗伙伴坐上去，也當那天做了一次。三個人的書和電影都在「204 小窩時光」，左邊是書，右邊是電影，不看的時候可以收起。</p>
@@ -2547,9 +2561,17 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       return { rows, spare: room - x, left: items.length - n };
     }
     const useWidth = () => { const ref = React.useRef(null), [w, setW] = useState(0); React.useLayoutEffect(() => { const el = ref.current, f = () => setW(el.clientWidth); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []); return [ref, w]; };
-    // 自己的書架。books：[{ it, g, skin }]；end：排完還有位就站在最後面的擺設
-    function BookShelf({ books, picked, fresh, onPick, end, endWidth = 0, maxRows = 99 }) {
-      const [ref, w] = useWidth(), room = w - 24, { rows, spare } = shelfRows(w ? books.map(b => ({ ...b, ...bookLook(b.it, false, b.g) })) : [], room, 2, maxRows);
+    // 最後一行留一格給「＋」：放不下就開新一行，行數滿了就收起最後幾本
+    const leaveSlot = (R, room, need, gap, max) => {
+      const rows = R.rows.map(r => [...r]); let { spare, left } = R;
+      if (spare < need && rows.length < max && rows[0].length) { rows.push([]); spare = room; }
+      const last = rows[rows.length - 1]; while (last.length && spare < need) { spare += last.pop().w + gap; left++; }
+      return { rows, spare: spare - need - gap, left };
+    };
+    const AddSlot = ({ film, tall, hey, w, onClick }) => <button type="button" data-shelf-add={film ? 'film' : 'book'} aria-label={film ? '加電影' : '加書'} onClick={onClick} className={`shelf-add ${film ? 'add-film' : 'add-book'} ${tall ? 'tall' : ''} ${hey ? 'hey' : ''}`} style={film ? { width: w + 'px', height: Math.round(w * 1.5) + 'px' } : undefined}><b aria-hidden="true">＋</b>{film ? '電影' : <span>加<br />書</span>}</button>;
+    // 自己的書架。books：[{ it, g, skin }]；end：排完還有位就站在最後面的擺設；onAdd：有給就在最後留一格「＋」
+    function BookShelf({ books, picked, fresh, onPick, onAdd, addText, end, endWidth = 0, maxRows = 99 }) {
+      const [ref, w] = useWidth(), room = w - 24, packed = shelfRows(w ? books.map(b => ({ ...b, ...bookLook(b.it, false, b.g) })) : [], room, 2, maxRows), { rows, spare } = w && onAdd ? leaveSlot(packed, room, 44, 2, maxRows) : packed;
       const lean = (r, i) => r === rows.length - 1 && i === rows[r].length - 1 && i > 1 && spare > rows[r][i].tall * .12 + (end ? endWidth : 0) + 6;
       return (
         <div ref={ref} data-shelf={books.filter(b => b.it.done).length} role="group" aria-label={`書架，${books.length} 項`}>
@@ -2557,6 +2579,7 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
             <div key={r}>
               <div className="shelf-wall flex items-end gap-0.5 px-3" style={{ paddingTop: (row.some(b => b.it.done) ? 42 : 18) + 'px', minHeight: '120px' }}>
                 {row.map((b, i) => <BookSlot key={b.it.id} b={b} picked={picked} fresh={fresh} onPick={onPick} tilt={lean(r, i)} />)}
+                {onAdd && w > 0 && r === rows.length - 1 && <span className="ml-1 mb-0.5 shrink-0">{addText(onAdd)}</span>}
                 {end && r === rows.length - 1 && spare >= endWidth && <span className="ml-auto shrink-0">{end}</span>}
               </div>
               <div className="shelf-plank relative z-[1] h-[11px]"></div>
@@ -2565,12 +2588,13 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
       );
     }
     // 「204 小窩時光」裡一個人的那一格：左邊書，右邊電影的小海報，小人站在有位的那一邊
-    function NookShelf({ person, items, onPick }) {
+    function NookShelf({ person, items, onPick, onAdd }) {
       const [ref, w] = useWidth(), half = Math.round((w - 6) * .58), side = w - 6 - half, isFilm = (b) => listKind(b.g).film, books = items.filter(b => !isFilm(b)), films = items.filter(isFilm);
       const wall = side - 14, per = Math.max(wall >= 76 ? 2 : 1, Math.floor((wall + 6) / 54)), fw = Math.min(56, Math.floor((wall + 6) / per) - 6);
-      const B = shelfRows(w ? books.map(b => ({ ...b, ...bookLook(b.it, true, b.g) })) : [], half - 16, 2, 3), F = shelfRows(w ? films.map(b => ({ ...b, w: fw, tone: (bookHash(b.it.id) >> 5) % 4 })) : [], wall, 6, 3);
+      const B0 = shelfRows(w ? books.map(b => ({ ...b, ...bookLook(b.it, true, b.g) })) : [], half - 16, 2, 3), F0 = shelfRows(w ? films.map(b => ({ ...b, w: fw, tone: (bookHash(b.it.id) >> 5) % 4 })) : [], wall, 6, 3), slot = !!onAdd && w > 0;
+      const B = slot ? leaveSlot(B0, half - 16, 38, 2, 3) : B0, F = slot ? leaveSlot(F0, wall, fw, 6, 3) : F0;
       const me = B.spare >= 28 ? 'book' : F.spare >= 28 ? 'film' : '', who = <span className="ml-auto shrink-0"><PixelPic id={person.id} scale={2} /></span>;
-      const more = 'ml-auto mr-2 text-[12px] font-bold text-white whitespace-nowrap', empty = 'flex-1 self-center text-center text-[12px] leading-5';
+      const empty = 'flex-1 self-center text-center text-[12px] leading-5', more = (list, n, unit) => n > 0 && <button type="button" data-more onClick={() => onPick(list[list.length - n].it, list[list.length - n].g)} className="relative ml-auto mr-2 text-[12px] font-bold text-white whitespace-nowrap underline underline-offset-2 before:content-[''] before:absolute before:-inset-x-2 before:-inset-y-3">還有 {n} {unit}</button>;
       return (
         <div ref={ref} data-shelf={items.filter(b => b.it.done).length} role="group" aria-label={`${person.name}，${books.length} 本書，${films.length} 套電影`}>
           <div className="flex">
@@ -2578,7 +2602,8 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               {r > 0 && <div className="shelf-plank relative z-[1] h-[9px]"></div>}
               <div className="flex items-end gap-0.5 px-2" style={{ paddingTop: (row.some(b => b.it.done) ? 32 : 12) + 'px', minHeight: '76px' }}>
                 {row.map(b => <BookSlot key={b.it.id} b={b} small onPick={onPick} />)}
-                {!books.length && <span className={empty + ' text-[#7a5a38]'}>還未放書</span>}
+                {slot && r === B.rows.length - 1 && <AddSlot hey={!items.length} onClick={() => onAdd('book')} />}
+                {!books.length && <span className={empty + ' text-[#7a5a38]'}>{slot ? '放第一本書' : '還未放書'}</span>}
                 {me === 'book' && r === B.rows.length - 1 && who}
               </div>
             </React.Fragment>)}</div>
@@ -2587,15 +2612,16 @@ pikmin 皮克敏 皮克民 種花苗=🌱 🌼 👣 🍄 🐞 🌸 🎮
               {r > 0 && <div className="nook-rail relative z-[1] h-[7px]"></div>}
               <div className="flex items-end gap-1.5 px-[7px]" style={{ paddingTop: (row.some(b => b.it.done) ? (r ? 34 : 44) : r ? 9 : 20) + 'px', minHeight: '76px' }}>
                 {row.map(b => <button key={b.it.id} type="button" onClick={() => onPick(b.it, b.g)} data-book={b.it.id} aria-label={slotLabel(b)} className="nook-poster"><DoneFriend b={b} /><FilmPoster text={b.it.text} w={fw} /></button>)}
-                {!films.length && <span className={empty + ' text-[#f3dcc8]'}>還未放電影</span>}
+                {slot && r === F.rows.length - 1 && <AddSlot film w={fw} onClick={() => onAdd('film')} />}
+                {!films.length && <span className={empty + ' text-[#f3dcc8]'}>{slot ? '想看的片' : '還未放電影'}</span>}
                 {me === 'film' && r === F.rows.length - 1 && who}
               </div>
             </React.Fragment>)}</div>
           </div>
           <div className="flex relative z-[1]">
-            <div className="shelf-plank h-[26px] flex items-center min-w-0" style={{ width: half + 'px' }}><span className="ml-2.5 rounded bg-[#fff6e0] border border-[#7a4f2a] px-2 text-[12px] leading-[18px] cute text-[#4a3018]">{person.name}</span>{B.left > 0 && <span className={more}>還有 {B.left} 本</span>}</div>
+            <div className="shelf-plank h-[26px] flex items-center min-w-0" style={{ width: half + 'px' }}><span className="ml-2.5 rounded bg-[#fff6e0] border border-[#7a4f2a] px-2 text-[12px] leading-[18px] cute text-[#4a3018]">{person.name}</span>{more(books, B.left, '本')}</div>
             <div className="nook-post"></div>
-            <div className="nook-rail h-[26px] flex-1 min-w-0 flex items-center">{F.left > 0 && <span className={more}>還有 {F.left} 套</span>}</div>
+            <div className="nook-rail h-[26px] flex-1 min-w-0 flex items-center">{more(films, F.left, '套')}</div>
           </div>
         </div>
       );
@@ -3144,7 +3170,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
     // 目標裡的清單：書架上點一本，下面抽出封面，讀完就按一下。first：由「204 小窩時光」點進來的那一本
     function BingoItems({ goal, items, mine, on, title, first, start, nameOf, wanted, me, today, person, steps, onAdd, onCross, onDrop, onNote, onMark, onTotal, onStepText, onStepDrop }) {
-      const kind = listKind(goal), film = kind.film, picks = film && mine && (!/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(goal.title) || /電影|电影|movie|film/i.test(goal.title)), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (start || film || LIST_HINT.test(listTitle(goal.title)))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
+      const kind = listKind(goal), film = kind.film, picks = film && mine && PICKS_FILM(goal.title), [shop, setShop] = useState(false), [text, setText] = useState(''), [open, setOpen] = useState(!items.length && (start || film || LIST_HINT.test(listTitle(goal.title)))), [ask, setAsk] = useState(false), [note, setNote] = useState(null), [pick, setPick] = useState(first || null), [all, setAll] = useState(false), fold = useFold('goal');
       const ref = React.useRef(null), ref2 = React.useRef(null), top = React.useRef(null), many = splitItems(text), [step, setStep] = useState(null);
       // 打開時先抽出正在讀的那一本：最近夾過書籤的
       const reads = {}; if (kind.book) items.forEach(i => { reads[i.id] = readingOf(i, steps[i.id], person); });
@@ -3153,6 +3179,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       useEffect(() => { if (first && top.current) setTimeout(() => top.current && top.current.scrollIntoView({ block: 'start' }), 60); }, []);
       if (!items.length && !mine) return null;
       if (!items.length && !open && !film) return <button type="button" data-list-open onClick={() => setOpen(true)} className={bingoBtn + ' w-full border-2 border-dashed border-slate-300 text-slate-600'}>＋ 加一張清單，做完一項按一下</button>;
+      const more = () => { setOpen(true); setTimeout(() => { const el = ref.current; if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 60); };
       const looks = bookSkins(items), name = it && bookName(it.text), look = it && film && filmOf(it.text), choose = (x) => { setPick(x.id); setAsk(false); setStep(null); if (note !== x.id) setNote(null); if (film && ref2.current) ref2.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
       const status = it && (it.done ? `🌼 ${dayText(it.done)}${kind.verb}${goal.who.length > 1 && it.doneBy ? `，${nameOf(it.doneBy)}` : ''}` : read ? `${dayText(read.since)}開始讀` : on ? `還未${kind.verb}` : '1 月 1 日開始');
       const actions = it && mine && <React.Fragment>
@@ -3182,7 +3209,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           {picks && (shop ? <div className="mt-3"><FilmPicker items={items} wanted={wanted} onAdd={t => { onAdd([t]); setOpen(false); }} onClose={() => setShop(false)} /></div> : <button type="button" data-pick-films onClick={() => setShop(true)} className={bingoBtn + ` w-full border-2 border-[#ecd6ab] bg-[#fff6e0] text-[#7a1822] ${items.length ? 'mt-2.5' : ''}`}>🍿 不知道看甚麼？幫{goal.who.length > 1 ? '我們' : '我'}選</button>)}
           {it && film && todo.length > 0 && <div className="mt-4">
             <p className="text-[14px] font-bold text-slate-700 mb-1.5">想看的</p>
-            <div className="poster-wall">{(all ? todo : todo.slice(0, 12)).map(x => <button key={x.id} type="button" onClick={() => choose(x)} {...tag(x)} className="poster-slot"><FilmPoster text={x.text} w={74} /></button>)}</div>
+            <div className="poster-wall">{(all ? todo : todo.slice(0, 12)).map(x => <button key={x.id} type="button" onClick={() => choose(x)} {...tag(x)} className="poster-slot"><FilmPoster text={x.text} w={74} /></button>)}{mine && <AddSlot film w={74} onClick={more} />}</div>
           </div>}
           {it && film && seen.length > 0 && <div className="mt-4">
             <p className="text-[14px] font-bold text-slate-700 mb-1.5">看過的票根</p>
@@ -3195,7 +3222,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
           </div>}
           {it && film && !all && (todo.length > 12 || seen.length > 5) && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整張片單</button>}
           {it && !film && <React.Fragment>
-            <Bookcase fold={fold} name={kind.name}><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id], read: reads[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} /></Bookcase>
+            <Bookcase fold={fold} name={kind.name}><BookShelf books={items.map(x => ({ it: x, g: goal, skin: looks[x.id], read: reads[x.id] }))} picked={it.id} fresh={note} onPick={choose} maxRows={all ? 99 : 4} end={<PixelPic id="goat" scale={2} />} endWidth={52} onAdd={mine ? more : undefined} addText={go => kind.book ? <AddSlot tall onClick={go} /> : <button type="button" data-shelf-add="book" aria-label="加到清單" onClick={go} className="shelf-add add-book tall"><b aria-hidden="true">＋</b><span>加一<br />項</span></button>} /></Bookcase>
             {!all && !fold[0] && items.length > 28 && <button type="button" data-all onClick={() => setAll(true)} className={bingoBtn + ' w-full text-slate-600'}>看整個{kind.name}</button>}
             <div data-item={it.id} className="mt-3 rounded-2xl border-2 border-[#ecdfc6] bg-[#fdf8ee] p-3">
               <div className="flex gap-3.5">
@@ -3569,8 +3596,41 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
     }
 
     // ===== 互相提一提：204 的房間。牆上釘着要做的便條，下面是那個人的房間，小人跟着今天的狀態睡覺或起身 =====
-    const ROOM_TONE = { Janice: ['#ec7f9c', '#c4567a', '#fbd0da'], Carrie: ['#5fae6b', '#3d8450', '#cfe8c4'], Kingsley: ['#4f86d6', '#325fa8', '#cddff7'] };
+    // ===== 睡房：每個人自己佈置。選了的存在 data.rooms，沒選過就是原本的樣子 =====
+    const ROOM_HUE = { red: ['蘋果紅', '#e0564b', '#a83a33', '#f9d3cd'], pink: ['莓果粉', '#ec7f9c', '#c4567a', '#fbd0da'], orange: ['蜜柑橙', '#f0954a', '#c0682a', '#fbdcc0'], yellow: ['檸檬黃', '#f2c14e', '#b98520', '#fdeebf'], green: ['青草綠', '#5fae6b', '#3d8450', '#cfe8c4'], teal: ['湖水綠', '#3fa6a0', '#2a7a76', '#c6e8e4'], blue: ['天空藍', '#4f86d6', '#325fa8', '#cddff7'], navy: ['深海藍', '#3f5596', '#263560', '#ccd5ee'], purple: ['薰衣草', '#9a7ad0', '#6f52a6', '#e2d6f6'], brown: ['朱古力', '#a06d4a', '#744a2e', '#ecd8c6'], grey: ['石頭灰', '#8b93a3', '#616978', '#dfe3ea'], white: ['牛奶白', '#f1ebdd', '#c3b79f', '#fffdf6'] };
+    const ROOM_SET = {
+      wall: [['dot', '圓點'], ['stripe', '直條'], ['check', '格子'], ['plain', '淨色'], ['flower', '小花'], ['star', '星星'], ['brick', '磚牆'], ['wood', '木板']],
+      floor: [['oak', '淺木'], ['walnut', '深木'], ['tile', '白瓷磚'], ['chess', '黑白磚'], ['tatami', '榻榻米'], ['carpet', '長毛氈'], ['grass', '草地']],
+      view: [['season', '跟着季節'], ['sea', '海邊'], ['night', '星空'], ['city', '城市夜景'], ['snow', '雪山'], ['forest', '森林']],
+      bed: [['line', '細條'], ['plain', '淨色'], ['check', '格子'], ['star', '星星'], ['flower', '小花'], ['goat', '小羊']],
+      frame: [['wood', '木床'], ['white', '白床'], ['iron', '黑鐵床']],
+      rug: [['long', '條紋'], ['round', '圓形'], ['wool', '羊毛'], ['rainbow', '彩虹'], ['check', '格子'], ['none', '不放']],
+      lamp: [['stand', '立燈'], ['moon', '月亮燈'], ['paper', '紙燈籠'], ['bulbs', '彩色燈串'], ['lava', '熔岩燈'], ['none', '不放']],
+      art: [['none', '不掛'], ['photo', '三人合照'], ['map', '地圖'], ['space', '太空海報'], ['clock', '時鐘'], ['mirror', '鏡子'], ['shelf', '小層架'], ['guitar', '結他'], ['heart', '心心'], ['flags', '三角旗']],
+      corner: [['stove', '煮食爐'], ['plants', '盆栽架'], ['desk', '書桌電腦'], ['books', '書櫃'], ['piano', '鋼琴'], ['tank', '魚缸'], ['vanity', '梳妝台'], ['arcade', '遊戲機'], ['scope', '望遠鏡'], ['record', '唱片機'], ['bean', '懶人梳化'], ['tent', '小帳篷']],
+      pet: [['none', '不養'], ['cat', '橘貓'], ['grey', '灰貓'], ['tux', '黑白貓'], ['dog', '小狗'], ['bunny', '兔仔'], ['hamster', '倉鼠'], ['chick', '小雞'], ['goat', '小羊']]
+    };
+    const roomBase = (wall, wallHue, hue, corner) => ({ wall, wallHue, floor: 'oak', view: 'season', curtain: hue, bed: 'line', bedHue: hue, frame: 'wood', rug: 'long', rugHue: hue, lamp: 'stand', art: 'none', corner, pet: 'none', door: hue, flip: false });
+    const ROOM_BASE = { Janice: roomBase('dot', 'pink', 'pink', 'stove'), Carrie: roomBase('stripe', 'yellow', 'green', 'plants'), Kingsley: roomBase('check', 'blue', 'blue', 'desk') };
+    const roomHas = (k, v) => k === 'flip' ? typeof v === 'boolean' : ROOM_SET[k] ? ROOM_SET[k].some(x => x[0] === v) : Object.keys(ROOM_HUE).includes(v);
+    const roomOf = (data, id) => { const own = (data.rooms || []).find(r => r.id === id) || {}, out = { ...(ROOM_BASE[id] || ROOM_BASE.Kingsley) }; Object.keys(out).forEach(k => { if (roomHas(k, own[k])) out[k] = own[k]; }); return out; };
+    const hueOf = (h) => ROOM_HUE[h].slice(1);
+    const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
     const ROOM_H = 50, ROOM_LINE = '#2b1714';
+    // 牆紙：一小塊圖重複鋪，便條後面整幅牆都是它
+    const wallTiles = {};
+    function wallTile({ wall, wallHue }) {
+      const key = wall + wallHue; if (wallTiles[key]) return wallTiles[key];
+      const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'), px = spPx(g), [tone, deep, pale] = hueOf(wallHue), plain = wallHue === 'white', base = plain ? '#fffdf8' : mixHex(pale, '#ffffff', .45), ink = plain ? '#e6d9bf' : mixHex(pale, tone, .2), soft = mixHex(base, ink, .5); px(0, 0, 24, 24, base);
+      if (wall === 'dot') [[3, 3], [15, 3], [9, 9], [21, 9], [3, 15], [15, 15], [9, 21], [21, 21]].forEach(([x, y]) => px(x, y, 2, 2, ink));
+      if (wall === 'stripe') [0, 8, 16].forEach(x => px(x, 0, 4, 24, soft));
+      if (wall === 'check') { [0, 12].forEach(y => px(0, y, 24, 6, mixHex(base, ink, .4))); [0, 12].forEach(x => { px(x, 0, 6, 24, mixHex(base, ink, .4)); [0, 12].forEach(y => px(x, y, 6, 6, mixHex(base, ink, .85))); }); }
+      if (wall === 'flower') [[5, 5], [17, 17]].forEach(([x, y]) => { px(x - 1, y, 3, 1, mixHex(pale, tone, .65)); px(x, y - 1, 1, 3, mixHex(pale, tone, .65)); px(x, y, 1, 1, '#ffd15c'); px(x + 2, y + 2, 1, 1, '#9cc79a'); px(x + 12 > 23 ? x - 12 : x + 12, y, 1, 1, ink); });
+      if (wall === 'star') { [[5, 5], [17, 17]].forEach(([x, y]) => { px(x - 2, y, 5, 1, ink); px(x, y - 2, 1, 5, ink); px(x - 1, y - 1, 3, 3, ink); }); [[17, 4], [5, 17], [11, 11]].forEach(([x, y]) => px(x, y, 1, 1, ink)); }
+      if (wall === 'brick') [5, 11, 17, 23].forEach((y, i) => { px(0, y, 24, 1, ink); [0, 12].forEach(x => px((x + (i % 2 ? 6 : 0)) % 24, y - 5, 1, 5, ink)); px(i % 2 ? 9 : 3, y - 3, 3, 1, soft); });
+      if (wall === 'wood') [0, 8, 16].forEach((x, i) => { px(x, 0, 1, 24, ink); px(x + 3, 4 + i * 6, 1, 5, soft); px(x + 5, 14 - i * 4, 1, 4, soft); });
+      return (wallTiles[key] = `url(${c.toDataURL()}) 0 0 / 72px 72px`);
+    }
     const sleepCache = {}, sleepSprite = (id) => sleepCache[id] || (PIX.lid = '#8d5a45', sleepCache[id] = pixSprite(PIX_HEAD[id], { k: 'lid' }));
     // 窗邊的季節小擺設，都畫在窗台上面
     function drawSill(g, px, season, x, y, f) {
@@ -3579,57 +3639,124 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       else if (season === 'autumn') { px(x, y - 4, 8, 4, '#f2812e'); px(x + 1, y - 5, 6, 1, '#f2812e'); px(x + 2, y - 4, 1, 4, '#c9561a'); px(x + 5, y - 4, 1, 4, '#c9561a'); px(x + 3, y - 7, 1, 2, '#3f9b5b'); }
       else { px(x + 1, y - 4, 6, 4, season === 'summer' ? '#3fa6e4' : '#fff6e4'); px(x + 3, y - 8, 1, 4, '#3f9b5b'); px(x + 5, y - 7, 1, 3, '#3f9b5b'); px(x + 2, y - 10, 3, 3, SEASON_FLOWER[season]); px(x + 5, y - 8, 2, 2, SEASON_FLOWER[season]); px(x + 3, y - 9, 1, 1, '#ffc93c'); }
     }
-    function drawRoom(cv, W, id, season, word, f) {
-      const H = ROOM_H; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
-      const g = cv.getContext('2d'), px = spPx(g), S = SEASON_SKY[season], [tone, deep, pale] = ROOM_TONE[id] || ROOM_TONE.Kingsley, floor = H - 11, B = H - 5, asleep = word === '休息中', all = pixSprites(), slim = W < 92, shift = slim ? -5 : Math.max(0, Math.round((W - 88) / 3)); // 最窄的手機放不下立燈
-      const bx = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); px(x, y, w, h, c); };
-      g.clearRect(0, 0, W, H);
-      // 地板、牆腳線
-      px(0, floor, W, H - floor, '#c78f58'); px(0, floor, W, 1, '#8a5a34'); for (let y = floor + 4; y < H; y += 4) { px(0, y, W, 1, '#b07a47'); for (let x = (y % 8 ? 6 : 15); x < W; x += 19) px(x, y - 3, 1, 3, '#b07a47'); }
-      px(0, floor - 3, W, 3, '#fff6e4'); px(0, floor - 3, W, 1, '#dcc9a4');
-      // 窗
-      const wx = 38 + shift, wy = 6, ww = 24, wh = 17;
-      px(wx - 5, wy - 4, ww + 10, 1, '#7a4f2a'); px(wx - 6, wy - 5, 1, 3, '#7a4f2a'); px(wx + ww + 5, wy - 5, 1, 3, '#7a4f2a');
-      bx(wx, wy, ww, wh, S.sky[0]); px(wx, wy + 6, ww, 6, S.sky[1]); px(wx, wy + 11, ww, 6, S.sky[2]); px(wx, wy + 14, ww, 3, S.hedge);
-      if (season === 'christmas') for (let i = 0; i < 11; i++) px(wx + pixRand(i) * ww, wy + (pixRand(i + 40) * wh + f * 2) % wh, 1, 1, '#ffffff');
-      if (season === 'summer') px(wx + 16, wy + 2, 4, 4, '#ffe27a'); if (season === 'newyear') px(wx + 16, wy + 2, 3, 3, '#ffe9a8');
-      if (season === 'spring' || season === 'autumn') for (let i = 0; i < 6; i++) px(wx + (pixRand(i) * ww + f) % ww, wy + (pixRand(i + 40) * wh + f) % wh, 1, 1, S.tree[0]);
-      px(wx + 11, wy, 2, wh, '#fff6e4'); px(wx, wy + 8, ww, 1, '#fff6e4'); bx(wx - 2, wy + wh + 1, ww + 4, 2, '#fff6e4');
-      [[-4, 0], [ww - 1, 1]].forEach(([a, r]) => { px(wx + a, wy - 3, 5, wh + 1, tone); px(wx + a + (r ? 1 : 3), wy - 3, 1, wh + 1, deep); });
-      drawSill(g, px, season, wx + 14, wy + wh, f);
-      // 燈：起了身才亮
-      const lx = W - 31; if (!asleep && !slim) { g.fillStyle = 'rgba(255, 217, 130, .30)'; for (let k = 0; k < 5; k++) g.fillRect(lx - 5 - k * 2, floor - 17 + k * 5, 14 + k * 4, 5); }
-      if (!slim) { px(lx + 1, floor - 16, 2, 20, '#7a4f2a'); px(lx - 1, B - 1, 6, 1, '#7a4f2a'); bx(lx - 2, floor - 22, 8, 5, asleep ? '#cdbb94' : '#ffd982'); px(lx - 1, floor - 22, 2, 5, asleep ? '#ddcdaa' : '#fff0bd'); }
-      // 地氈
-      px(35 + shift, B - 1, 25, 4, deep); px(36 + shift, B, 23, 2, pale); for (let x = 37 + shift; x < 58 + shift; x += 4) px(x, B, 2, 2, tone);
-      // 床
-      bx(3, B - 18, 3, 17, '#a8743f'); px(3, B - 18, 3, 2, '#cf9a63'); bx(34, B - 9, 2, 8, '#a8743f'); bx(7, B - 6, 26, 4, '#fff6e4'); px(7, B - 2, 26, 1, '#8a5a34'); bx(8, B - 10, 8, 4, '#ffffff');
-      if (asleep) g.drawImage(sleepSprite(id) || sleepSprite('Kingsley'), 4, B - 20 + f % 2);
-      const by = asleep ? B - 10 + f % 2 : B - 8; bx(asleep ? 9 : 17, by, asleep ? 24 : 16, B - 3 - by, tone); px(asleep ? 9 : 17, by, asleep ? 24 : 16, 2, pale); for (let x = asleep ? 13 : 20; x < 32; x += 5) px(x, by + 2, 1, B - 5 - by, deep);
-      if (asleep) [[22, 0], [28, 6]].forEach(([x, up], i) => { const y = B - 19 - up - f % 2, n = i ? 5 : 4; px(x, y, n, 1, deep); for (let k = 1; k < n - 1; k++) px(x + n - 1 - k, y + k, 1, 1, deep); px(x, y + n - 1, n, 1, deep); });
-      // 每個人自己的一角
-      const x = W - 21;
-      if (id === 'Janice') { // 煮食爐，鍋子在冒煙
-        bx(x, B - 14, 17, 13, '#eef1f5'); px(x, B - 14, 17, 3, '#c9d0da'); [2, 6, 10].forEach(k => px(x + k, B - 13, 2, 1, '#e0342b')); bx(x + 3, B - 9, 11, 6, '#5b4038'); px(x + 4, B - 6, 9, 2, asleep ? '#7a5648' : '#ff9a3c');
-        bx(x + 4, B - 20, 9, 5, '#e0564b'); px(x + 4, B - 20, 9, 1, '#f4877c'); px(x + 2, B - 18, 1, 1, ROOM_LINE); px(x + 14, B - 18, 1, 1, ROOM_LINE); if (!asleep) [[6, 0], [10, 1]].forEach(([a, o]) => { px(x + a + (f + o) % 2, B - 24, 1, 2, '#ffffff'); px(x + a + 1 - (f + o) % 2, B - 27, 1, 2, '#ffffff'); });
-      } else if (id === 'Carrie') { // 盆栽架和一箱紅蘿蔔
-        bx(x, B - 13, 17, 2, '#a8743f'); px(x + 1, B - 11, 1, 10, '#8a5a34'); px(x + 15, B - 11, 1, 10, '#8a5a34'); bx(x + 2, B - 7, 13, 6, '#cf9a63'); px(x + 2, B - 4, 13, 1, '#8a5a34'); [4, 8, 12].forEach(k => { px(x + k - 1, B - 9, 2, 3, '#f2812e'); px(x + k - 1, B - 10, 1, 1, '#3f9b5b'); });
-        [[0, 2], [8, 1]].forEach(([a, st]) => { const p = plantSprite(st, season === 'christmas' ? 'spring' : season); g.drawImage(p, x + a - 1, B - 17 - p.height + 1); bx(x + a + 2, B - 17, 5, 3, '#c0633a'); });
-      } else { // 書桌、螢幕、一杯茶
-        bx(x, B - 9, 17, 2, '#a8743f'); px(x + 1, B - 7, 2, 7, '#8a5a34'); px(x + 14, B - 7, 2, 7, '#8a5a34'); bx(x + 1, B - 20, 11, 8, asleep ? '#39465c' : '#2f6fb4'); px(x + 6, B - 11, 2, 1, ROOM_LINE); if (!asleep) { px(x + 1, B - 14, 11, 2, '#56b356'); px(x + 3 + (f % 2) * 3, B - 17, 2, 3, '#ffe27a'); px(x + 9, B - 16, 1, 2, '#f79ac0'); }
-        bx(x + 14, B - 12, 2, 2, '#fff6e4');
+    // 窗外
+    function drawView(g, px, view, season, wx, wy, ww, wh, f) {
+      const S = SEASON_SKY[season];
+      if (view === 'sea') { px(wx, wy, ww, 9, '#9fdcf2'); px(wx, wy + 4, ww, 5, '#c9eef8'); px(wx + 17, wy + 2, 4, 4, '#ffe27a'); px(wx, wy + 9, ww, 5, '#3f9bcf'); px(wx, wy + 9, ww, 1, '#7cc4e6'); px(wx + 3 + f % 3, wy + 12, 4, 1, '#7cc4e6'); px(wx + 15 - f % 3, wy + 11, 4, 1, '#7cc4e6'); px(wx, wy + 14, ww, 3, '#f3dca4'); px(wx + 5, wy + 4, 1, 6, '#7a4f2a'); [[6, 5, 1], [6, 6, 2], [6, 7, 3], [6, 8, 3]].forEach(([a, b, w]) => px(wx + a, wy + b, w, 1, '#ffffff')); px(wx + 3, wy + 10, 7, 1, '#d8433f'); }
+      else if (view === 'night') { px(wx, wy, ww, wh, '#16204a'); px(wx, wy + 9, ww, 8, '#25336e'); [[3, 3], [8, 10], [6, 6], [14, 2], [19, 11], [21, 4], [16, 13], [3, 13]].forEach(([a, b], i) => px(wx + a, wy + b, 1, 1, (i + f) % 4 ? '#fff6d0' : '#8e9bd6')); px(wx + 16, wy + 4, 4, 5, '#ffe9a8'); px(wx + 15, wy + 4, 3, 3, '#16204a'); px(wx, wy + 15, ww, 2, '#101735'); }
+      else if (view === 'city') { px(wx, wy, ww, wh, '#2a2350'); px(wx, wy + 8, ww, 9, '#5a3c72'); [[0, 7, 5], [5, 10, 4], [9, 5, 5], [14, 9, 4], [18, 6, 6]].forEach(([a, t, w], i) => { px(wx + a, wy + t, w, wh - t, i % 2 ? '#1c1836' : '#151229'); for (let y = t + 2; y < wh - 1; y += 3) for (let x = 1; x < w - 1; x += 2) if ((x * 3 + y + i + (x === 1 && y === t + 2 ? f : 0)) % 4) px(wx + a + x, wy + y, 1, 1, '#ffd97a'); }); }
+      else if (view === 'snow') { px(wx, wy, ww, wh, '#a9d3ee'); px(wx, wy + 6, ww, 11, '#d5ecf8'); [[8, 3, '#7f95b3'], [18, 6, '#93a8c2']].forEach(([a, t, c]) => { for (let k = 0; k < 14; k++) { const y = t + k; if (y > 15) break; for (let x = -k; x <= k; x++) { const X = a + x; if (X >= 0 && X < ww) px(wx + X, wy + y, 1, 1, k < 4 + (X % 3 === 0 ? 1 : 0) ? '#ffffff' : c); } } }); px(wx, wy + 15, ww, 2, '#ffffff'); [[4, 12], [14, 13], [21, 12]].forEach(([a, b]) => { px(wx + a, wy + b, 1, 4, '#2f6d4c'); px(wx + a - 1, wy + b + 1, 3, 2, '#2f6d4c'); }); }
+      else if (view === 'forest') { px(wx, wy, ww, wh, '#d6f0d2'); px(wx + 3, wy + 2, 4, 4, '#fff3b8'); [[1, 4, '#8cc79a'], [7, 2, '#8cc79a'], [14, 4, '#8cc79a'], [20, 2, '#8cc79a'], [4, 7, '#4f9d63'], [11, 6, '#4f9d63'], [17, 8, '#4f9d63'], [23, 7, '#4f9d63']].forEach(([a, t, c]) => { for (let k = 0; k < wh - t; k++) { const w = 1 + Math.min(3, k >> 1); for (let x = -w; x <= w; x++) if (a + x >= 0 && a + x < ww) px(wx + a + x, wy + t + k, 1, 1, c); } }); px(wx, wy + 15, ww, 2, '#3b7d4d'); }
+      else {
+        px(wx, wy, ww, wh, S.sky[0]); px(wx, wy + 6, ww, 6, S.sky[1]); px(wx, wy + 11, ww, 6, S.sky[2]); px(wx, wy + 14, ww, 3, S.hedge);
+        if (season === 'christmas') for (let i = 0; i < 11; i++) px(wx + pixRand(i) * (ww - 1), wy + (pixRand(i + 40) * wh + f * 2) % (wh - 1), 1, 1, '#ffffff');
+        if (season === 'summer') px(wx + 16, wy + 2, 4, 4, '#ffe27a'); if (season === 'newyear') px(wx + 16, wy + 2, 3, 3, '#ffe9a8');
+        if (season === 'spring' || season === 'autumn') for (let i = 0; i < 6; i++) px(wx + (pixRand(i) * ww + f) % (ww - 1), wy + (pixRand(i + 40) * wh + f) % (wh - 1), 1, 1, S.tree[0]);
       }
-      // 起了身的小人
-      if (!asleep) { const pose = word === '到家了' ? 'sit' : word === '今天做好了' ? (f % 2 ? 'cheer' : 'idle') : 'idle', p = (all[id] || all.Kingsley)[pose], at = 38 + shift; g.drawImage(p, at, B - p.height + 1);
-        if (word !== '在路上') SP_BOOM.forEach((c, i) => px(at - 3 + pixRand(i + f % 4 * 9) * 24, B - 32 + pixRand(i + 30 + f % 4 * 9) * 14, 1, 1, c)); }
     }
-    function RoomScene({ person, season, word, visit }) {
-      const [wrap, w] = useWidth(), cv = React.useRef(null), W = Math.max(78, Math.round(w / 3));
+    // 床頭上面那幅牆：左上角 (5, 3)，大約 25 × 17
+    function drawArt(g, px, bx, art, [tone, deep, pale], flip) {
+      if (art === 'photo') { bx(6, 4, 23, 14, '#a8743f'); px(8, 6, 19, 10, '#cfe6f7'); px(8, 13, 19, 3, '#9ccb86'); [['#ffffff', '#33201c'], ['#ffc93c', '#8a5a34'], ['#ffc93c', '#33201c']].forEach(([hat, hair], i) => { const x = 9 + i * 6; px(x, 8, 5, 2, hat); if (i === 1) px(x - 1, 9, 7, 1, hat); if (i === 2) { px(x + 1, 8, 1, 1, '#cfe6f7'); px(x + 3, 8, 1, 1, '#cfe6f7'); } px(x, 10, 5, 4, '#ffd9bd'); px(x, 10, 1, 3, hair); px(x + 1, 11, 1, 1, ROOM_LINE); px(x + 3, 11, 1, 1, ROOM_LINE); px(x, 14, 5, 2, ['#e0342b', '#3b6fd4', '#5fae6b'][i]); }); }
+      if (art === 'map') { bx(5, 4, 25, 14, '#bfe3f2'); [[7, 6, 6, 4], [8, 10, 3, 5], [15, 5, 7, 3], [16, 8, 4, 6], [23, 6, 5, 4], [25, 12, 3, 3]].forEach(([x, y, w, h], i) => px(x, y, w, h, i % 2 ? '#8cc47e' : '#74b56c')); [[11, 12], [13, 13], [15, 13], [17, 12], [19, 10], [21, 9]].forEach(([x, y]) => px(x, y, 1, 1, '#d8433f')); px(22, 6, 2, 2, '#d8433f'); px(22, 8, 1, 1, '#d8433f'); }
+      if (art === 'space') { bx(8, 2, 19, 18, '#1b2350'); [[10, 4], [24, 5], [12, 16], [22, 17], [25, 12], [10, 11]].forEach(([x, y]) => px(x, y, 1, 1, '#fff6d0')); for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) if (a * a + b * b <= 18) px(17 + a, 11 + b, 1, 1, b < -1 ? '#ffb56b' : b < 2 ? '#f08a4a' : '#cf6232'); px(10, 12, 3, 1, '#ffe9a8'); px(22, 10, 3, 1, '#ffe9a8'); px(13, 12, 9, 1, '#ffe9a8'); }
+      if (art === 'clock') { const cx = 17, cy = 11, s = flip ? -1 : 1, now = new Date(), h = now.getHours() % 12 / 6 * Math.PI + now.getMinutes() / 360 * Math.PI, m = now.getMinutes() / 30 * Math.PI; for (let a = -8; a <= 8; a++) for (let b = -8; b <= 8; b++) { const d = a * a + b * b; if (d <= 68) px(cx + a, cy + b, 1, 1, d > 50 ? ROOM_LINE : d > 34 ? tone : '#fffdf5'); } for (let k = 0; k < 6; k++) { px(Math.round(cx + s * Math.sin(m) * k), Math.round(cy - Math.cos(m) * k), 1, 1, ROOM_LINE); if (k < 4) px(Math.round(cx + s * Math.sin(h) * k), Math.round(cy - Math.cos(h) * k), 1, 1, '#d8433f'); } }
+      if (art === 'mirror') for (let a = -7; a <= 7; a++) for (let b = -9; b <= 9; b++) { const d = a * a / 49 + b * b / 81; if (d <= 1.06) px(17 + a, 11 + b, 1, 1, d > .86 ? ROOM_LINE : d > .6 ? '#e8b445' : a + b > 2 && a + b < 6 ? '#ffffff' : '#cfe8f2'); }
+      if (art === 'shelf') { bx(5, 15, 25, 2, '#a8743f'); px(8, 18, 1, 2, '#7a4f2a'); px(26, 18, 1, 2, '#7a4f2a'); [[0, 9, tone], [4, 7, '#ffd97a'], [8, 10, deep]].forEach(([a, h, c]) => { bx(6 + a, 14 - h, 3, h, c); px(6 + a, 16 - h, 3, 1, '#fff6e4'); }); bx(22, 11, 5, 3, '#c0633a'); px(24, 6, 1, 4, '#3f9b5b'); px(21, 6, 3, 2, '#5fae6b'); px(25, 5, 3, 2, '#5fae6b'); px(23, 3, 2, 2, '#5fae6b'); }
+      if (art === 'guitar') { const o = (x, y, w, h) => px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); o(15, 1, 4, 3); o(16, 3, 2, 9); o(13, 11, 8, 5); o(12, 15, 10, 6); px(16, 3, 2, 9, '#6b4630'); px(15, 1, 4, 3, '#4a3018'); px(13, 11, 8, 5, '#d98a3d'); px(12, 15, 10, 6, '#d98a3d'); px(13, 11, 2, 9, '#eda758'); px(15, 13, 4, 3, '#4a3018'); px(15, 18, 4, 1, '#4a3018'); px(16, 3, 1, 15, '#f4e6cc'); }
+      if (art === 'heart') { const H = ['.aa..aa.', 'aaaaaaaa', 'aaaaaaaa', '.aaaaaa.', '..aaaa..', '...aa...']; [[13, 4, tone], [5, 12, '#f79ab4'], [22, 13, deep]].forEach(([x, y, c], i) => H.forEach((r, j) => [...r].forEach((q, k) => { if (q === 'a') px(x + k, y + j, 1, 1, c); }))); px(14, 5, 2, 1, '#ffffff'); }
+      if (art === 'flags') { px(2, 5, 32, 1, '#8a5a34'); [tone, '#fff6e4', '#ffd97a', deep].forEach((c, i) => [6, 5, 4, 2].forEach((w, k) => px(4 + i * 8 + Math.floor((6 - w) / 2), 6 + k * 2, w, 2, c))); }
+    }
+    // 右邊的角落，左上角 (x, B - 26)，闊 17
+    function drawCorner(g, px, bx, corner, x, B, { season, asleep, f, hue: [tone, deep, pale] }) {
+      const wood = '#a8743f', dark = '#8a5a34', note = (a, b) => { px(x + a + 1, b, 1, 4, ROOM_LINE); px(x + a, b + 3, 2, 2, ROOM_LINE); px(x + a + 2, b, 1, 1, ROOM_LINE); };
+      if (corner === 'stove') { bx(x, B - 14, 17, 13, '#eef1f5'); px(x, B - 14, 17, 3, '#c9d0da'); [2, 6, 10].forEach(k => px(x + k, B - 13, 2, 1, '#e0342b')); bx(x + 3, B - 9, 11, 6, '#5b4038'); px(x + 4, B - 6, 9, 2, asleep ? '#7a5648' : '#ff9a3c'); bx(x + 4, B - 20, 9, 5, '#e0564b'); px(x + 4, B - 20, 9, 1, '#f4877c'); px(x + 2, B - 18, 1, 1, ROOM_LINE); px(x + 14, B - 18, 1, 1, ROOM_LINE); if (!asleep) [[6, 0], [10, 1]].forEach(([a, o]) => { px(x + a + (f + o) % 2, B - 24, 1, 2, '#ffffff'); px(x + a + 1 - (f + o) % 2, B - 27, 1, 2, '#ffffff'); }); }
+      if (corner === 'plants') { bx(x, B - 13, 17, 2, wood); px(x + 1, B - 11, 1, 10, dark); px(x + 15, B - 11, 1, 10, dark); bx(x + 2, B - 7, 13, 6, '#cf9a63'); px(x + 2, B - 4, 13, 1, dark); [4, 8, 12].forEach(k => { px(x + k - 1, B - 9, 2, 3, '#f2812e'); px(x + k - 1, B - 10, 1, 1, '#3f9b5b'); }); [[0, 2], [8, 1]].forEach(([a, st]) => { const p = plantSprite(st, season === 'christmas' ? 'spring' : season); g.drawImage(p, x + a - 1, B - 17 - p.height + 1); bx(x + a + 2, B - 17, 5, 3, '#c0633a'); }); }
+      if (corner === 'desk') { bx(x, B - 9, 17, 2, wood); px(x + 1, B - 7, 2, 7, dark); px(x + 14, B - 7, 2, 7, dark); bx(x + 1, B - 20, 11, 8, asleep ? '#39465c' : '#2f6fb4'); px(x + 6, B - 11, 2, 1, ROOM_LINE); if (!asleep) { px(x + 1, B - 14, 11, 2, '#56b356'); px(x + 3 + (f % 2) * 3, B - 17, 2, 3, '#ffe27a'); px(x + 9, B - 16, 1, 2, '#f79ac0'); } bx(x + 14, B - 12, 2, 2, '#fff6e4'); }
+      if (corner === 'books') { bx(x, B - 26, 17, 25, wood); [25, 17, 9].forEach((t, r) => { px(x + 1, B - t, 15, 7, '#6d451f'); let a = x + 1; for (let i = 0; a < x + 14; i++) { const w = pixRand(i + r * 9) > .5 ? 3 : 2, h = 5 + Math.floor(pixRand(i + r * 5 + 30) * 2); if (r === 1 && i > 2) break; px(a, B - t + 7 - h, w, h, [tone, '#ffd97a', '#e0564b', '#5fae6b', '#fff6e4', deep][(i * 2 + r) % 6]); a += w + (i % 3 ? 0 : 1); } }); px(x + 11, B - 14, 4, 4, '#5fb4ea'); px(x + 12, B - 13, 2, 2, '#74b56c'); }
+      if (corner === 'piano') { bx(x, B - 18, 17, 17, '#4a3430'); px(x, B - 18, 17, 2, '#6b4d46'); px(x + 2, B - 15, 13, 4, '#38262a'); bx(x + 6, B - 23, 5, 5, '#fffdf5'); px(x + 7, B - 22, 3, 1, '#8b93a3'); px(x + 7, B - 20, 3, 1, '#8b93a3'); bx(x - 1, B - 10, 19, 3, '#ffffff'); for (let k = 1; k < 18; k += 2) px(x - 1 + k, B - 10, 1, 2, ROOM_LINE); px(x + 1, B - 5, 2, 4, '#38262a'); px(x + 14, B - 5, 2, 4, '#38262a'); if (!asleep) { note(1, B - 25 - f % 2); note(13, B - 24 + f % 2); } }
+      if (corner === 'tank') { bx(x, B - 8, 17, 7, wood); px(x + 8, B - 8, 1, 7, dark); px(x + 6, B - 5, 1, 1, '#ffd98a'); px(x + 10, B - 5, 1, 1, '#ffd98a'); bx(x, B - 21, 17, 12, '#8fd6ee'); px(x, B - 21, 17, 2, '#e3f6fc'); px(x, B - 11, 17, 2, '#f0d9a0'); px(x + 2, B - 16, 1, 5, '#3f9b5b'); px(x + 4, B - 14, 1, 3, '#5fae6b'); px(x + 14, B - 15, 1, 4, '#3f9b5b'); const s = asleep ? 0 : f % 4, a = x + 5 + (s < 3 ? s : 1); px(a, B - 17, 3, 2, '#f2812e'); px(a - 1, B - 18, 1, 1, '#f2812e'); px(a - 1, B - 15, 1, 1, '#f2812e'); px(a + 2, B - 17, 1, 1, ROOM_LINE); px(x + 11 - s, B - 14, 2, 1, '#ffd15c'); px(x + 12, B - 18 - f % 2, 1, 1, '#ffffff'); }
+      if (corner === 'vanity') { bx(x, B - 9, 17, 3, '#fff6ef'); px(x, B - 7, 17, 1, pale); bx(x + 1, B - 5, 2, 4, '#fff6ef'); bx(x + 14, B - 5, 2, 4, '#fff6ef'); for (let a = -6; a <= 6; a++) for (let b = -7; b <= 7; b++) { const d = a * a / 36 + b * b / 49; if (d <= 1.05) px(x + 8 + a, B - 18 + b, 1, 1, d > .84 ? ROOM_LINE : d > .55 ? tone : a + b > 0 && a + b < 3 ? '#ffffff' : '#cfe8f2'); } if (!asleep) [[1, -23], [15, -23], [0, -17], [16, -17]].forEach(([a, b]) => px(x + a, B + b, 1, 2, '#ffd15c')); bx(x + 1, B - 13, 2, 3, '#f79ac0'); bx(x + 13, B - 12, 3, 2, '#9a7ad0'); }
+      if (corner === 'arcade') { bx(x + 2, B - 26, 13, 25, deep); px(x + 2, B - 26, 13, 4, '#ffd15c'); [4, 7, 10].forEach(k => px(x + k, B - 25, 2, 2, '#e0342b')); bx(x + 4, B - 20, 9, 7, asleep ? '#26304a' : '#1d2f6b'); if (!asleep) { px(x + 5 + f % 4, B - 15, 2, 1, '#7ee08a'); px(x + 10 - f % 3, B - 19, 2, 2, '#ff7eb0'); px(x + 7, B - 17, 1, 1, '#ffffff'); } bx(x + 1, B - 11, 15, 3, tone); px(x + 4, B - 13, 1, 2, ROOM_LINE); px(x + 3, B - 14, 3, 1, '#e0342b'); px(x + 9, B - 10, 1, 1, '#ffd15c'); px(x + 12, B - 10, 1, 1, '#7ee08a'); px(x + 5, B - 5, 7, 2, ROOM_LINE); }
+      if (corner === 'scope') { [[8, 9], [7, 7], [9, 11]].forEach(([a, b], i) => { for (let k = 0; k < 11; k++) px(x + a + (i === 1 ? -k * .55 : i === 2 ? k * .55 - 1 : 0), B - 12 + k, 1, 1, dark); }); for (let k = 0; k < 13; k++) px(x + 2 + k, B - 13 - k * .7, 3, 5, ROOM_LINE); for (let k = 0; k < 12; k++) px(x + 3 + k, B - 12 - k * .7, 2, 3, k < 3 ? '#ffd98a' : k > 9 ? '#ffd98a' : tone); px(x + 1, B - 11, 2, 2, ROOM_LINE); if (!asleep) { px(x + 2, B - 24 + f % 2, 1, 3, '#ffd15c'); px(x + 1, B - 23 + f % 2, 3, 1, '#ffd15c'); } }
+      if (corner === 'record') { bx(x, B - 11, 17, 10, wood); px(x + 8, B - 11, 1, 10, dark); [1, 3, 5].forEach(k => px(x + k, B - 8, 1, 6, ['#e0564b', '#4f86d6', '#ffd97a'][(k - 1) / 2])); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (a * a + b * b < 6) px(x + 12 + a, B - 6 + b, 1, 1, '#5b4038'); bx(x + 1, B - 15, 13, 3, pale); px(x + 3, B - 16, 8, 1, '#26201f'); px(x + 3 + (asleep ? 3 : f % 4 * 2), B - 16, 1, 1, '#ffffff'); px(x + 12, B - 18, 1, 3, '#8b93a3'); if (!asleep) { note(3, B - 24 + f % 2); note(11, B - 26 - f % 2); } }
+      if (corner === 'bean') { const R = [[5, 7], [3, 11], [2, 13], [1, 15], [0, 17], [0, 17], [-1, 19], [-1, 19], [-1, 19], [0, 17]]; R.forEach(([a, w], i) => px(x + a - 1, B - 12 + i, w + 2, 2, ROOM_LINE)); R.forEach(([a, w], i) => px(x + a, B - 11 + i - (i ? 0 : 0), w, 1, i < 3 ? pale : i < 7 ? tone : deep)); px(x + 6, B - 8, 1, 5, deep); px(x + 11, B - 7, 1, 4, deep); bx(x + 5, B - 14, 7, 2, '#fff6e4'); px(x + 8, B - 14, 1, 2, '#8b93a3'); }
+      if (corner === 'tent') { for (let k = 0; k < 24; k++) { const w = Math.round(k * .4), y = B - 25 + k; px(x + 8 - w - 1, y, w * 2 + 3, 1, ROOM_LINE); px(x + 8 - w, y, w * 2 + 1, 1, k % 8 < 4 ? '#fff6e4' : pale); } for (let k = 0; k < 15; k++) { const w = Math.round(k * .3); px(x + 8 - w, B - 16 + k, w * 2 + 1, 1, asleep ? '#5b4038' : '#ffcf7a'); } px(x + 6, B - 3, 5, 2, tone); px(x + 8, B - 27, 1, 3, dark); px(x + 9, B - 27, 3, 2, tone); if (!asleep) [[4, -14], [3, -9], [13, -12], [14, -7]].forEach(([a, b], i) => px(x + a, B + b, 1, 1, (i + f) % 2 ? '#ffd15c' : '#ff7eb0')); }
+    }
+    const PET_CAT = ['a...a......', 'aa.aa......', 'aaaaa......', 'akaka....a.', 'awpwa.....a', '.aaaaaaa..a', '.waaaaaae.a', '.waaaeaaaa.', '.w.aa.aaa..'];
+    const PETS = {
+      cat: [PET_CAT, { a: '#f09a45', e: '#d2762a' }], grey: [PET_CAT, { a: '#9aa3b3', e: '#78818f' }], tux: [PET_CAT, { a: '#3c3644', e: '#2c2733', k: '#ffd15c' }],
+      dog: [['eaaaae.....', 'eaaaae.....', 'ekaake.....', '.awwa....a.', '.wkkw...a..', '..aaaaaaa..', '..waaaaaa..', '..waaaeaa..', '..a.a.a.a..'], { a: '#dda15e', e: '#9a6433' }],
+      bunny: [['.a..a.....', '.a..a.....', '.p..p.....', '.aaaa.....', '.kaak.....', '.apaa.....', '.aaaaaaa..', 'aaaaaaaaaw', 'aaaaaaaaaw', '.aa..aaa..'], { a: '#f3ece4' }],
+      hamster: [['.a..a...', '.aaaaaa.', 'akaakaaa', 'awppwaaa', 'awwwwaaa', '.p..p.p.'], { a: '#e3b57a' }],
+      chick: [['..yy...', '.yyyy..', '.ykyy..', 'OOyyyy.', '.yyyyyy', '..yyyy.', '..O.O..'], {}]
+    };
+    const petCache = {}, petSprite = (id) => { if (petCache[id] || !PETS[id]) return petCache[id]; const [rows, c] = PETS[id], map = {}; Object.keys(c).forEach(k => { PIX['pet_' + id + k] = c[k]; map[k] = 'pet_' + id + k; }); return (petCache[id] = pixSprite(rows, map)); };
+    // D：佈置；bare：選款式時的小圖，只畫那一件，不畫人和旁邊的家具
+    function drawRoom(cv, W, id, season, word, f, D, bare) {
+      const H = ROOM_H; if (cv.width !== W) cv.width = W; if (cv.height !== H) cv.height = H;
+      const g = cv.getContext('2d'), px = spPx(g), floor = H - 11, B = H - 5, asleep = word === '休息中', all = pixSprites(), slim = W < 92, shift = slim ? -5 : Math.max(0, Math.round((W - 88) / 3)); // 最窄的手機放不下立燈
+      const bx = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); px(x, y, w, h, c); }, [tone, deep, pale] = hueOf(D.bedHue), [cTone, cDeep] = hueOf(D.curtain), [rTone, rDeep, rPale] = hueOf(D.rugHue);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); if (D.flip) { g.translate(W, 0); g.scale(-1, 1); }
+      // 地板、牆腳線
+      const wood = { oak: ['#c78f58', '#8a5a34', '#b07a47'], walnut: ['#8d5d3d', '#4d2f1b', '#754a2e'] }[D.floor];
+      if (wood) { px(0, floor, W, H - floor, wood[0]); for (let y = floor + 4; y < H; y += 4) { px(0, y, W, 1, wood[2]); for (let x = (y % 8 ? 6 : 15); x < W; x += 19) px(x, y - 3, 1, 3, wood[2]); } }
+      if (D.floor === 'tile') { px(0, floor, W, H - floor, '#eef3f6'); for (let y = floor + 4; y < H; y += 5) px(0, y, W, 1, '#c6d2db'); for (let x = 4; x < W; x += 10) px(x, floor, 1, H - floor, '#c6d2db'); }
+      if (D.floor === 'chess') for (let y = floor, r = 0; y < H; y += 4, r++) for (let x = 0, c = 0; x < W; x += 6, c++) px(x, y, 6, 4, (r + c) % 2 ? '#454a59' : '#f3f0e8');
+      if (D.floor === 'tatami') { px(0, floor, W, H - floor, '#cfd596'); for (let y = floor + 2; y < H; y += 2) px(0, y, W, 1, '#c1c886'); for (let x = 20; x < W; x += 34) px(x, floor, 2, H - floor, '#6f7d45'); px(0, floor + 7, W, 1, '#6f7d45'); }
+      if (D.floor === 'carpet') { px(0, floor, W, H - floor, mixHex(rPale, '#ffffff', .25)); for (let i = 0; i < W * 1.3; i++) px(pixRand(i) * W, floor + 1 + pixRand(i + 300) * 10, 1, 1, mixHex(rPale, rTone, i % 3 ? .22 : .4)); }
+      if (D.floor === 'grass') { px(0, floor, W, H - floor, '#7cc47a'); for (let i = 0; i < W * .9; i++) px(pixRand(i) * W, floor + 1 + pixRand(i + 300) * 9, 1, 2, i % 9 ? '#4f9d63' : i % 2 ? '#fff6e4' : '#ffd15c'); }
+      px(0, floor, W, 1, wood ? wood[1] : 'rgba(60, 40, 30, .45)'); px(0, floor - 3, W, 3, '#fff6e4'); px(0, floor - 3, W, 1, '#dcc9a4');
+      if (D.lamp === 'bulbs') for (let x = 0; x < W; x++) { const y = 2 + Math.round(Math.sin(x % 22 / 22 * Math.PI) * 3); px(x, y, 1, 1, '#7a4f2a'); if (x % 5 === 2) { px(x - 1, y + 1, 2, 3, asleep ? '#c9bda6' : ['#ff7eb0', '#ffd15c', '#7ee08a', '#6fc0ee'][(Math.floor(x / 5) + f) % 4]); } }
+      drawArt(g, px, bx, D.art, [tone, deep, pale], D.flip);
+      // 窗
+      const wx = 38 + shift, wy = 6, ww = 24, wh = 17, only = (...k) => !bare || k.includes(bare);
+      if (only('view')) {
+      px(wx - 5, wy - 4, ww + 10, 1, '#7a4f2a'); px(wx - 6, wy - 5, 1, 3, '#7a4f2a'); px(wx + ww + 5, wy - 5, 1, 3, '#7a4f2a'); bx(wx, wy, ww, wh, '#ffffff'); drawView(g, px, D.view, season, wx, wy, ww, wh, f);
+      px(wx + 11, wy, 2, wh, '#fff6e4'); px(wx, wy + 8, ww, 1, '#fff6e4'); bx(wx - 2, wy + wh + 1, ww + 4, 2, '#fff6e4');
+      [[-4, 0], [ww - 1, 1]].forEach(([a, r]) => { px(wx + a, wy - 3, 5, wh + 1, cTone); px(wx + a + (r ? 1 : 3), wy - 3, 1, wh + 1, cDeep); });
+      drawSill(g, px, season, wx + 14, wy + wh, f);
+      }
+      // 燈：起了身才亮
+      const lx = W - 31, hx = W - 13, glow = (x, y, r) => { if (asleep) return; g.fillStyle = 'rgba(255, 221, 140, .28)'; for (let k = -r; k <= r; k++) { const w = Math.round(Math.sqrt(r * r - k * k)); g.fillRect(x - w, y + k, w * 2 + 1, 1); } };
+      if (D.lamp === 'stand' && !slim) { if (!asleep) { g.fillStyle = 'rgba(255, 217, 130, .30)'; for (let k = 0; k < 5; k++) g.fillRect(lx - 5 - k * 2, floor - 17 + k * 5, 14 + k * 4, 5); } px(lx + 1, floor - 16, 2, 20, '#7a4f2a'); px(lx - 1, B - 1, 6, 1, '#7a4f2a'); bx(lx - 2, floor - 22, 8, 5, asleep ? '#cdbb94' : '#ffd982'); px(lx - 1, floor - 22, 2, 5, asleep ? '#ddcdaa' : '#fff0bd'); }
+      if (D.lamp === 'lava' && !slim) { glow(lx + 2, B - 13, 9); bx(lx - 2, B - 7, 9, 2, '#a8743f'); px(lx - 1, B - 5, 1, 5, '#8a5a34'); px(lx + 5, B - 5, 1, 5, '#8a5a34'); bx(lx + 1, B - 18, 3, 8, asleep ? '#8d6f9a' : '#b07ae0'); px(lx + 1 + f % 2, B - 17 + f % 4, 2, 2, asleep ? '#a98ab0' : '#ffb0d6'); px(lx + 2 - f % 2, B - 12 - f % 3, 2, 2, asleep ? '#a98ab0' : '#ffb0d6'); bx(lx, B - 10, 5, 2, '#616978'); }
+      if (D.lamp === 'moon') { px(hx, 0, 1, 4, '#7a4f2a'); glow(hx, 8, 9); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) { const d = a * a + b * b; if (d <= 29) px(hx + a, 8 + b, 1, 1, d > 20 ? ROOM_LINE : asleep ? '#cfc8ae' : '#fff1bd'); } [[-2, 6], [1, 9], [2, 6], [-1, 10]].forEach(([a, y]) => px(hx + a, y, 1, 1, asleep ? '#b5ad92' : '#e8cf86')); }
+      if (D.lamp === 'paper') { px(hx, 0, 1, 3, '#7a4f2a'); glow(hx, 8, 9); [3, 5, 6, 6, 6, 6, 6, 5, 3].forEach((w, k) => { px(hx - w - 1 + 1, 3 + k, w * 2 + 1, 1, ROOM_LINE); px(hx - w + 1, 3 + k, w * 2 - 1, 1, k % 2 ? (asleep ? '#c9bda6' : '#f2dfb4') : asleep ? '#ddd3bf' : '#fffaf0'); }); px(hx - 2, 2, 5, 1, ROOM_LINE); px(hx - 2, 12, 5, 1, ROOM_LINE); px(hx, 13, 1, 3, '#d8433f'); }
+      // 地氈
+      const rx = 34 + shift, rw = 27;
+      if (D.rug === 'long') { px(rx + 1, B - 1, 25, 4, rDeep); px(rx + 2, B, 23, 2, rPale); for (let x = rx + 3; x < rx + 24; x += 4) px(x, B, 2, 2, rTone); }
+      if (D.rug === 'round') [[5, 17], [2, 23], [0, 27], [2, 23], [5, 17]].forEach(([a, w], k) => { px(rx + a, B - 1 + k, w, 1, rDeep); if (k && k < 4) px(rx + a + 3, B - 1 + k, w - 6, 1, k === 2 ? rPale : rTone); });
+      if (D.rug === 'wool') [[3, 21], [1, 25], [0, 27], [1, 25], [3, 21]].forEach(([a, w], k) => { px(rx + a, B - 1 + k, w, 1, k === 4 ? '#d9cdb8' : '#fffaf0'); if (k % 2) for (let x = rx + a + 2; x < rx + a + w - 2; x += 4) px(x, B - 1 + k, 2, 1, '#e9dfcc'); });
+      if (D.rug === 'rainbow') ['#e0564b', '#f0954a', '#f2c14e', '#5fae6b', '#4f86d6'].forEach((c, k) => px(rx + 1, B - 1 + k, 25, 1, c));
+      if (D.rug === 'check') for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) px(rx + x * 3, B - 1 + y, 3, 1, ((y >> 1) + x) % 2 ? rTone : rPale);
+      // 床
+      const [fr, frD, frL] = { wood: ['#a8743f', '#8a5a34', '#cf9a63'], white: ['#f6f1e8', '#c9bfae', '#ffffff'], iron: ['#3f4654', '#272c36', '#6b7486'] }[D.frame];
+      if (only('bed', 'frame')) {
+      bx(3, B - 18, 3, 17, fr); px(3, B - 18, 3, 2, frL); bx(34, B - 9, 2, 8, fr); bx(7, B - 6, 26, 4, '#fff6e4'); px(7, B - 2, 26, 1, frD); bx(8, B - 10, 8, 4, '#ffffff');
+      if (asleep && !bare) g.drawImage(sleepSprite(id) || sleepSprite('Kingsley'), 4, B - 20 + f % 2);
+      const by = asleep ? B - 10 + f % 2 : B - 8, x0 = asleep ? 9 : 17, bw = 33 - x0, bh = B - 3 - by; bx(x0, by, bw, bh, tone);
+      if (D.bed === 'line') for (let x = x0 + 4; x < 32; x += 5) px(x, by + 2, 1, bh - 2, deep);
+      if (D.bed === 'check') for (let y = by + 2; y < by + bh; y += 2) for (let x = x0 + (y - by & 2 ? 0 : 3); x < 33; x += 6) px(x, y, Math.min(3, 33 - x), Math.min(2, by + bh - y), pale);
+      if (D.bed === 'star') for (let x = x0 + 2, i = 0; x < 31; x += 5, i++) { const y = by + 3 + i % 2; px(x, y, 1, 1, '#ffe27a'); if (bh > 4) { px(x - 1, y, 3, 1, '#ffe27a'); px(x, y - 1, 1, 3, '#ffe27a'); } }
+      if (D.bed === 'flower') for (let x = x0 + 2, i = 0; x < 31; x += 4, i++) { const y = by + 3 + i % 2; px(x - 1, y, 3, 1, '#ffffff'); px(x, y - 1, 1, 3, '#ffffff'); px(x, y, 1, 1, '#ffc93c'); }
+      if (D.bed === 'goat') for (let x = x0 + 2; x < 29; x += 7) { px(x, by + 3, 3, 2, '#ffffff'); px(x + 3, by + 2, 1, 2, '#ffffff'); px(x + 4, by + 3, 1, 1, ROOM_LINE); px(x, by + 5 > by + bh - 1 ? by + bh - 1 : by + 5, 1, 1, '#ffffff'); }
+      px(x0, by, bw, 2, pale);
+      }
+      if (asleep && !bare) [[22, 0], [28, 6]].forEach(([x, up], i) => { const y = B - 19 - up - f % 2, n = i ? 5 : 4; px(x, y, n, 1, deep); for (let k = 1; k < n - 1; k++) px(x + (D.flip ? k : n - 1 - k), y + k, 1, 1, deep); px(x, y + n - 1, n, 1, deep); });
+      drawCorner(g, px, bx, D.corner, W - 21, B, { season, asleep, f, hue: [tone, deep, pale] });
+      // 起了身的小人，和伙伴
+      const at = 38 + shift, pet = D.pet === 'goat' ? all.goat[f % 6 === 5 ? 1 : 0] : petSprite(D.pet);
+      if (!asleep && !bare) { const pose = word === '到家了' ? 'sit' : word === '今天做好了' ? (f % 2 ? 'cheer' : 'idle') : 'idle', p = (all[id] || all.Kingsley)[pose]; g.drawImage(p, at, B - p.height + 1);
+        if (word === '到家了' || word === '今天做好了') SP_BOOM.forEach((c, i) => px(at - 3 + pixRand(i + f % 4 * 9) * 24, B - 32 + pixRand(i + 30 + f % 4 * 9) * 14, 1, 1, c)); }
+      if (pet) g.drawImage(pet, at + (slim ? 15 : 17), B + 4 - pet.height - (!asleep && f % 5 === 2 ? 1 : 0));
+    }
+    function RoomScene({ person, season, word, visit, design }) {
+      const [wrap, w] = useWidth(), cv = React.useRef(null), W = Math.max(78, Math.round(w / 3)), look = JSON.stringify(design);
       useEffect(() => {
-        if (!w) return; let f = 0; const draw = () => drawRoom(cv.current, W, person.id, season, word, f); draw();
+        if (!w) return; let f = 0; const draw = () => drawRoom(cv.current, W, person.id, season, word, f, design); draw();
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const t = setInterval(() => { if (document.hidden || !cv.current || !cv.current.offsetParent) return; f++; draw(); }, 700); return () => clearInterval(t);
-      }, [w, person.id, season, word]);
+      }, [w, person.id, season, word, look]);
       return (
         <div ref={wrap} className="relative overflow-hidden">
           <canvas ref={cv} data-room-scene={word} role="img" aria-label={`${person.name} 的睡房，${word}`} className="block w-full" style={{ height: ROOM_H * 3 + 'px', imageRendering: 'pixelated' }}></canvas>
@@ -3637,9 +3764,62 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         </div>
       );
     }
+    // 自己的房間：牆紙、小燈、門牌和整個房間
+    const MyRoom = ({ person, season, word, design }) => (
+      <div data-my-look={JSON.stringify(design)} className="rm-wall" style={{ background: wallTile(design) }}>
+        <div className="nook-lights rm-lights"></div>
+        <p className="absolute left-3 top-4 z-[1]"><span className="rm-sign cute"><b>{person.name}</b> <span className="inline-block whitespace-nowrap">{word}</span></span></p>
+        <div className="pt-12"><RoomScene person={person} season={season} word={word} design={design} /></div>
+      </div>
+    );
+    // 佈置自己的睡房：上面一直看得到房間，下面選款式和顏色。按一下就換，會自己存
+    const ROOM_TABS = [['wall', '🎨', '牆身', ['wall'], 'wallHue'], ['floor', '👣', '地板', ['floor']], ['view', '🌤️', '窗口', ['view'], 'curtain', '窗簾'], ['bed', '🛏️', '床', ['bed', 'frame'], 'bedHue'], ['rug', '🧶', '地氈', ['rug'], 'rugHue'], ['lamp', '💡', '燈', ['lamp']], ['art', '🖼️', '牆飾', ['art']], ['corner', '🛋️', '角落', ['corner']], ['pet', '🐾', '伙伴', ['pet']], ['door', '🚪', '房門', [], 'door', '門的顏色']];
+    const ROOM_CROP = { floor: [34, 34, 36, 16], view: [35, 0, 40, 27], bed: [0, 26, 39, 24], frame: [0, 26, 39, 24], rug: [34, 36, 39, 14], lamp: [64, 0, 40, 50], art: [0, 0, 36, 24], corner: [80, 11, 24, 39], pet: [56, 30, 24, 20] };
+    function RoomBit({ part, design, id, season }) {
+      const ref = React.useRef(null), look = JSON.stringify(design), [x, y, w, h] = ROOM_CROP[part];
+      useEffect(() => { const c = document.createElement('canvas'); drawRoom(c, 104, id, season, '', 0, { ...design, lamp: part === 'lamp' ? design.lamp : 'none', art: part === 'art' ? design.art : 'none', corner: part === 'corner' ? design.corner : 'none', pet: part === 'pet' ? design.pet : 'none', rug: part === 'rug' ? design.rug : 'none' }, part); const g = ref.current.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(c, -x, -y); }, [look, part]);
+      return <canvas ref={ref} width={w} height={h} aria-hidden="true" className="max-w-full max-h-full" style={{ width: w * 3 + 'px', objectFit: 'contain', imageRendering: 'pixelated' }}></canvas>;
+    }
+    function DoorBit({ hue }) {
+      const ref = React.useRef(null), [tone, deep, pale] = hueOf(hue);
+      useEffect(() => { const px = spPx(ref.current.getContext('2d')); px(0, 0, 18, 24, ROOM_LINE); px(1, 1, 16, 23, deep); px(2, 2, 14, 22, tone); px(2, 2, 14, 1, pale); for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) if (a * a + b * b <= 18) px(9 + a, 8 + b, 1, 1, a * a + b * b > 12 ? deep : '#ffe9a8'); px(13, 16, 2, 2, '#ffd98a'); }, [hue]);
+      return <canvas ref={ref} width={18} height={24} aria-hidden="true" style={{ width: '36px', height: '48px', imageRendering: 'pixelated' }}></canvas>;
+    }
+    function RoomEditor({ person, season, word, saved, onSave, onClose }) {
+      const first = React.useRef(saved).current, [D, setD] = useState(saved), now = React.useRef(D), sent = React.useRef(JSON.stringify(saved)), timer = React.useRef(0), save = React.useRef(onSave), [tab, setTab] = useState('wall'), body = React.useRef(null); save.current = onSave;
+      const flush = () => { clearTimeout(timer.current); const s = JSON.stringify(now.current); if (s !== sent.current) { sent.current = s; save.current(now.current); } };
+      const put = (patch) => { now.current = { ...now.current, ...patch }; setD(now.current); clearTimeout(timer.current); timer.current = setTimeout(flush, 1000); };
+      useEffect(() => { const hide = () => { if (document.hidden) flush(); }; document.addEventListener('visibilitychange', hide); window.addEventListener('pagehide', flush); return () => { document.removeEventListener('visibilitychange', hide); window.removeEventListener('pagehide', flush); flush(); }; }, []);
+      const any = (a) => a[Math.floor(Math.random() * a.length)], hues = Object.keys(ROOM_HUE), changed = JSON.stringify(D) !== JSON.stringify(first);
+      const dice = () => { const a = any(hues), b = any(hues.filter(h => h !== a)), c = any([a, b]); put({ wall: any(ROOM_SET.wall)[0], wallHue: any([a, 'white', b]), floor: any(ROOM_SET.floor)[0], view: any(ROOM_SET.view)[0], curtain: b, bed: any(ROOM_SET.bed)[0], bedHue: a, frame: any(ROOM_SET.frame)[0], rug: any(ROOM_SET.rug.slice(0, -1))[0], rugHue: c, lamp: any(ROOM_SET.lamp.slice(0, -1))[0], art: any(ROOM_SET.art.slice(1))[0], corner: any(ROOM_SET.corner)[0], pet: any(ROOM_SET.pet)[0] }); };
+      const [, , tabName, sets, hue, hueName = '顏色'] = ROOM_TABS.find(t => t[0] === tab), small = 'min-h-[48px] px-3 rounded-2xl border-2 border-slate-200 text-[13px] font-bold text-slate-700 active:scale-[.97] transition disabled:opacity-40';
+      return (
+        <BingoSheet label="佈置我的睡房" title="🛏️ 佈置我的睡房" raw onClose={onClose}>
+          <div className="decor"><div className="shrink-0 border-y-4 border-[#a06d3e]"><MyRoom person={person} season={season} word={word === '休息中' ? '在路上' : word} design={D} /></div>
+          <div ref={body} className="decor-body px-4 pt-3 pb-4">
+            <div role="tablist" aria-label="佈置哪裡" className="grid grid-cols-5 gap-1.5">{ROOM_TABS.map(([id, e, name]) => <button key={id} type="button" role="tab" data-room-tab={id} aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-[52px] rounded-xl text-[13px] leading-4 font-bold transition ${tab === id ? 'bg-brand-600 text-white shadow' : 'bg-slate-100 text-slate-700'}`}><span className="block text-lg leading-6">{e}</span>{name}</button>)}</div>
+            {hue && <div className="mt-3">
+              <p className="text-[13px] font-bold text-slate-600 mb-1.5">{hueName}：{ROOM_HUE[D[hue]][0]}</p>
+              {tab === 'door' && <div className="flex items-center gap-3 mb-3 rounded-2xl bg-[#ffeadd] px-4 pt-3"><DoorBit hue={D.door} /><p className="pb-3 text-[13px] leading-5 text-slate-700">室友收起睡房的時候，會在走廊見到你這道門。</p></div>}
+              <div className="grid grid-cols-6 gap-2">{hues.map(h => <button key={h} type="button" data-room-hue={h} aria-label={ROOM_HUE[h][0]} aria-pressed={D[hue] === h} onClick={() => put({ [hue]: h })} className={`h-10 rounded-xl border-2 flex items-center justify-center transition active:scale-90 ${D[hue] === h ? 'border-slate-800 ring-2 ring-slate-800 ring-offset-1' : 'border-slate-300'}`} style={{ background: `linear-gradient(135deg, ${ROOM_HUE[h][3]} 50%, ${ROOM_HUE[h][1]} 50%)` }}>{D[hue] === h && <i className="fa-solid fa-check text-slate-900"></i>}</button>)}</div>
+            </div>}
+            {sets.map(k => <div key={k} role="group" aria-label={tabName + '款式'} className="mt-3 grid grid-cols-3 gap-2">{ROOM_SET[k].map(([v, name]) => <button key={v} type="button" data-room-pick={k + ':' + v} aria-pressed={D[k] === v} onClick={() => put({ [k]: v })} className={`min-w-0 rounded-xl overflow-hidden border-[3px] bg-white transition active:scale-[.97] ${D[k] === v ? 'border-brand-600' : 'border-slate-200'}`}>
+              <span className="room-tile flex items-center justify-center h-[72px] p-1" style={{ background: wallTile(k === 'wall' ? { ...D, wall: v } : D) }}>{k !== 'wall' && <RoomBit part={k} id={person.id} season={season} design={{ ...D, flip: false, [k]: v }} />}</span>
+              <span className={`block py-1 text-[13px] leading-5 font-bold ${D[k] === v ? 'bg-brand-600 text-white' : 'text-slate-700'}`}>{D[k] === v && <i className="fa-solid fa-check text-[11px] mr-1"></i>}{name}</span>
+            </button>)}</div>)}
+          </div>
+          <div className="decor-foot shrink-0 flex gap-2 px-4 py-3 border-t border-slate-200 bg-white">
+            <button type="button" data-room-dice onClick={dice} className={small}>🎲 隨便襯</button>
+            <button type="button" data-room-flip aria-pressed={D.flip} onClick={() => put({ flip: !D.flip })} className={small}>左右對調</button>
+            {changed && <button type="button" data-room-undo onClick={() => put(first)} className={small}>還原</button>}
+            <button type="button" data-room-done onClick={onClose} className={bingoBtnMain + ' flex-1 min-w-0 px-2'}>完成</button>
+          </div></div>
+        </BingoSheet>
+      );
+    }
     // 便條下面空出來的牆：有多少地方就掛多少東西
-    function drawWall(cv, W, H, id, season) {
-      cv.width = W; cv.height = H; const g = cv.getContext('2d'), px = spPx(g), all = pixSprites(), [tone, deep, pale] = ROOM_TONE[id] || ROOM_TONE.Kingsley, mid = W >> 1;
+    function drawWall(cv, W, H, season, hue) {
+      cv.width = W; cv.height = H; const g = cv.getContext('2d'), px = spPx(g), all = pixSprites(), [tone, deep, pale] = hueOf(hue), mid = W >> 1;
       const bx = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); px(x, y, w, h, c); };
       const shelf = (x, y, flip) => { // 層架：書、盆栽、小擺設
         bx(x, y + 19, 38, 2, '#a8743f'); px(x + 4, y + 22, 2, 3, '#8a5a34'); px(x + 32, y + 22, 2, 3, '#8a5a34');
@@ -3657,10 +3837,10 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const pick = []; let used = 0; ['frame', 'shelf', 'photos', 'flags', 'shelf2'].forEach(k => { if (used + parts[k][0] + 7 <= H) { pick.push(k); used += parts[k][0]; } });
       const gap = (H - used) / (pick.length + 1); let y = 0; ['flags', 'frame', 'shelf', 'photos', 'shelf2'].filter(k => pick.includes(k)).forEach(k => { y += gap; parts[k][1](Math.round(y)); y += parts[k][0]; });
     }
-    function RoomWall({ id, season, tall }) {
+    function RoomWall({ hue, season, tall }) {
       const wrap = React.useRef(null), cv = React.useRef(null), [[w, h], setSize] = useState([0, 0]);
       React.useLayoutEffect(() => { const el = wrap.current, f = () => setSize([Math.floor(el.clientWidth / 3), Math.floor(el.clientHeight / 3)]); f(); const o = new ResizeObserver(f); o.observe(el); return () => o.disconnect(); }, []);
-      const show = w > 0 && h >= 34; useEffect(() => { if (show) drawWall(cv.current, w, h, id, season); }, [w, h, id, season]);
+      const show = w > 0 && h >= 34; useEffect(() => { if (show) drawWall(cv.current, w, h, season, hue); }, [w, h, hue, season]);
       return <div ref={wrap} data-room-wall aria-hidden="true" className="relative flex-1" style={{ minHeight: tall ? '120px' : 0 }}>{show && <canvas ref={cv} className="absolute left-0 top-0" style={{ width: w * 3 + 'px', height: h * 3 + 'px', imageRendering: 'pixelated' }}></canvas>}</div>;
     }
     // ===== 收起時的門面：小窩是玻璃書櫃配戲院布幕，睡房是走廊上每人一道門 =====
@@ -3675,14 +3855,14 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       return <span ref={wrap} className="relative block w-full"><canvas ref={cv} data-front={label} role="img" aria-label={label} className="block w-full" style={{ height: h * 3 + 'px', imageRendering: 'pixelated' }}></canvas>{over && W > 0 && over(W)}</span>;
     }
     // 睡房：小圓窗亮着、看得到人，就是起了身；黑的、有 Z，就是還在睡
-    function BedDoors({ people, words, season }) {
+    function BedDoors({ people, words, season, looks }) {
       const n = people.length, at = (W, i) => n === 2 && W < 92 ? (i ? W - 17 : 17) : Math.round(W * (i + .5) / n), draw = (g, px, W, f) => {
         const bx = (x, y, w, h, c) => { px(x - 1, y - 1, w + 2, h + 2, ROOM_LINE); px(x, y, w, h, c); }, floor = 33, all = pixSprites(), wide = W >= 130, slim = !wide, [ringA, ringB] = WREATH[season]; g.translate(0, 5); // 門頂留五格，畫得到門框
         px(0, -5, W, floor + 5, '#ffeadd'); for (let y = -3, r = 0; y < 20; y += 6, r++) for (let x = r % 2 ? 9 : 3; x < W; x += 12) { px(x, y, 1, 1, '#f9c7b4'); px(x + 2, y, 1, 1, '#f9c7b4'); px(x, y + 1, 3, 1, '#f9c7b4'); px(x + 1, y + 2, 1, 1, '#f9c7b4'); }
         px(0, 21, W, 12, '#fffaf1'); px(0, 21, W, 1, '#e6d2b4'); for (let x = 4; x < W; x += 7) px(x, 23, 1, 8, '#efe0c8'); px(0, 31, W, 2, '#efe0c8');
         px(0, floor, W, FRONT_H - floor, '#d9a878'); px(0, floor, W, 1, '#a9764a'); for (let y = floor + 5; y < FRONT_H; y += 5) { px(0, y, W, 1, '#c89565'); for (let x = y % 10 ? 7 : 17; x < W; x += 21) px(x, y - 4, 1, 4, '#c89565'); }
         people.forEach((p, i) => {
-          const [tone, deep, pale] = ROOM_TONE[p.id] || ROOM_TONE.Kingsley, cx = at(W, i), asleep = words[i] === '休息中', L = cx - 12;
+          const [tone, deep, pale] = hueOf(looks[p.id].door), cx = at(W, i), asleep = words[i] === '休息中', L = cx - 12;
           px(L - 3, -4, 30, floor + 4, ROOM_LINE); px(L - 2, -3, 28, floor + 3, '#fffaf1'); px(L, -1, 24, floor + 1, deep); px(L + 1, 0, 22, floor - 1, tone); px(L + 1, 0, 22, 1, pale);
           px(L + 3, 28, 14, 3, deep); px(L + 4, 29, 12, 1, tone);
           for (let a = -7; a <= 7; a++) for (let b = -7; b <= 7; b++) if (a * a + b * b <= 56) px(cx + a, 10 + b, 1, 1, asleep ? (b < 2 ? '#24325e' : '#33477c') : (b < 0 ? '#fff0b8' : '#ffdf8c'));
@@ -3700,8 +3880,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
         if (n > 1) { const m = W >> 1; if (wide) { const S = SEASON_SKY[season]; bx(m - 13, 2, 26, 15, '#fffaf1'); px(m - 12, 3, 24, 5, S.sky[0]); px(m - 12, 8, 24, 4, S.sky[1]); px(m - 12, 12, 24, 4, S.sky[2]); px(m - 1, 2, 2, 15, '#fffaf1'); drawSill(g, px, season, m + 2, 16, f); bx(m - 15, 17, 30, 1, '#fffaf1'); } else { bx(m - 7, 5, 14, 8, '#a8743f'); pixNumber(g, 204, m, 7, '#fff6e0'); }
           const goat = all.goat[0]; g.drawImage(goat, m - (goat.width >> 1), floor + 1 - goat.height + 1 + f % 2); }
       };
-      return <PixFront h={FRONT_H + 5} draw={draw} label={'走廊上的睡房門：' + people.map((p, i) => p.name + words[i]).join('，')} watch={season + words.join() + people.map(p => p.id).join()}
-        over={W => people.map((p, i) => <span key={p.id} className="door-name cute" style={{ left: at(W, i) / W * 100 + '%', background: (ROOM_TONE[p.id] || ROOM_TONE.Kingsley)[2] }}>{p.name}</span>)} />;
+      return <PixFront h={FRONT_H + 5} draw={draw} label={'走廊上的睡房門：' + people.map((p, i) => p.name + words[i]).join('，')} watch={season + words.join() + people.map(p => p.id + looks[p.id].door).join()}
+        over={W => people.map((p, i) => <span key={p.id} className="door-name cute" style={{ left: at(W, i) / W * 100 + '%', background: hueOf(looks[p.id].door)[2] }}>{p.name}</span>)} />;
     }
     // 小窩：左邊玻璃書櫃，右邊戲院布幕
     function NookFront({ season }) {
@@ -3728,11 +3908,11 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
 
     const NOTE_TILT = ['-rotate-1', 'rotate-1', '-rotate-[.6deg]', 'rotate-[.8deg]'];
     // groups：[[多久, 目標們]]；state(g)：'done' | 'sent' | ''
-    function Room({ person, word, season, visit, groups, empty, state, dots, onRemind, onCheer }) {
+    function Room({ person, word, season, visit, design, groups, empty, state, dots, onRemind, onCheer }) {
       const [ref, w] = useWidth(), cols = w ? Math.max(3, Math.floor((w - 14) / 68)) : 4, rows = [];
       groups.forEach(([every, list]) => { if (!list.length) return; const last = rows[rows.length - 1], n = Math.min(cols, list.length); if (last && last.n + n <= cols) { last.n += n; last.groups.push([every, list, n]); } else rows.push({ n, groups: [[every, list, n]] }); }); // 幾張放得下同一行就並排
       return (
-        <div ref={ref} data-room={person.id} className={`rm-wall rm-${ROOM_TONE[person.id] ? person.id : 'Kingsley'} flex flex-col min-w-0`}>
+        <div ref={ref} data-room={person.id} data-look={JSON.stringify(design)} className="rm-wall flex flex-col min-w-0" style={{ background: wallTile(design) }}>
           <div className="nook-lights rm-lights"></div>
           <div className="relative flex items-center gap-2 px-3 pt-4">
             <p className="flex-1 min-w-0"><span className="rm-sign cute"><b>{person.name}</b> <span className="inline-block whitespace-nowrap">{word}</span></span></p>
@@ -3752,9 +3932,56 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             </div>)}</div>)}
             {empty && <p className="rm-note rm-day !min-h-0 !px-3 !pb-3 !pt-4 mt-2 text-[13px] leading-5 text-center -rotate-1">{empty}</p>}
           </div>
-          <RoomWall id={person.id} season={season} tall={!!empty} />
-          <RoomScene person={person} season={season} word={word} visit={visit} />
+          <RoomWall hue={design.bedHue} season={season} tall={!!empty} />
+          <RoomScene person={person} season={season} word={word} visit={visit} design={design} />
         </div>
+      );
+    }
+
+    // 按書架上的「＋」打開：寫名字就放上去。還沒有看書／看電影的目標，就順手種一個
+    const PICKS_FILM = (t) => !/劇|剧|番|影集|電視|电视|煲|series|drama/i.test(t) || /電影|电影|movie|film/i.test(t);
+    function ShelfAdd({ kind, goals, full, itemsOf, wanted, nameOf, me, onAdd, onClose }) {
+      const K = LIST_KINDS[kind], [text, setText] = useState(''), many = splitItems(text), [to, setTo] = useState(goals.length ? goals[0].id : ''), [n, setN] = useState(12), [shop, setShop] = useState(false), [got, setGot] = useState([]), box = React.useRef(null);
+      const goal = goals.find(g => g.id === to), stuck = !goal && full, put = (texts, stay) => { const id = onAdd(goal, texts, n, stay); setTo(id); return id; };
+      useEffect(() => { if (!K.film && box.current) box.current.focus({ preventScroll: true }); }, []);
+      useEffect(() => { const el = box.current; if (el) { el.style.height = 'auto'; el.style.height = Math.max(78, el.scrollHeight + 4) + 'px'; } }, [text, shop]);
+      return (
+        <BingoSheet label={K.film ? '加電影' : '加書'} title={K.film ? '🎬 放上想看的電影' : '📚 放書上架'} onClose={onClose}>
+          <div className="space-y-4">
+            {stuck ? <p className="text-sm leading-6 text-slate-700">{K.film ? '電影' : '書'}要跟着一個「{K.film ? '看電影' : '看書'}」的目標，但你的花園已經種滿了。點開一個不想做的目標，按「改這個目標」拿走它，再回來放。</p> : <React.Fragment>
+              <div>
+                <textarea ref={box} data-shelf-text rows={2} value={text} aria-label={K.film ? '片名' : '書名'} placeholder={K.film ? '寫片名，一行一套' : '寫書名，一行一本'} onChange={e => setText(e.target.value)} className="w-full min-h-[78px] rounded-2xl border-2 border-slate-200 px-3.5 py-2.5 text-base leading-7 text-slate-800 resize-none overflow-hidden focus:outline-none focus:border-brand-400"></textarea>
+                <p className="mt-1 text-[13px] leading-5 text-slate-600">{K.film ? '會自動貼出海報。' : '想寫作者，就「書名 / 作者」。'}有整張{K.film ? '片' : '書'}單，可以一次貼上。</p>
+              </div>
+              {goals.length > 1 && <div role="group" aria-label="放到哪個目標"><p className="text-[13px] font-bold text-slate-600 mb-1.5">放到哪個目標？</p><div className="flex flex-wrap gap-2">{goals.map(g => <button key={g.id} type="button" data-shelf-to={g.id} aria-pressed={to === g.id} onClick={() => setTo(g.id)} className={`min-h-[44px] max-w-full px-3.5 py-2 rounded-2xl border-2 text-left text-[13px] leading-5 font-bold break-words ${to === g.id ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-700'}`}>{g.emoji} {g.title}{g.who.length > 1 && <span className="font-normal">（和 {g.who.filter(p => p !== me).map(nameOf).join('、')}）</span>}</button>)}</div></div>}
+              {!goal && !got.length && <div data-shelf-plant className="rounded-2xl bg-[#eef7e6] border-2 border-[#cfe6bd] p-3">
+                <p className="text-sm leading-6 text-slate-800">🌱 你還沒有{K.film ? '看電影' : '看書'}的目標，會一起種下：</p>
+                <div className="mt-2 flex items-center justify-center gap-3">
+                  <button type="button" aria-label="少一點" disabled={n <= 1} onClick={() => setN(n - 1)} className="w-11 h-11 rounded-full border-2 border-slate-300 bg-white text-slate-700 disabled:opacity-30"><i className="fa-solid fa-minus"></i></button>
+                  <b data-shelf-n className="min-w-[8.5rem] text-center text-base text-slate-800">今年{K.film ? '看' : '讀'} {n} {K.unit}{K.film ? '電影' : '書'}</b>
+                  <button type="button" aria-label="多一點" disabled={n >= 99} onClick={() => setN(n + 1)} className="w-11 h-11 rounded-full border-2 border-slate-300 bg-white text-slate-700 disabled:opacity-30"><i className="fa-solid fa-plus"></i></button>
+                </div>
+              </div>}
+              <button type="button" data-shelf-put disabled={!many.length} onClick={() => { put(many); onClose(); }} className={bingoBtnMain + ' w-full'}>{many.length > 1 ? `放 ${many.length} ${K.unit}上去` : K.film ? '貼上海報' : '放上書架'}</button>
+              {K.film && (!goal || PICKS_FILM(goal.title)) && (shop ? <FilmPicker items={goal ? itemsOf(goal) : got.map((t, i) => ({ id: 'got' + i, text: t }))} wanted={wanted} onAdd={t => { setGot([...got, t]); put([t], true); }} onClose={() => setShop(false)} /> : <button type="button" data-pick-films onClick={() => setShop(true)} className={bingoBtn + ' w-full border-2 border-[#ecd6ab] bg-[#fff6e0] text-[#7a1822]'}>🍿 不知道看甚麼？幫我選</button>)}
+            </React.Fragment>}
+          </div>
+        </BingoSheet>
+      );
+    }
+    // 小羊帶路：一次只說一件還沒做過的事，按了就直接去到那裡。今天按了 ✕ 就明天再說
+    function GoatGuide({ steps, today, me }) {
+      const key = 'ROOM204_GUIDE_OFF', [off, setOff] = useState(() => { try { return localStorage.getItem(key) === today; } catch (e) { return false; } }), on = React.useRef({});
+      if (on.current.me !== me) on.current = { me, show: steps.length > 0 }; // 中途不會突然多一格，頁面不會跳
+      if (off || !on.current.show) return null;
+      const s = steps[0];
+      return (
+        <section data-goat-guide={s ? s.id : 'done'} className="relative flex items-center gap-3 min-h-[84px] rounded-3xl border-2 border-[#e2c48d] bg-[#fff8e6] pl-3.5 pr-11 py-2.5 shadow-sm">
+          <span className="shrink-0 -scale-x-100"><PixelPic id="goat" scale={2.5} /></span>
+          <p className="flex-1 min-w-0 text-sm leading-[21px] text-[#4a3018]">{s ? s.text : '都看過了，慢慢玩。'}</p>
+          {s && <button type="button" data-guide-go onClick={s.go} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold active:scale-95 transition">{s.button}</button>}
+          <button type="button" aria-label="今天先不用" onClick={() => { setOff(true); try { localStorage.setItem(key, today); } catch (e) {} }} className="absolute right-0 top-0 w-11 h-11 text-[#8a6a3c]"><i className="fa-solid fa-xmark text-sm"></i></button>
+        </section>
       );
     }
 
@@ -3801,13 +4028,14 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const [picked, setPicked] = useState(null); // 由「204 小窩時光」點進來的那一本
       const [writing, setWriting] = useState(null), [listOn, setListOn] = useState(null); // 視窗裡：直接打開信紙的、剛按了「加一張清單」的
       useEffect(() => { if (!openId) { setPicked(null); setWriting(null); setListOn(null); } }, [openId]);
-      const [guide, setGuide] = useState(false), houseFold = useFold('house'), remindFold = useFold('remind');
+      const [guide, setGuide] = useState(false), houseFold = useFold('house'), remindFold = useFold('remind'), myFold = useFold('myroom');
+      const [adding, setAdding] = useState(null), [decor, setDecor] = useState(false); // 正在放書還是電影；正在佈置睡房
       const [form, setForm] = useState(null); // { goal } 修改、{ spot } 新增、'paste' 貼清單
       const [burst, setBurst] = useState(null);
       const [visit, setVisit] = useState(null);
       const yearOpen = useFold('year-open'); // 今年的目標：預設收起，打開過就記住
       const [note, setNote] = useState(null);
-      useEffect(() => { setViewing(me || people[0].id); setOpenId(null); setForm(null); setVisit(null); }, [me]);
+      useEffect(() => { setViewing(me || people[0].id); setOpenId(null); setForm(null); setVisit(null); setAdding(null); setDecor(false); }, [me]);
       useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), note.goal ? 5000 : 2800); return () => clearTimeout(t); }, [note]);
       // 日誌沒有存到的話，寫好的字放回寫字的地方，不用重寫
       const sent = React.useRef({}), [redo, setRedo] = useState(0);
@@ -3898,7 +4126,20 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const addItems = (g, texts) => {
         const base = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
         onOps(texts.map((text, i) => { const id = base + String(i).padStart(3, '0'); return { kind: 'add', sub: ['lists', g.id], id, value: { id, text, by: me } }; }));
+        return base + '000';
       };
+      // 由 204 小窩放上去。g 是 null 就先種一個目標；stay：視窗還開着，先不跳去看
+      const shelfPut = (kind, g, texts, n, stay) => {
+        const film = kind === 'film', id = g ? g.id : bingoId(), base = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at = new Date().toISOString();
+        const plant = g ? [] : [{ kind: 'add', sub: ['goals'], id, value: { id, title: film ? `看 ${n} 套電影` : `讀 ${n} 本書`, emoji: film ? '🎬' : '📚', every: 'year', times: n, avg: false, level: null, months: [], who: [me], pos: { [me]: bingoFreeSpot(cards[me], 'year') }, by: me, createdAt: at } }];
+        onOps([...plant, ...texts.map((text, i) => { const k = base + String(i).padStart(3, '0'); return { kind: 'add', sub: ['lists', id], id: k, value: { id: k, text, by: me } }; })]);
+        const what = texts.length > 1 ? `${texts.length} ${LIST_KINDS[kind].unit}` : `「${goalShort({ title: film ? filmOf(texts[0]).title : bookName(texts[0]).title })}」`;
+        setNote({ text: `${film ? '🎬' : '📚'} ${what}放上去了${g ? '' : '，也種下了目標'}` }); houseFold[1](false);
+        if (!stay) setTimeout(() => { const el = document.querySelector(`[data-house-shelf] [data-book="${base}000"]`) || document.querySelector(`[data-house-shelf] [data-side=${kind}]`); if (!el) return; const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); el.classList.add('jump-flash'); setTimeout(() => el.classList.remove('jump-flash'), 2600); }, 380);
+        return id;
+      };
+      const looks = useMemo(() => Object.fromEntries(people.map(p => [p.id, roomOf(data, p.id)])), [data, people]);
+      const saveRoom = (D) => onOp((data.rooms || []).some(r => r.id === me) ? 'update' : 'add', ['rooms'], me, { id: me, ...D });
       const crossItem = (g, it, on) => {
         const patch = on ? { done: day, doneAt: bingoNow().toISOString(), doneBy: me } : { done: null, doneAt: null, doneBy: null }, cell = my.cells[g.id];
         const after = bingoState(cards[me], goalMap, bingoMarks({ ...data, lists: { ...(data.lists || {}), [g.id]: bingoItems(data, g.id).map(x => x.id === it.id ? { ...x, ...patch } : x) } }), day);
@@ -3950,12 +4191,21 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
       const ask = phase === 'after' ? '' : askKept !== null ? askKept : feed.some(l => l.ask && l.by === me && formatLocalDate(new Date(l.at)) === today) ? '' : askOfDay(today);
       const answerAsk = (q) => { setAsk(q); const el = document.querySelector('[data-write=page]'); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
       // 每人一層：先放最近讀完的，再放正在讀的，然後是未讀的
-      const shelves = people.map(p => ({ p, books: cards[p.id].filter(Boolean).flatMap(id => { const l = bingoItems(data, id), looks = bookSkins(l); return [...l.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1).slice(-6), ...l.filter(i => !i.done && steps[i.id]), ...l.filter(i => !i.done && !steps[i.id])].map(it => ({ it, g: goalMap[id], skin: looks[it.id], read: readingOf(it, steps[it.id], p.id) })); }) })).filter(x => x.books.length);
+      const shelves = [...people].sort((a, b) => (b.id === me) - (a.id === me)).map(p => ({ p, books: cards[p.id].filter(Boolean).flatMap(id => { const l = bingoItems(data, id), looks = bookSkins(l); return [...l.filter(i => i.done).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : 1).slice(-6), ...l.filter(i => !i.done && steps[i.id]), ...l.filter(i => !i.done && !steps[i.id])].map(it => ({ it, g: goalMap[id], skin: looks[it.id], read: readingOf(it, steps[it.id], p.id) })); }) })).filter(x => x.books.length || x.p.id === me);
+      const shelfGoals = (film) => cards[me].filter(Boolean).map(id => goalMap[id]).filter(g => film ? listKind(g).film : listKind(g).book || (listKind(g) === LIST_KINDS.other && bingoItems(data, g.id).length > 0)).sort((a, b) => (listKind(b) !== LIST_KINDS.other) - (listKind(a) !== LIST_KINDS.other));
       // 室友片單上想看的片：推薦時順便說一聲
       const [filmsIn, setFilmsIn] = useState(false);
       useEffect(() => { let off = false; loadFilms().then(ok => { if (ok && !off) setFilmsIn(true); }); return () => { off = true; }; }, []);
       const wantedFilms = useMemo(() => { const out = new Map(); people.filter(p => p.id !== me).forEach(p => cards[p.id].filter(Boolean).forEach(id => { const g = goalMap[id]; if (g && listKind(g).film) bingoItems(data, id).forEach(i => { const f = !i.done && filmOf(i.text).f; if (f && !(out.get(f) || []).includes(p.name)) out.set(f, [...(out.get(f) || []), p.name]); }); })); return out; }, [data, me, filmsIn]);
       const openGoal = (g) => { const p = g.who.includes(me) ? me : g.who[0]; setViewing(p); setOpenId(g.id); };
+      const bare = (film) => me && !shelfGoals(film).some(g => bingoItems(data, g.id).length) && shelfGoals(film)[0];
+      const lead = !me || phase === 'after' ? [] : [
+        room(me) === 24 && { id: 'plant', text: '你的花園還是空的，先種下第一個目標。', button: '去種', go: () => setForm({}) },
+        bare(false) && { id: 'book', text: <React.Fragment>「{goalShort(bare(false))}」的書架還空着，放幾本上去。</React.Fragment>, button: '放書', go: () => setAdding('book') },
+        bare(true) && { id: 'film', text: <React.Fragment>「{goalShort(bare(true))}」還未有片單，放幾套上去。</React.Fragment>, button: '放電影', go: () => setAdding('film') },
+        !(data.rooms || []).some(r => r.id === me) && { id: 'room', text: '你有自己的睡房：牆身、床、伙伴都可以自己選。', button: '去佈置', go: () => setDecor(true) },
+        phase === 'on' && !feed.some(l => l.by === me && Date.now() - Date.parse(l.at) < 7 * 864e5) && { id: 'log', text: '這幾天還未寫日誌，想到甚麼寫一句就好。', button: '去寫', go: () => answerAsk(ask) }
+      ].filter(Boolean);
       const celebrate = (g, cell, after, plain) => {
         const line = [...after.lines].some(i => !my.lines.has(i)), st = after.cells[g.id].stage, up = st > cell.stage, home = after.way >= 1 && my.way < 1;
         setNote({ text: line ? '🌸 連成一條花徑了！' : up ? `${['', '🌱', '🌸', '🍎'][st]} 「${goalShort(g)}」${BINGO_STAGE[st]}了` : home ? '🏡 你這星期到家了' : `${g.emoji} ${plain}`, big: line || up || home, goal: openId ? null : g });
@@ -4068,6 +4318,7 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
               <button type="button" onClick={() => goAt(l)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold">去看看</button>
             </section>))}
 
+          <GoatGuide key={today} steps={lead} today={today} me={me} />
           <section data-tour="bingo-walk" className={'theme-hero ' + card}>
             <div className="flex items-center justify-between gap-2 mb-3">
               <h2 data-tour={me && phase === 'on' ? undefined : 'bingo-room'} className={h2 + ' min-w-0'}>{phase === 'before' ? '🏡 1 月 1 日一起出發' : mode === 'year' ? `🌿 我們的 ${BINGO_YEAR}` : '🏡 一起走回家'}</h2>
@@ -4096,21 +4347,29 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             </div>}
           </section>
 
-          {shelves.length > 0 && <section data-house-shelf className={card}>
+          {shelves.length > 0 && <section data-house-shelf data-tour="bingo-shelf" className={card}>
             <h2 className={h2}>🛋️ 204 小窩時光</h2>
-            <p className="text-[13px] text-slate-600 mt-1 mb-3">左邊放書{shelves.some(x => x.books.some(b => listKind(b.g) === LIST_KINDS.other)) ? '和清單' : ''}，右邊放電影，點一個看看。</p>
+            <p className="text-[13px] text-slate-600 mt-1 mb-3">左邊放書{shelves.some(x => x.books.some(b => listKind(b.g) === LIST_KINDS.other)) ? '和清單' : ''}，右邊放電影。{me ? <React.Fragment>按你那格的<b className="text-brand-700">「＋」</b>就可以放新的，點一個就看詳細。</React.Fragment> : '點一個看看。'}</p>
             <Bookcase fold={houseFold} name="小窩" front={<NookFront season={season} />}>
-              {shelves.map(({ p, books }) => <NookShelf key={p.id} person={p} items={books} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} />)}
+              {shelves.map(({ p, books }) => <NookShelf key={p.id} person={p} items={books} onPick={(it, g) => { setViewing(g.who.includes(me) ? me : p.id); setPicked(it.id); setOpenId(g.id); }} onAdd={p.id === me ? setAdding : undefined} />)}
+            </Bookcase>
+          </section>}
+
+          {me && <section data-my-room data-tour="bingo-myroom" className={card}>
+            <div className="flex items-center justify-between gap-2"><h2 className={h2}>🛏️ 我的睡房</h2><button type="button" data-decor onClick={() => setDecor(true)} className="shrink-0 min-h-[44px] px-4 rounded-full bg-brand-600 text-white text-[13px] font-bold active:scale-95 transition">🎨 佈置</button></div>
+            <p className="text-[13px] leading-6 text-slate-600 mt-1 mb-3">牆身、床、窗口、伙伴都可以自己選，室友會在「互相提一提」見到。</p>
+            <Bookcase fold={myFold} name="睡房" bed front={<BedDoors people={people.filter(p => p.id === me)} words={[wordOf(me)]} season={season} looks={looks} />}>
+              <button type="button" data-my-scene onClick={() => setDecor(true)} aria-label="佈置我的睡房" className="block w-full text-left"><MyRoom person={people.find(p => p.id === me)} season={season} word={wordOf(me)} design={looks[me]} /></button>
             </Bookcase>
           </section>}
 
           {me && phase === 'on' && <section className={card}>
             <h2 data-tour="bingo-room" className={h2}>💬 互相提一提</h2>
             <p className="text-[13px] leading-6 text-slate-600 mt-1 mb-3">{remindFold[0] ? <span data-remind-brief>{people.filter(p => p.id !== me).map(p => <span key={p.id} className="inline-block mr-4"><b className="text-slate-800">{p.name}</b> {wordOf(p.id)}</span>)}</span> : '按一下室友牆上的便條，小羊會跑過去提醒。'}</p>
-            <Bookcase fold={remindFold} name="睡房" bed front={<BedDoors people={people.filter(p => p.id !== me)} words={people.filter(p => p.id !== me).map(p => wordOf(p.id))} season={season} />}>
+            <Bookcase fold={remindFold} name="睡房" bed front={<BedDoors people={people.filter(p => p.id !== me)} words={people.filter(p => p.id !== me).map(p => wordOf(p.id))} season={season} looks={looks} />}>
               <div className="grid sm:grid-cols-2 gap-1.5 bg-[#f0d3c0]">
                 {people.filter(p => p.id !== me).map(p => { const groups = ['day', 'week', 'month'].map(e => [e, listOf(p.id, e)]), none = !groups.some(([, l]) => l.length); return (
-                  <Room key={p.id} person={p} word={wordOf(p.id)} season={season} visit={visit} groups={groups}
+                  <Room key={p.id} person={p} word={wordOf(p.id)} season={season} visit={visit} design={looks[p.id]} groups={groups}
                     empty={none ? cards[p.id].some(x => x && goalMap[x].every !== 'year') ? '這陣子沒有要做的，等到選好的季節。' : '還沒有種下平日要做的目標。' : ''}
                     state={g => isDone(p.id, g) || states[p.id].cells[g.id].dates.has(day) ? 'done' : nudges.some(n => n.from === me && n.to === p.id && n.goalId === g.id && n.date === today) ? 'sent' : ''}
                     dots={g => dots(g, p.id, true)} onRemind={g => send(p, g)} onCheer={() => send(p, null)} />); })}
@@ -4226,6 +4485,8 @@ BJ單身日記|Bridget Jones's Diary|2001|97|Sharon Maguire|hlu|17|4|三十幾�
             </BingoSheet>
           )}
           {guide && <BingoGuide people={people} season={season} onClose={() => setGuide(false)} />}
+          {adding && me && <ShelfAdd key={adding} kind={adding} goals={shelfGoals(adding === 'film')} full={room(me) === 0} itemsOf={g => bingoItems(data, g.id)} wanted={wantedFilms} nameOf={nameOf} me={me} onAdd={(g, texts, n, stay) => shelfPut(adding, g, texts, n, stay)} onClose={() => setAdding(null)} />}
+          {decor && me && <RoomEditor person={people.find(p => p.id === me)} season={season} word={wordOf(me)} saved={looks[me]} onSave={saveRoom} onClose={() => setDecor(false)} />}
           {gift && <Surprise today={today} season={season} me={me} people={people} nameOf={nameOf} early={early ? data.early[0].id : null} failed={failed} feed={feed} onClose={() => setGift(false)} onLogin={() => { setGift(false); onLogin(); }}
             goals={me && phase === 'on' ? ['day', 'week', 'month', 'year'].flatMap(e => listOf(me, e)).filter(g => !isDone(me, g) && !states[me].cells[g.id].dates.has(day)) : []}
             onGoal={g => { setGift(false); setViewing(me); setOpenId(g.id); }} onAsk={q => { setGift(false); answerAsk(q); }}
